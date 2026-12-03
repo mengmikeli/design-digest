@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [Ink, a forest, and a handwriting (2026-12-03)](https://x.tasteful.work/reports/2026-12-03-ink-and-nests.md): Three new pieces from 3 Dec, after this morning's daily: a procedural ink shader you can step through, a 362 KB seasonal forest, and a journal app that lets you remix a handwriting.
 - [A city painted in the rain (2026-12-03)](https://x.tasteful.work/reports/2026-12-03.md): Five new pieces from the last 24 hours: a scroll-through painted city, squishy WebGPU type, a compact flood-carved canyon, a glass Codevember study, and an ASCII medusa.
 - [Tactile web craft (2026-12-02)](https://x.tasteful.work/reports/2026-12-02-tactile-web.md): Eight new playable pieces: a sticky goo menu, inline hover reveals, a site you can mix, scroll-through rooms, and two New direction probes.
 - [Mid-week edition (2026-12-01)](https://x.tasteful.work/reports/2026-12-01.md): Nine new pieces from 24 Nov–1 Dec, weighted toward web and front-end.
