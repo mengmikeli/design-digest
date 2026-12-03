@@ -1,22 +1,27 @@
 (function () {
   /**
-   * Duration of one full drift cycle, in milliseconds.
-   * The field eases through a complete noise loop over this many ms.
-   * Raise it to slow the motion; 300000 is five minutes.
+   * Duration of one full travelling-wave cycle, in milliseconds.
+   * 105000 is 105 seconds — perceptible as a calm drift, not a 5-minute crawl.
    */
-  var HALFTONE_CYCLE_MS = 300000;
+  var HALFTONE_CYCLE_MS = 105000;
 
-  var HALFTONE_FPS = 16;
-  var SPACING = 13;
-  var MAX_DOT = 0.78;
-  var MIN_DOT = 0.22;
-  var FREQUENCY = 0.018;
-  var FLOW = 1.05;
-  var BAND = 0.62;
+  var DESKTOP_FPS = 22;
+  var MOBILE_FPS = 15;
+  var DESKTOP_SPACING = 20;
+  var MOBILE_SPACING = 26;
+  var DESKTOP_MAX_DOT = 0.48;
+  var MOBILE_MAX_DOT = 0.4;
+  var MIN_DOT = 0.16;
+  var FREQUENCY = 0.014;
+  var FLOW = 0.9;
+  var BAND = 0.7;
   var MAX_DPR = 1.5;
   var CONTENT_WIDTH = 820;
-  // Visibility in the main text column (1 = same as margins). Never near 0.
-  var CONTENT_FADE = 0.72;
+  // Visibility in the main text column on desktop (1 = same as margins).
+  var CONTENT_FADE = 0.2;
+  var DESKTOP_PEAK_ALPHA = 0.12;
+  var MOBILE_PEAK_ALPHA = 0.07;
+  var DOT_COLOR = "#6b7280";
 
   function fade(t) {
     return t * t * (3 - 2 * t);
@@ -55,7 +60,7 @@
     var amp = 0.55;
     var norm = 0;
     var i;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 3; i++) {
       sum += amp * noise3(x, y, z);
       norm += amp;
       x = x * 2.07 + 11.3;
@@ -66,17 +71,21 @@
     return sum / norm;
   }
 
-  function field(x, y, phase) {
-    var px = x * FREQUENCY;
-    var py = y * FREQUENCY;
-    var z = phase * 2;
+  function field(x, y, phase, span) {
+    // One full cycle shifts the field by about a viewport so the wave is
+    // perceptible as a slow drift, not a 5-minute micro-crawl.
+    var travel = phase * Math.max(span || 1200, 900);
+    var px = (x + travel) * FREQUENCY;
+    var py = (y + travel * 0.35) * FREQUENCY;
+    var z = phase * 1.2;
     var wx = fbm(px * 0.55, py * 0.55, z) - 0.5;
     var wy = fbm(px * 0.55 + 4.8, py * 0.55 - 2.1, z + 0.4) - 0.5;
-    var n = fbm(px + wx * FLOW * 1.8, py + wy * FLOW * 1.8, z * 0.65);
+    var n = fbm(px + wx * FLOW * 1.6, py + wy * FLOW * 1.6, z * 0.65);
     var centered = (n - 0.5) * 2;
     var ribbon = Math.exp(-(centered * centered) / (BAND * BAND));
-    var swell = 0.7 + 0.3 * fbm(px * 0.32, py * 0.32, z * 0.45);
-    return Math.max(0, Math.min(1, ribbon * swell));
+    var swell = 0.72 + 0.28 * fbm(px * 0.3, py * 0.3, z * 0.45);
+    var wave = 0.5 + 0.5 * Math.cos((x * 0.01 + y * 0.004) - phase * Math.PI * 2);
+    return Math.max(0, Math.min(1, ribbon * swell * (0.58 + 0.42 * wave)));
   }
 
   function prefersReduced() {
@@ -85,6 +94,13 @@
     } catch (e) {
       return false;
     }
+  }
+
+  function isMobile() {
+    try {
+      if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+    } catch (e) {}
+    return (window.innerWidth || 0) < 700;
   }
 
   function boot() {
@@ -105,10 +121,38 @@
     var dpr = 1;
     var cssW = 0;
     var cssH = 0;
-    var timer = 0;
-    var watchdog = 0;
+    var raf = 0;
+    var lastTs = 0;
+    var acc = 0;
     var lastDraw = 0;
-    var phase0 = 0.17;
+    var watchdog = 0;
+    var phase0 = 0.12;
+    var mobile = isMobile();
+
+    var hook = {
+      frames: 0,
+      phase: 0,
+      reduced: false,
+      mobile: mobile,
+      fps: mobile ? MOBILE_FPS : DESKTOP_FPS
+    };
+    window.__halftone = hook;
+
+    function params() {
+      mobile = isMobile();
+      hook.mobile = mobile;
+      hook.fps = mobile ? MOBILE_FPS : DESKTOP_FPS;
+      hook.reduced = prefersReduced();
+      return {
+        mobile: mobile,
+        fps: hook.fps,
+        spacing: mobile ? MOBILE_SPACING : DESKTOP_SPACING,
+        maxDot: mobile ? MOBILE_MAX_DOT : DESKTOP_MAX_DOT,
+        peak: mobile ? MOBILE_PEAK_ALPHA : DESKTOP_PEAK_ALPHA,
+        columnFade: mobile ? 1 : CONTENT_FADE,
+        reduced: hook.reduced
+      };
+    }
 
     function resize(force) {
       var w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
@@ -128,38 +172,41 @@
       return true;
     }
 
-    function contentVignette(x, y) {
+    function contentVignette(x, y, p) {
+      if (p.mobile) return 1;
       var mid = cssW / 2;
       var half = CONTENT_WIDTH / 2;
-      var dx = Math.max(0, Math.abs(x - mid) - (half - 40));
-      var edge = fade(Math.min(1, dx / 180));
+      var dx = Math.max(0, Math.abs(x - mid) - (half - 48));
+      var edge = fade(Math.min(1, dx / 200));
       var inColumn = 1 - edge;
-      return 1 - inColumn * (1 - CONTENT_FADE);
+      return 1 - inColumn * (1 - p.columnFade);
     }
 
-    function draw(phase) {
+    function draw(phase, p) {
       if (!cssW || !cssH) resize(true);
+      if (!p) p = params();
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, cssW, cssH);
-      var space = SPACING;
-      var maxR = space * MAX_DOT * 0.5;
+      var space = p.spacing;
+      var maxR = space * p.maxDot * 0.5;
       var minR = maxR * MIN_DOT;
       var cols = Math.ceil(cssW / space) + 2;
       var rows = Math.ceil(cssH / space) + 2;
       var ox = (cssW - (cols - 1) * space) / 2;
       var oy = (cssH - (rows - 1) * space) / 2;
+      var peak = p.reduced ? p.peak * 0.55 : p.peak;
       var r, c, x, y, tone, radius, a, vig;
-      ctx.fillStyle = "#b7c4d0";
+      ctx.fillStyle = DOT_COLOR;
       for (r = 0; r < rows; r++) {
         y = oy + r * space;
         for (c = 0; c < cols; c++) {
           x = ox + c * space;
-          tone = field(x, y, phase);
-          vig = contentVignette(x, y);
+          tone = field(x, y, phase, Math.max(cssW, cssH));
+          vig = contentVignette(x, y, p);
           radius = minR + (maxR - minR) * tone;
-          a = (0.12 + 0.34 * tone) * vig;
-          if (a < 0.04 || radius < 0.25) continue;
+          a = (0.22 * peak + 0.78 * peak * tone) * vig;
+          if (a < 0.02 || radius < 0.2) continue;
           ctx.globalAlpha = a;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -167,45 +214,73 @@
         }
       }
       ctx.globalAlpha = 1;
-      lastDraw = Date.now();
+      lastDraw = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      hook.frames += 1;
+      hook.phase = phase;
+      hook.reduced = p.reduced;
+      hook.mobile = p.mobile;
+      hook.fps = p.fps;
     }
 
-    function phaseAt(now) {
-      return (now / HALFTONE_CYCLE_MS + phase0) % 1;
+    function phaseAt(ts) {
+      return ((ts / HALFTONE_CYCLE_MS) + phase0) % 1;
     }
 
-    function paint() {
+    function paint(ts) {
+      var p = params();
       resize(false);
-      draw(prefersReduced() ? phase0 : phaseAt(Date.now()));
+      var phase = p.reduced ? phase0 : phaseAt(ts);
+      draw(phase, p);
     }
 
-    function tick() {
-      timer = 0;
-      if (!document.hidden && !prefersReduced()) {
-        paint();
+    function frame(ts) {
+      raf = window.requestAnimationFrame(frame);
+      if (document.hidden) {
+        lastTs = 0;
+        acc = 0;
+        return;
       }
-      if (!prefersReduced()) {
-        timer = window.setTimeout(tick, 1000 / HALFTONE_FPS);
+      var p = params();
+      if (p.reduced) {
+        if (hook.frames === 0 || hook.phase !== phase0) paint(ts);
+        lastTs = ts;
+        acc = 0;
+        return;
       }
+      if (!lastTs) {
+        lastTs = ts;
+        paint(ts);
+        return;
+      }
+      var dt = ts - lastTs;
+      lastTs = ts;
+      if (dt > 1000) dt = 1000;
+      acc += dt;
+      var interval = 1000 / p.fps;
+      if (acc < interval) return;
+      acc = acc % interval;
+      paint(ts);
     }
 
     function startLoop() {
-      if (prefersReduced()) {
-        paint();
-        return;
-      }
-      if (timer) return;
-      timer = window.setTimeout(tick, 0);
+      if (raf) return;
+      lastTs = 0;
+      acc = 0;
+      raf = window.requestAnimationFrame(frame);
     }
 
     function onResume() {
-      paint();
-      startLoop();
+      lastTs = 0;
+      acc = 0;
+      var p = params();
+      resize(true);
+      var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      paint(now);
+      if (!p.reduced) startLoop();
     }
 
     resize(true);
-    paint();
-    startLoop();
+    onResume();
 
     window.addEventListener("resize", onResume, { passive: true });
     window.addEventListener("orientationchange", onResume, { passive: true });
@@ -218,17 +293,7 @@
     if (window.matchMedia) {
       try {
         var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-        var onMq = function () {
-          if (prefersReduced()) {
-            if (timer) {
-              window.clearTimeout(timer);
-              timer = 0;
-            }
-            paint();
-          } else {
-            startLoop();
-          }
-        };
+        var onMq = function () { onResume(); };
         if (mq.addEventListener) mq.addEventListener("change", onMq);
         else if (mq.addListener) mq.addListener(onMq);
       } catch (e) {}
@@ -236,11 +301,14 @@
 
     if (watchdog) window.clearInterval(watchdog);
     watchdog = window.setInterval(function () {
-      if (prefersReduced() || document.hidden) return;
-      if (Date.now() - lastDraw > 2500) {
-        if (timer) {
-          window.clearTimeout(timer);
-          timer = 0;
+      if (document.hidden) return;
+      var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      var p = params();
+      if (p.reduced) return;
+      if (now - lastDraw > 2500) {
+        if (raf) {
+          window.cancelAnimationFrame(raf);
+          raf = 0;
         }
         onResume();
       }
