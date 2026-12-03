@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design Craft Collection</title>
-  <link rel="stylesheet" href="/theme.css?v=11">
-  <script src="/halftone.js?v=11" defer></script>
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
+  <link rel="stylesheet" href="/theme.css?v=12">
+  <script src="/halftone.js?v=12" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -493,6 +494,14 @@
           HEART_SVG + '<span class="heart-label">' + (on ? "Hearted" : "Heart") + "</span></button>";
       }
 
+      // Small pill links for a piece's GitHub repo and its markdown implementation guide.
+      function pieceActionsHtml(piece) {
+        let out = "";
+        if (piece.repo) out += '<a class="pill-link" href="' + escapeHtml(piece.repo) + '" target="_blank" rel="noopener noreferrer">Repo</a>';
+        if (piece.guide) out += '<a class="pill-link" href="' + escapeHtml(piece.guide) + '">Implementation guide (.md)</a>';
+        return out ? '<p class="piece-actions">' + out + "</p>" : "";
+      }
+
       function renderLibraryCard(piece) {
         const on = liked.has(piece.code);
         const media = piece.media || (piece.thumb ? { src: piece.thumb, alt: piece.title || "", width: 640, height: 360, caption: "" } : null);
@@ -521,6 +530,7 @@
           });
           html += "</dl>";
         }
+        html += pieceActionsHtml(piece);
         (piece.summary || []).forEach(function (para) {
           html += "<p>" + escapeHtml(para) + "</p>";
         });
@@ -776,6 +786,20 @@
           x.rel = "noopener noreferrer";
           x.textContent = "X post";
           actions.appendChild(x);
+        }
+        if (piece.repo) {
+          const r = document.createElement("a");
+          r.href = piece.repo;
+          r.target = "_blank";
+          r.rel = "noopener noreferrer";
+          r.textContent = "Repo";
+          actions.appendChild(r);
+        }
+        if (piece.guide) {
+          const g = document.createElement("a");
+          g.href = piece.guide;
+          g.textContent = "Guide (.md)";
+          actions.appendChild(g);
         }
         body.appendChild(actions);
         article.appendChild(body);

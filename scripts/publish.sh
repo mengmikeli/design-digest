@@ -64,6 +64,9 @@ if [ -x "$ROOT/scripts/scrub-public-copy.py" ] || [ -f "$ROOT/scripts/scrub-publ
   python3 "$ROOT/scripts/scrub-public-copy.py"
 fi
 
+# Agent-readable files: markdown twins of the reports, effects index, llms.txt.
+python3 "$ROOT/scripts/build-agent-index.py"
+
 # Commit text sources (media and the ledger are gitignored).
 if [ -d "$ROOT/.git" ]; then
   git add -A

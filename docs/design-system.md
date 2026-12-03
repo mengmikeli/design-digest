@@ -63,7 +63,7 @@ Rules:
 
 ## Components
 
-Top bar (`.topbar`, `.topbar-inner`, `.brand`, `.back`) and tabs (`.tabs`, `.tab`, `.tab-badge`, `.tab-count`, `.subtabs`); chips and badges (`.chip`, `.badge`, `.badge-new`, `.nd-tag`); filters (`.filters`, `.filter-group`, `.filter`); input (`.search`); pagination (`.show-status`, `.load-more`, `.more-row`, `.sentinel`); sign-in pill (`.dd-auth`, `.btn-primary`); masthead (`.masthead`, `.stat`); cards (`.report-card`, `.liked-card`, `.taught`); states (`.empty-state`, `.skeleton`); piece (`article.piece`, `.heart-row`, `.code`, `dl.props`, `.link-list`); heart (`.heart`, `.is-liked`, `.save-msg`).
+Top bar (`.topbar`, `.topbar-inner`, `.brand`, `.back`) and tabs (`.tabs`, `.tab`, `.tab-badge`, `.tab-count`, `.subtabs`); chips and badges (`.chip`, `.badge`, `.badge-new`, `.nd-tag`); filters (`.filters`, `.filter-group`, `.filter`); input (`.search`); pagination (`.show-status`, `.load-more`, `.more-row`, `.sentinel`); sign-in pill (`.dd-auth`, `.btn-primary`); masthead (`.masthead`, `.stat`); cards (`.report-card`, `.liked-card`, `.taught`); states (`.empty-state`, `.skeleton`); piece (`article.piece`, `.heart-row`, `.code`, `dl.props`, `.link-list`); heart (`.heart`, `.is-liked`, `.save-msg`); piece actions (`.piece-actions`, `.pill-link`: Repo and Implementation guide links).
 
 ## Adding a component
 

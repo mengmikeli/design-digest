@@ -65,13 +65,13 @@ def scrub_text(text: str) -> str:
 
 
 ASSETS = (
-    ("theme.css", '<link rel="stylesheet" href="/theme.css?v=11">'),
-    ("halftone.js", '<script src="/halftone.js?v=11" defer></script>'),
+    ("theme.css", '<link rel="stylesheet" href="/theme.css?v=12">'),
+    ("halftone.js", '<script src="/halftone.js?v=12" defer></script>'),
 )
 
 
 # Report and weekly pages also load the shared report behavior script.
-REPORT_ASSET = ("report.js", '<script src="/report.js?v=11" defer></script>')
+REPORT_ASSET = ("report.js", '<script src="/report.js?v=12" defer></script>')
 
 
 def ensure_assets(text: str, is_report: bool = False) -> str:

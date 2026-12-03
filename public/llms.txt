@@ -1,0 +1,32 @@
+# Design Digest
+
+> A curated collection of web, mobile and graphics design craft, with daily and weekly reports, a searchable library, and agent-readable implementation guides. Every piece links to its source; pieces list a GitHub repo when the source links one.
+
+## Reports (markdown)
+
+- [A city painted in the rain (2026-12-03)](https://x.tasteful.work/reports/2026-12-03.md): Five new pieces from the last 24 hours: a scroll-through painted city, squishy WebGPU type, a compact flood-carved canyon, a glass Codevember study, and an ASCII medusa.
+- [Tactile web craft (2026-12-02)](https://x.tasteful.work/reports/2026-12-02-tactile-web.md): Eight new playable pieces: a sticky goo menu, inline hover reveals, a site you can mix, scroll-through rooms, and two New direction probes.
+- [Mid-week edition (2026-12-01)](https://x.tasteful.work/reports/2026-12-01.md): Nine new pieces from 24 Nov–1 Dec, weighted toward web and front-end.
+- [Weekly edition 2026-12-01](https://x.tasteful.work/weekly/2026-12-01.md)
+
+## Implementation guides
+
+- [All guides](https://x.tasteful.work/effects/index.md)
+- [Swipe-to-dismiss with friction instead of a hard stop](https://x.tasteful.work/effects/friction-swipe-dismiss.md): A toast or sheet that can be dragged the wrong way but resists more and more, then stops, instead of refusing to move.
+- [Animated halftone dot field background (WebGL2)](https://x.tasteful.work/effects/halftone-background.md): A full-screen field of dots whose size and brightness follow slowly drifting noise ribbons, drawn in one fragment shader.
+- [Bigger elements move slower, farther moves take longer](https://x.tasteful.work/effects/heavy-things-move-slower.md): A timing rule for UI motion: scale duration with an element's size and its travel distance so motion feels physically plausible.
+- [img-auto-parallax, a drop-in image with on-device depth](https://x.tasteful.work/effects/img-auto-parallax.md): Replace an <img> with a web component that estimates depth on the device and animates the photo with parallax and optional depth of field.
+- [Frosted "liquid glass" surfaces in three tiers (CSS only)](https://x.tasteful.work/effects/liquid-glass-surfaces.md): The glass material used on this site: backdrop blur plus a tint, an inner highlight and a faint specular gradient, in three tiers with fallbacks.
+- [Magnetic bento hover with CSS anchor positioning](https://x.tasteful.work/effects/magnetic-bento-hover.md): One indicator element glides between grid cells as you hover them, positioned by CSS anchor positioning with no JavaScript.
+- [Origin-aware popover and menu animations](https://x.tasteful.work/effects/origin-aware-animations.md): Make dropdowns, popovers and menus scale from the element that opened them, not from their own center.
+
+## Data (JSON)
+
+- [https://x.tasteful.work/api/pieces](https://x.tasteful.work/api/pieces): all pieces; query `section`, `q`, `liked`, `offset`, `limit`. Each piece has `title`, `summary`, `links`, `props`, `media`, `appearance`, and optional `repo` (GitHub URL) and `guide` (path to its markdown guide).
+- [https://x.tasteful.work/api/likes](https://x.tasteful.work/api/likes): `{ liked, count }`
+- [https://x.tasteful.work/reports/index.json](https://x.tasteful.work/reports/index.json): report list
+
+## Optional
+
+- [Design system](https://x.tasteful.work/theme.css): the stylesheet, with its tokens documented at the top
+- [Home](https://x.tasteful.work/): the human-facing site

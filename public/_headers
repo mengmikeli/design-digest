@@ -18,3 +18,15 @@
   Cache-Control: public, max-age=3600
 /report.js
   Cache-Control: public, max-age=3600
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+/effects/*
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300
+/reports/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300
+/weekly/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300

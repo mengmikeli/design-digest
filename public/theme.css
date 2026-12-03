@@ -724,6 +724,24 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   text-transform: none;
 }
 
+/* -- Piece actions: small pill links for a repo and an implementation guide ---------------- */
+.piece-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 14px; }
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--link);
+  text-decoration: none;
+}
+.pill-link:hover { color: var(--link-hover); border-color: var(--line-hover); text-decoration: none; }
+.pill-link:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
+
 /* -- Heart (always solid, never glass) ----------------------------------------------------- */
 .heart {
   display: inline-flex;

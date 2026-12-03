@@ -370,6 +370,9 @@ function publicLibrary(library) {
   }
 }
 
+const REPO_URL = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/;
+const EFFECT_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 function publicPiece(piece, reports) {
   const title = piece.title || piece.heading || piece.code;
   const media = piece.media && typeof piece.media === "object" ? piece.media : null;
@@ -401,6 +404,8 @@ function publicPiece(piece, reports) {
     edition: piece.edition,
     new_direction: piece.new_direction != null ? Boolean(piece.new_direction) : false,
     sort_order: piece.sort_order,
+    repo: typeof piece.repo === "string" && REPO_URL.test(piece.repo) ? piece.repo : null,
+    guide: typeof piece.effect === "string" && EFFECT_SLUG.test(piece.effect) ? `/effects/${piece.effect}.md` : null,
   };
 }
 
@@ -769,8 +774,8 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=11">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=11" defer></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=12">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=12" defer></script>');
   if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");

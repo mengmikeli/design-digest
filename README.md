@@ -26,6 +26,19 @@ Live site: https://x.tasteful.work
 
 Owner actions accept a Sign in with X session cookie or an owner key header used by publish scripts. Hearts stay hidden for visitors. Visitors see a small “Sign in with X” link; the signed-in owner sees “Signed in” and “Sign out”.
 
+## For agents
+
+The digest is also published as plain markdown and JSON so agents can read and reuse it.
+
+| Path | What it is |
+| --- | --- |
+| `/llms.txt` | Index of the site for agents: reports, guides, data endpoints |
+| `/reports/<date>.md`, `/weekly/<date>.md` | Markdown twin of each report page (also linked from the page with `<link rel="alternate" type="text/markdown">`) |
+| `/effects/index.md`, `/effects/<slug>.md` | Implementation guides for visual and UI effects: what it looks like, prerequisites, complete code, tunable parameters, accessibility and performance notes, and source credit |
+| `/api/pieces` | JSON. Each piece may carry `repo` (a GitHub URL, only when the source or author links one) and `guide` (path to its markdown guide) |
+
+Repos are included only when the piece's source or its author links them. Guides are independent write-ups that credit the original and link its repo and license; they are not copies of it. `scripts/build-agent-index.py` regenerates the twins, the guide index and `llms.txt` from the published pages; `scripts/publish.sh` runs it.
+
 ## Local preview
 
 ```bash
