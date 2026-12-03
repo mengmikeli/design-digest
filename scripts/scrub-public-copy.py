@@ -64,17 +64,26 @@ def scrub_text(text: str) -> str:
 
 
 
+ASSET_VERSION = 13  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+
 ASSETS = (
-    ("theme.css", '<link rel="stylesheet" href="/theme.css?v=12">'),
-    ("halftone.js", '<script src="/halftone.js?v=12" defer></script>'),
+    ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
+    ("halftone.js", f'<script src="/halftone.js?v={ASSET_VERSION}" defer></script>'),
+    ("glass.js", f'<script src="/glass.js?v={ASSET_VERSION}" defer></script>'),
 )
 
 
 # Report and weekly pages also load the shared report behavior script.
-REPORT_ASSET = ("report.js", '<script src="/report.js?v=12" defer></script>')
+REPORT_ASSET = ("report.js", f'<script src="/report.js?v={ASSET_VERSION}" defer></script>')
 
 
 def ensure_assets(text: str, is_report: bool = False) -> str:
+    # bring existing asset tags to the current cache-bust version
+    text = re.sub(
+        r"(/(?:theme\.css|halftone\.js|report\.js|glass\.js))\?v=\d+",
+        lambda m: f"{m.group(1)}?v={ASSET_VERSION}",
+        text,
+    )
     wanted = ASSETS + ((REPORT_ASSET,) if is_report else ())
     missing = [tag for token, tag in wanted if token not in text]
     if not missing:

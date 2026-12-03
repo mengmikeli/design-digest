@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
-  <link rel="stylesheet" href="/theme.css?v=12">
-  <script src="/halftone.js?v=12" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=13">
+  <script src="/halftone.js?v=13" defer></script>
+  <script src="/glass.js?v=13" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -905,7 +906,42 @@
         if (search && search.value !== likeQuery) search.value = likeQuery;
       }
 
+      /* Switching the main tab cross-fades the whole page with the View Transitions API
+         when it exists; otherwise (or with reduced motion) the new panel's own entrance runs. */
+      let firstShow = true;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      function enter(id) {
+        const panel = document.getElementById("panel-" + id);
+        if (!panel) return;
+        panel.classList.remove("is-entering");
+        void panel.offsetWidth;
+        panel.classList.add("is-entering");
+        window.setTimeout(function () { panel.classList.remove("is-entering"); }, 900);
+      }
       function showView(state, updateHash) {
+        const target = MAIN.indexOf(state.main) === -1 ? "reports" : state.main;
+        const changed = target !== currentMain;
+        if (changed && !firstShow && document.startViewTransition && !reduceMotion.matches && document.visibilityState === "visible") {
+          const root = document.documentElement;
+          root.classList.add("vt-tab");
+          let t;
+          try {
+            t = document.startViewTransition(function () { showViewNow(state, updateHash); });
+          } catch (e) {
+            root.classList.remove("vt-tab");
+            showViewNow(state, updateHash);
+            enter(target);
+            return;
+          }
+          const done = function () { root.classList.remove("vt-tab"); };
+          t.finished.then(done, done);
+          return;
+        }
+        showViewNow(state, updateHash);
+        if (changed || firstShow) enter(target);
+        firstShow = false;
+      }
+      function showViewNow(state, updateHash) {
         if (MAIN.indexOf(state.main) === -1) state = parseHash("#reports");
         currentMain = state.main;
         if (state.lib) currentLib = state.lib;
