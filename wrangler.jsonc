@@ -1,0 +1,25 @@
+{
+  "name": "design-digest",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "design-digest",
+      "database_id": "eeddc223-503b-4295-866a-0f56f8d2f750"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  }
+}

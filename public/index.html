@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Craft Collection</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --ink: #ffffff;
+      --dim: #8a8a8a;
+      --line: #262626;
+      --card: #0a0a0a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+    a:hover { border-bottom-color: var(--ink); }
+    .wrap {
+      width: min(760px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 36px 0 96px;
+    }
+    .masthead {
+      background: #000;
+      color: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      font-family: var(--mono);
+    }
+    .mast-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.35;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .mast-rule { height: 1px; background: var(--line); margin: 16px 0; }
+    .mast-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+    }
+    .stat { min-width: 110px; }
+    .stat-label {
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--dim);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stat-value { font-size: 15px; line-height: 1.4; margin-top: 4px; color: var(--ink); }
+    .stat-liked .stat-value { font-variant-numeric: tabular-nums; }
+    h1 {
+      font-size: 28px;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin: 28px 0 10px;
+    }
+    .deck { color: #d4d4d4; margin: 0 0 6px; }
+    .local-note {
+      color: var(--dim);
+      font-size: 14px;
+      margin: 0 0 24px;
+    }
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 0 -8px 28px;
+      padding: 8px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .tab {
+      appearance: none;
+      background: transparent;
+      color: var(--dim);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 10px 14px 8px;
+      margin: 0;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+    }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-selected="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+    .tab:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .tab-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-transform: none;
+    }
+    .tab-badge[hidden] { display: none; }
+    .tab-count {
+      display: inline-block;
+      margin-left: 8px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .tab[aria-selected="true"] .tab-count { color: #d4d4d4; }
+    h2 {
+      font-size: 22px;
+      font-weight: 560;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+    }
+    h3 {
+      font-size: 19px;
+      font-weight: 560;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin: 0 0 12px;
+    }
+    h3.theme-heading {
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin: 36px 0 10px;
+    }
+    p { margin: 0 0 14px; }
+    .summary, .lede { color: #d4d4d4; }
+    .quiet { color: var(--dim); }
+    .panel[hidden] { display: none !important; }
+    article.piece {
+      margin: 36px 0 0;
+      padding: 24px 0 8px;
+      border-top: 1px solid var(--line);
+    }
+    .heart-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+    }
+    .heart {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 5px 10px;
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .heart:hover { border-color: #525252; }
+    .heart:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .heart.is-liked { border-color: var(--ink); }
+    .heart.is-liked .heart-icon path { fill: var(--ink); }
+    .save-msg {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+    .save-msg.show { opacity: 1; }
+    .save-msg.error { color: #d4d4d4; }
+    figure { margin: 0 0 18px; background: var(--card); border-radius: 12px; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    figure img:not([src]) { visibility: hidden; }
+    figcaption {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--dim);
+      background: var(--bg);
+    }
+    dl.props {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 24px;
+      margin: 0 0 18px;
+    }
+    dt {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin: 0 0 4px;
+    }
+    dd { margin: 0; font-size: 14px; }
+    .link-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .link-list li {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+    }
+    .link-list li:first-child { border-top: 0; }
+    .link-list a { border-bottom: none; font-size: 14px; }
+    .link-list a:hover { color: #d4d4d4; }
+    .link-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.02em;
+    }
+    .weekly-editions {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+    }
+    .weekly-editions li {
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+    .weekly-editions .date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    footer {
+      margin-top: 64px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 32px); padding-top: 24px; }
+      h1 { font-size: 24px; }
+      dl.props { grid-template-columns: 1fr; }
+      .tab { padding: 10px 10px 8px; }
+    }
+
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0 0 24px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .subtab {
+      appearance: none;
+      flex: 1 1 0;
+      min-width: 8.5rem;
+      background: transparent;
+      color: var(--dim);
+      border: 0;
+      border-right: 1px solid var(--line);
+      border-radius: 0;
+      padding: 9px 10px;
+      margin: 0;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .subtab:last-child { border-right: 0; }
+    .subtab:hover { color: var(--ink); }
+    .subtab[aria-selected="true"] {
+      color: var(--ink);
+      background: #141414;
+    }
+    .subtab:focus-visible { outline: 1px solid var(--ink); outline-offset: -2px; }
+    .subtab .tab-count { margin-left: 6px; }
+    .subpanel[hidden] { display: none !important; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+      margin: 0 0 22px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-right: 4px;
+    }
+    .filter {
+      appearance: none;
+      background: transparent;
+      color: var(--dim);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin: 0;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .filter:hover { color: var(--ink); border-color: #525252; }
+    .filter[aria-pressed="true"] {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+    .filter:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .search-row { margin: 0 0 22px; }
+    .search {
+      width: 100%;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--sans);
+      font-size: 15px;
+    }
+    .search:focus { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .month-heading {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin: 28px 0 10px;
+    }
+    .month-heading:first-child { margin-top: 8px; }
+    .report-card {
+      display: block;
+      margin: 0 0 12px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      color: inherit;
+      text-decoration: none;
+    }
+    a.report-card { border-bottom: none; }
+    a.report-card:hover { border-color: #525252; }
+    .report-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      margin: 0 0 8px;
+    }
+    .report-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+    .badge-new {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+    .report-card h3 { font-size: 18px; margin: 0 0 8px; }
+    .report-note { color: #d4d4d4; margin: 0 0 10px; font-size: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-block;
+      padding: 1px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+    .liked-group { margin: 0 0 28px; }
+    .liked-card {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px 14px;
+      margin: 0 0 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+    }
+    .liked-card.no-thumb { grid-template-columns: 1fr; }
+    .liked-thumb {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #111;
+    }
+    .liked-card h3 { font-size: 16px; margin: 0 0 4px; }
+    .liked-meta { font-size: 13px; color: #d4d4d4; margin: 0 0 8px; }
+    .liked-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .liked-actions a { font-size: 13px; }
+    .empty-state {
+      margin: 16px 0 0;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--dim);
+    }
+    .empty-state p { margin: 0; }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 0 0 16px;
+    }
+    .show-status {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      letter-spacing: 0.02em;
+      margin: 0 0 16px;
+    }
+    .load-more {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 0;
+      padding: 8px 16px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .load-more:hover { border-color: #525252; }
+    .load-more:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .load-more[hidden] { display: none; }
+    .more-row { margin: 8px 0 24px; }
+    .sentinel { width: 1px; height: 1px; }
+    .library-intro { margin: 0 0 8px; }
+    .volume-heading {
+      font-size: 22px;
+      font-weight: 560;
+      letter-spacing: -0.02em;
+      margin: 28px 0 10px;
+    }
+    .volume-heading:first-child { margin-top: 8px; }
+
+    .nd-tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      font-weight: 500;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Design craft</span>
+        <span>Collection</span>
+      </div>
+      <div class="mast-rule"></div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Library</div><div class="stat-value">60</div></div>
+        <div class="stat"><div class="stat-label">Reports</div><div class="stat-value" id="reports-count">1</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value" id="pieces-count">69</div></div>
+        <div class="stat stat-liked">
+          <div class="stat-label">Liked</div>
+          <div class="stat-value" id="liked-count">0 / 69</div>
+        </div>
+      </div>
+    </header>
+
+    <h1>Design Craft Collection</h1>
+    <p class="deck">Reports, the September–November library, and everything you’ve hearted, in one place.</p>
+    <div class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" class="tab" role="tab" id="tab-reports" data-tab="reports" aria-controls="panel-reports" aria-selected="false">
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" id="reports-badge" hidden>New</span>
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-library" data-tab="library" aria-controls="panel-library" aria-selected="false">
+          <span class="tab-label">Library</span>
+          <span class="tab-count" data-tab-count="library">0</span>
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-liked" data-tab="liked" aria-controls="panel-liked" aria-selected="false">
+          <span class="tab-label">Liked</span>
+          <span class="tab-count" data-tab-count="liked">0</span>
+        </button>
+    </div>
+
+    <section id="panel-reports" class="panel" data-tab="reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+      <h2>Reports</h2>
+      <p class="summary">Weekly editions and ad hoc reports, newest first.</p>
+      <div class="filters">
+        <div class="filter-group" role="group" aria-label="Type">
+          <span class="filter-label">Type</span>
+          <button type="button" class="filter" data-filter="type" data-value="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="type" data-value="daily" aria-pressed="false">Daily</button>
+          <button type="button" class="filter" data-filter="type" data-value="weekly" aria-pressed="false">Weekly</button>
+          <button type="button" class="filter" data-filter="type" data-value="adhoc" aria-pressed="false">Ad hoc</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Section">
+          <span class="filter-label">Section</span>
+          <button type="button" class="filter" data-filter="section" data-value="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="section" data-value="web" aria-pressed="false">Web</button>
+          <button type="button" class="filter" data-filter="section" data-value="mobile" aria-pressed="false">Mobile</button>
+          <button type="button" class="filter" data-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
+        </div>
+      </div>
+      <div id="reports-list"></div>
+    </section>
+
+    <section id="panel-library" class="panel" data-tab="library" role="tabpanel" aria-labelledby="tab-library" hidden>
+      <h2>Library</h2>
+      <p class="summary">The original design craft collections: web, mobile and graphics. Search or filter to browse.</p>
+      <div class="toolbar">
+        <div class="search-row">
+          <label for="library-search" class="filter-label">Search</label>
+          <input id="library-search" class="search" type="search" placeholder="Title, creator, summary, tag, or code" autocomplete="off">
+        </div>
+        <div class="filters">
+          <div class="filter-group" role="group" aria-label="Section">
+            <span class="filter-label">Section</span>
+            <button type="button" class="filter" data-library-filter="section" data-value="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-library-filter="section" data-value="web" aria-pressed="false">Web &amp; Front-End</button>
+            <button type="button" class="filter" data-library-filter="section" data-value="mobile" aria-pressed="false">Mobile &amp; Native</button>
+            <button type="button" class="filter" data-library-filter="section" data-value="graphics" aria-pressed="false">Web Graphics</button>
+          </div>
+        </div>
+      </div>
+      <p class="show-status" id="library-status"></p>
+      <div id="library-intro" class="library-intro"></div>
+      <div id="library-list"></div>
+      <div class="more-row">
+        <button type="button" id="library-more" class="load-more" hidden>Load more</button>
+        <div id="library-sentinel" class="sentinel" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="panel-liked" class="panel" data-tab="liked" role="tabpanel" aria-labelledby="tab-liked" hidden>
+      <h2>Liked</h2>
+      <p class="summary">Every hearted piece across the library and reports.</p>
+      <div class="toolbar">
+        <div class="search-row">
+          <label for="liked-search" class="filter-label">Search</label>
+          <input id="liked-search" class="search" type="search" placeholder="Title, creator, tag, or code" autocomplete="off">
+        </div>
+        <div class="filters">
+          <div class="filter-group" role="group" aria-label="Section">
+            <span class="filter-label">Section</span>
+            <button type="button" class="filter" data-liked-filter="section" data-value="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-liked-filter="section" data-value="web" aria-pressed="false">Web</button>
+            <button type="button" class="filter" data-liked-filter="section" data-value="mobile" aria-pressed="false">Mobile</button>
+            <button type="button" class="filter" data-liked-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
+          </div>
+          <div class="filter-group" role="group" aria-label="Sort">
+            <span class="filter-label">Sort</span>
+            <button type="button" class="filter" data-liked-filter="sort" data-value="newest" aria-pressed="true">Newest</button>
+            <button type="button" class="filter" data-liked-filter="sort" data-value="oldest" aria-pressed="false">Oldest</button>
+            <button type="button" class="filter" data-liked-filter="sort" data-value="creator" aria-pressed="false">Creator</button>
+          </div>
+        </div>
+      </div>
+      <p class="show-status" id="liked-status"></p>
+      <div id="liked-list"></div>
+      <div class="more-row">
+        <button type="button" id="liked-more" class="load-more" hidden>Load more</button>
+        <div id="liked-sentinel" class="sentinel" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <footer>Design Craft Collection</footer>
+  </div>
+  <script>
+    (function () {
+      const MAIN = ["reports", "library", "liked"];
+      const LIB = ["all", "web", "mobile", "graphics"];
+      const VOLUME_LABELS = {
+        web: "Web & Front-End",
+        mobile: "Mobile & Native",
+        graphics: "Web Graphics"
+      };
+      const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const SECTION_LABELS = { web: "Web", mobile: "Mobile", graphics: "Graphics" };
+      const PROP_LABELS = { author: "Author", date: "Date", engagement: "Engagement", format: "Format" };
+      const SEEN_KEY = "design-digest:reports-seen-at";
+      const OLD_HASH = { web: "library/web", mobile: "library/mobile", graphics: "library/graphics", weekly: "reports" };
+      const PAGE = 24;
+      const HEART_SVG = '<svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>';
+
+      let liked = new Set();
+      let allPieces = [];
+      let libraryMeta = { volumes: {} };
+      let reports = [];
+      let reportsLoaded = false;
+      let currentMain = "reports";
+      let currentLib = "all";
+      let typeFilter = "all";
+      let sectionFilter = "all";
+      let libraryQuery = "";
+      let likeQuery = "";
+      let likedSection = "all";
+      let likedSort = "newest";
+      let libraryShown = 0;
+      let libraryRendered = 0;
+      let libraryMatches = [];
+      let lastLibVolume = null;
+      let lastLibTheme = null;
+      let likedShown = 0;
+      let likedRendered = 0;
+      let likedMatches = [];
+      const timers = new Map();
+      let hashTimer = 0;
+      let suppressHash = false;
+      const lastSeenAt = (function () {
+        try { return localStorage.getItem(SEEN_KEY) || ""; }
+        catch (err) { return ""; }
+      })();
+      let markedSeenThisVisit = false;
+
+      function debounce(fn, ms) {
+        let t = 0;
+        return function () {
+          const ctx = this, args = arguments;
+          window.clearTimeout(t);
+          t = window.setTimeout(function () { fn.apply(ctx, args); }, ms);
+        };
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function searchBlob(piece) {
+        const summary = Array.isArray(piece.summary) ? piece.summary.join(" ") : (piece.summary || "");
+        const author = piece.props && piece.props.author ? piece.props.author : "";
+        return [
+          piece.code,
+          piece.title,
+          piece.heading,
+          piece.creator,
+          author,
+          piece.section,
+          piece.theme,
+          summary,
+          (piece.topic_tags || []).join(" ")
+        ].join(" ").toLowerCase();
+      }
+
+      function pieceMatchesQuery(piece, query) {
+        if (!query) return true;
+        return searchBlob(piece).indexOf(String(query).toLowerCase()) !== -1;
+      }
+
+      function parseHash(raw) {
+        const full = (raw == null ? location.hash : raw).replace(/^#/, "");
+        const qAt = full.indexOf("?");
+        const path = (qAt === -1 ? full : full.slice(0, qAt)).toLowerCase();
+        const params = new URLSearchParams(qAt === -1 ? "" : full.slice(qAt + 1));
+        const parts = path.split("/").filter(Boolean);
+        const q = (params.get("q") || "").trim().toLowerCase();
+        if (!parts.length) {
+          return { main: "reports", lib: currentLib, piece: null, q: "", likedSection: "all", likedSort: "newest", canonical: "reports" };
+        }
+        if (OLD_HASH[parts[0]] && parts.length === 1) {
+          return parseHash("#" + OLD_HASH[parts[0]] + (q ? ("?q=" + encodeURIComponent(q)) : ""));
+        }
+        if (parts[0] === "library") {
+          let lib = (params.get("section") || "").toLowerCase();
+          let piece = params.get("piece");
+          if (parts[1] && LIB.indexOf(parts[1]) !== -1) {
+            lib = parts[1];
+            if (parts[2]) piece = parts[2];
+          }
+          if (LIB.indexOf(lib) === -1) lib = "all";
+          const bits = [];
+          if (q) bits.push("q=" + encodeURIComponent(q));
+          if (lib && lib !== "all") bits.push("section=" + encodeURIComponent(lib));
+          return {
+            main: "library",
+            lib: lib,
+            piece: piece,
+            q: q,
+            likedSection: likedSection,
+            likedSort: likedSort,
+            canonical: "library" + (bits.length ? ("?" + bits.join("&")) : "")
+          };
+        }
+        if (parts[0] === "liked") {
+          const section = params.get("section") || "all";
+          const sort = params.get("sort") || "newest";
+          const bits = [];
+          if (q) bits.push("q=" + encodeURIComponent(q));
+          if (section && section !== "all") bits.push("section=" + encodeURIComponent(section));
+          if (sort && sort !== "newest") bits.push("sort=" + encodeURIComponent(sort));
+          return {
+            main: "liked",
+            lib: currentLib,
+            piece: null,
+            q: q,
+            likedSection: ["all", "web", "mobile", "graphics"].indexOf(section) !== -1 ? section : "all",
+            likedSort: ["newest", "oldest", "creator"].indexOf(sort) !== -1 ? sort : "newest",
+            canonical: "liked" + (bits.length ? ("?" + bits.join("&")) : "")
+          };
+        }
+        return { main: "reports", lib: currentLib, piece: null, q: "", likedSection: "all", likedSort: "newest", canonical: "reports" };
+      }
+
+      function currentCanonical() {
+        if (currentMain === "library") {
+          const bits = [];
+          if (libraryQuery) bits.push("q=" + encodeURIComponent(libraryQuery));
+          if (currentLib && currentLib !== "all") bits.push("section=" + currentLib);
+          return "library" + (bits.length ? ("?" + bits.join("&")) : "");
+        }
+        if (currentMain === "liked") {
+          const bits = [];
+          if (likeQuery) bits.push("q=" + encodeURIComponent(likeQuery));
+          if (likedSection !== "all") bits.push("section=" + likedSection);
+          if (likedSort !== "newest") bits.push("sort=" + likedSort);
+          return "liked" + (bits.length ? ("?" + bits.join("&")) : "");
+        }
+        return "reports";
+      }
+
+      function writeHash() {
+        const next = "#" + currentCanonical();
+        if (location.hash !== next) {
+          suppressHash = true;
+          history.replaceState(null, "", next);
+          window.setTimeout(function () { suppressHash = false; }, 0);
+        }
+      }
+
+      const scheduleHash = debounce(writeHash, 180);
+
+      const mediaIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          const img = entry.target;
+          const src = img.dataset.src;
+          if (!src) return;
+          const animated = /\.webp(?:$|\?)/i.test(src);
+          if (entry.isIntersecting) {
+            if (img.getAttribute("src") !== src) img.src = src;
+          } else if (animated && img.hasAttribute("src")) {
+            img.removeAttribute("src");
+          }
+        });
+      }, { root: null, rootMargin: "400px 0px", threshold: 0.01 }) : null;
+
+      function watchMedia(root) {
+        if (!root) return;
+        root.querySelectorAll("img[data-src]").forEach(function (img) {
+          img.setAttribute("loading", "lazy");
+          img.setAttribute("decoding", "async");
+          if (mediaIO) mediaIO.observe(img);
+          else if (img.getAttribute("src") !== img.dataset.src) img.src = img.dataset.src;
+        });
+      }
+
+      function unwatchMedia(root) {
+        if (!root || !mediaIO) return;
+        root.querySelectorAll("img[data-src]").forEach(function (img) {
+          mediaIO.unobserve(img);
+        });
+      }
+
+      function pauseLibraryMedia() {
+        const list = document.getElementById("library-list");
+        if (!list) return;
+        list.querySelectorAll("img[data-src][src]").forEach(function (img) {
+          if (/\.webp(?:$|\?)/i.test(img.dataset.src || img.src)) img.removeAttribute("src");
+        });
+      }
+
+      function reportIsNew(report) {
+        if (!lastSeenAt) return true;
+        const date = report.date || "";
+        return date && lastSeenAt.slice(0, 10) < date;
+      }
+
+      function markReportsSeen() {
+        if (markedSeenThisVisit) return;
+        markedSeenThisVisit = true;
+        try { localStorage.setItem(SEEN_KEY, new Date().toISOString()); }
+        catch (err) {}
+      }
+
+      function monthLabel(date) {
+        const parts = (date || "").split("-");
+        const year = parts[0];
+        const month = parseInt(parts[1], 10);
+        if (!year || !month || month < 1 || month > 12) return "Undated";
+        return MONTHS[month - 1] + " " + year;
+      }
+
+      function updateReportsBadge() {
+        const badge = document.getElementById("reports-badge");
+        if (!badge) return;
+        const hasNew = reports.some(reportIsNew);
+        badge.hidden = !hasNew;
+        badge.textContent = "New";
+      }
+
+      function renderReports() {
+        const root = document.getElementById("reports-list");
+        if (!root) return;
+        const filtered = reports.filter(function (ed) {
+          if (typeFilter !== "all" && ed.type !== typeFilter) return false;
+          if (sectionFilter !== "all") {
+            const sections = Array.isArray(ed.sections) ? ed.sections : [];
+            if (sections.indexOf(sectionFilter) === -1) return false;
+          }
+          return true;
+        });
+        root.textContent = "";
+        if (!reportsLoaded) {
+          const p = document.createElement("p");
+          p.className = "quiet";
+          p.textContent = "Loading reports…";
+          root.appendChild(p);
+          return;
+        }
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const p = document.createElement("p");
+          p.textContent = reports.length
+            ? "No reports match these filters."
+            : "No reports yet. Weekly editions land on Friday; ad hoc reports will show up here.";
+          empty.appendChild(p);
+          root.appendChild(empty);
+          return;
+        }
+        let currentMonth = null;
+        filtered.forEach(function (ed) {
+          const month = monthLabel(ed.date);
+          if (month !== currentMonth) {
+            currentMonth = month;
+            const h = document.createElement("h3");
+            h.className = "month-heading";
+            h.textContent = month;
+            root.appendChild(h);
+          }
+          const a = document.createElement("a");
+          a.className = "report-card";
+          a.href = "/reports/" + (ed.file || ((ed.date || "") + ".html"));
+          const top = document.createElement("div");
+          top.className = "report-card-top";
+          const date = document.createElement("span");
+          date.className = "report-date";
+          date.textContent = ed.date || "";
+          top.appendChild(date);
+          const typeBadge = document.createElement("span");
+          typeBadge.className = "badge";
+          typeBadge.textContent = ed.type === "weekly" ? "Weekly" : ed.type === "daily" ? "Daily" : "Ad hoc";
+          top.appendChild(typeBadge);
+          if (reportIsNew(ed)) {
+            const neu = document.createElement("span");
+            neu.className = "badge badge-new";
+            neu.textContent = "New";
+            top.appendChild(neu);
+          }
+          a.appendChild(top);
+          const title = document.createElement("h3");
+          title.textContent = ed.title || "Report";
+          a.appendChild(title);
+          if (ed.note) {
+            const note = document.createElement("p");
+            note.className = "report-note";
+            note.textContent = ed.note;
+            a.appendChild(note);
+          }
+          const chips = document.createElement("div");
+          chips.className = "chips";
+          if (ed.topic) {
+            const topic = document.createElement("span");
+            topic.className = "chip";
+            topic.textContent = ed.topic;
+            chips.appendChild(topic);
+          }
+          (ed.sections || []).forEach(function (sec) {
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            chip.textContent = SECTION_LABELS[sec] || sec;
+            chips.appendChild(chip);
+          });
+          const count = document.createElement("span");
+          count.className = "chip";
+          const n = ed.count;
+          count.textContent = n == null ? "" : (n + (n === 1 ? " piece" : " pieces"));
+          if (count.textContent) chips.appendChild(count);
+          a.appendChild(chips);
+          root.appendChild(a);
+        });
+        markReportsSeen();
+      }
+
+      function volumeMeta(vol) {
+        const volumes = (libraryMeta && libraryMeta.volumes) || {};
+        return volumes[vol] || {};
+      }
+
+      function themeLede(vol, themeId, theme) {
+        const themes = volumeMeta(vol).themes || [];
+        for (let i = 0; i < themes.length; i++) {
+          if ((themeId && themes[i].id === themeId) || (theme && themes[i].heading === theme)) return themes[i].lede || "";
+        }
+        return "";
+      }
+
+      function libraryFiltered() {
+        return allPieces.filter(function (piece) {
+          if (currentLib !== "all" && piece.volume !== currentLib) return false;
+          return pieceMatchesQuery(piece, libraryQuery);
+        }).sort(function (a, b) {
+          const va = ["web", "mobile", "graphics"].indexOf(a.volume);
+          const vb = ["web", "mobile", "graphics"].indexOf(b.volume);
+          if (va !== vb) return va - vb;
+          const sa = a.sort_order != null ? a.sort_order : 99999;
+          const sb = b.sort_order != null ? b.sort_order : 99999;
+          if (sa !== sb) return sa - sb;
+          return String(a.code).localeCompare(String(b.code));
+        });
+      }
+
+      function heartButtonHtml(code, on) {
+        return '<button type="button" class="heart' + (on ? " is-liked" : "") + '" data-code="' + escapeHtml(code) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (on ? "Hearted " : "Heart ") + escapeHtml(code) + '">' +
+          HEART_SVG + '<span class="heart-label">' + (on ? "Hearted" : "Heart") + "</span></button>";
+      }
+
+      function renderLibraryCard(piece) {
+        const on = liked.has(piece.code);
+        const media = piece.media || (piece.thumb ? { src: piece.thumb, alt: piece.title || "", width: 640, height: 360, caption: "" } : null);
+        const title = piece.title || piece.heading || piece.code;
+        const nd = piece.new_direction ? ' <span class="nd-tag">New direction</span>' : "";
+        let html = '<article id="' + escapeHtml(String(piece.code).toLowerCase()) + '" class="piece" data-code="' + escapeHtml(piece.code) + '">';
+        html += "<h3>" + escapeHtml(title) + nd + "</h3>";
+        html += '<div class="heart-row"><span class="code">' + escapeHtml(piece.code) + "</span>";
+        html += heartButtonHtml(piece.code, on);
+        html += '<span class="save-msg" hidden></span></div>';
+        if (media && media.src) {
+          const w = media.width || 640, h = media.height || 360;
+          html += "<figure><img data-src=\"" + escapeHtml(media.src) + "\" alt=\"" + escapeHtml(media.alt || title) + "\" width=\"" + w + "\" height=\"" + h + "\" style=\"aspect-ratio: " + w + " / " + h + ";\" loading=\"lazy\" decoding=\"async\">";
+          if (media.caption) html += "<figcaption>" + escapeHtml(media.caption) + "</figcaption>";
+          html += "</figure>";
+        }
+        const props = piece.props || {};
+        const keys = ["author", "date", "engagement", "format"].filter(function (k) { return props[k]; });
+        Object.keys(props).forEach(function (k) {
+          if (keys.indexOf(k) === -1 && props[k]) keys.push(k);
+        });
+        if (keys.length) {
+          html += '<dl class="props">';
+          keys.forEach(function (k) {
+            html += "<div><dt>" + escapeHtml(PROP_LABELS[k] || k) + "</dt><dd>" + escapeHtml(props[k]) + "</dd></div>";
+          });
+          html += "</dl>";
+        }
+        (piece.summary || []).forEach(function (para) {
+          html += "<p>" + escapeHtml(para) + "</p>";
+        });
+        const links = piece.links || [];
+        if (links.length) {
+          html += '<ul class="link-list">';
+          links.forEach(function (link) {
+            html += '<li><a href="' + escapeHtml(link.href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(link.label || link.href) + "</a>";
+            if (link.meta) html += '<span class="link-meta">' + escapeHtml(link.meta) + "</span>";
+            html += "</li>";
+          });
+          html += "</ul>";
+        }
+        html += "</article>";
+        return html;
+      }
+
+      function appendLibraryHeaders(piece, frag) {
+        if (currentLib === "all") {
+          lastLibVolume = piece.volume;
+          lastLibTheme = piece.theme_id || piece.theme || lastLibTheme;
+          return;
+        }
+        if (piece.volume !== lastLibVolume) {
+          lastLibVolume = piece.volume;
+          lastLibTheme = null;
+        }
+        const themeKey = piece.theme_id || piece.theme || "";
+        if (themeKey && themeKey !== lastLibTheme) {
+          lastLibTheme = themeKey;
+          const section = document.createElement("div");
+          const heading = document.createElement("h3");
+          heading.className = "theme-heading";
+          heading.textContent = piece.theme || "";
+          section.appendChild(heading);
+          const lede = themeLede(piece.volume, piece.theme_id, piece.theme);
+          if (lede && !libraryQuery) {
+            const p = document.createElement("p");
+            p.className = "lede";
+            p.textContent = lede;
+            section.appendChild(p);
+          }
+          frag.appendChild(section);
+        }
+      }
+
+      function renderLibraryCreators(list, matches) {
+        if (currentLib === "all") return;
+        const volumes = [currentLib];
+        const seen = new Set();
+        const items = [];
+        volumes.forEach(function (vol) {
+          (volumeMeta(vol).creators || []).forEach(function (c) {
+            const key = (c.handle || c.href || c.label || "").toLowerCase();
+            if (!key || seen.has(key)) return;
+            if (libraryQuery) {
+              const inResults = matches.some(function (p) {
+                const handle = (p.creator || "").replace(/^@/, "").toLowerCase();
+                return handle && (handle === (c.handle || "").toLowerCase() || (c.label || "").toLowerCase().indexOf(handle) !== -1);
+              });
+              if (!inResults) return;
+            }
+            seen.add(key);
+            items.push(c);
+          });
+        });
+        if (!items.length) return;
+        const section = document.createElement("section");
+        section.className = "creators";
+        section.id = "library-creators";
+        const h = document.createElement("h3");
+        h.className = "theme-heading";
+        h.textContent = "Creators";
+        section.appendChild(h);
+        const ul = document.createElement("ul");
+        ul.className = "link-list";
+        items.forEach(function (c) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = c.href || ("https://x.com/" + (c.handle || ""));
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = c.label || ("@" + (c.handle || ""));
+          li.appendChild(a);
+          const meta = document.createElement("span");
+          meta.className = "link-meta";
+          meta.textContent = "x.com";
+          li.appendChild(meta);
+          ul.appendChild(li);
+        });
+        section.appendChild(ul);
+        list.appendChild(section);
+      }
+
+      function setLibraryIntro() {
+        const intro = document.getElementById("library-intro");
+        if (!intro) return;
+        intro.textContent = "";
+        if (libraryQuery || currentLib === "all") return;
+        const meta = volumeMeta(currentLib);
+        if (meta.summary) {
+          const p = document.createElement("p");
+          p.className = "summary";
+          p.textContent = meta.summary;
+          intro.appendChild(p);
+        }
+      }
+
+      function updateLibraryStatus() {
+        const el = document.getElementById("library-status");
+        const more = document.getElementById("library-more");
+        const n = Math.min(libraryShown, libraryMatches.length);
+        const m = libraryMatches.length;
+        if (el) {
+          if (!m && libraryQuery) el.textContent = "No pieces match that search.";
+          else if (!m) el.textContent = "No pieces in this part of the library yet.";
+          else el.textContent = "Showing " + n + " of " + m + (libraryQuery ? (" for “" + libraryQuery + "”") : "");
+        }
+        if (more) more.hidden = n >= m;
+      }
+
+      function resetLibraryList() {
+        const list = document.getElementById("library-list");
+        unwatchMedia(list);
+        if (list) list.textContent = "";
+        libraryRendered = 0;
+        lastLibVolume = null;
+        lastLibTheme = null;
+        const stale = document.getElementById("library-creators");
+        if (stale) stale.remove();
+      }
+
+      function appendLibraryPage() {
+        const list = document.getElementById("library-list");
+        if (!list) return;
+        const end = Math.min(libraryShown, libraryMatches.length);
+        const frag = document.createDocumentFragment();
+        const wrap = document.createElement("div");
+        for (let i = libraryRendered; i < end; i++) {
+          const piece = libraryMatches[i];
+          appendLibraryHeaders(piece, frag);
+          wrap.insertAdjacentHTML("beforeend", renderLibraryCard(piece));
+          while (wrap.firstChild) frag.appendChild(wrap.firstChild);
+        }
+        list.appendChild(frag);
+        watchMedia(list);
+        libraryRendered = end;
+        if (end >= libraryMatches.length && libraryMatches.length) {
+          if (!document.getElementById("library-creators")) renderLibraryCreators(list, libraryMatches);
+        }
+        updateLibraryStatus();
+      }
+
+      function renderLibrary(reset) {
+        libraryMatches = libraryFiltered();
+        if (reset || libraryRendered > libraryMatches.length) {
+          if (reset !== false) libraryShown = Math.min(PAGE, Math.max(libraryShown, PAGE));
+          if (reset) libraryShown = PAGE;
+          resetLibraryList();
+          setLibraryIntro();
+        }
+        appendLibraryPage();
+        const emptyExisting = document.getElementById("library-empty");
+        if (emptyExisting) emptyExisting.remove();
+        if (!libraryMatches.length) {
+          const list = document.getElementById("library-list");
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.id = "library-empty";
+          const p = document.createElement("p");
+          p.textContent = libraryQuery
+            ? "No library pieces match that search. Try another word, or switch to All."
+            : "No pieces in this part of the library yet.";
+          empty.appendChild(p);
+          if (list) list.appendChild(empty);
+        }
+      }
+
+      function loadMoreLibrary() {
+        if (libraryShown >= libraryMatches.length) return;
+        libraryShown += PAGE;
+        appendLibraryPage();
+      }
+
+      function likedFiltered() {
+        return allPieces.filter(function (piece) {
+          if (!liked.has(piece.code)) return false;
+          if (likedSection !== "all" && piece.volume !== likedSection) return false;
+          return pieceMatchesQuery(piece, likeQuery);
+        }).sort(function (a, b) {
+          if (likedSort === "creator") {
+            const ca = String(a.creator || "").toLowerCase();
+            const cb = String(b.creator || "").toLowerCase();
+            if (ca !== cb) return ca.localeCompare(cb);
+            return String(a.code).localeCompare(String(b.code));
+          }
+          const ta = a.liked_at || "";
+          const tb = b.liked_at || "";
+          if (ta !== tb) return likedSort === "oldest" ? ta.localeCompare(tb) : tb.localeCompare(ta);
+          const sa = a.sort_order != null ? a.sort_order : 0;
+          const sb = b.sort_order != null ? b.sort_order : 0;
+          return sa - sb;
+        });
+      }
+
+      function renderLikedCard(piece) {
+        const article = document.createElement("article");
+        article.className = "liked-card" + (piece.thumb || (piece.media && piece.media.src) ? "" : " no-thumb");
+        article.dataset.code = piece.code;
+        const src = piece.thumb || (piece.media && piece.media.src);
+        if (src) {
+          const img = document.createElement("img");
+          img.className = "liked-thumb";
+          img.dataset.src = src;
+          img.alt = "";
+          img.width = 72;
+          img.height = 72;
+          img.loading = "lazy";
+          img.decoding = "async";
+          article.appendChild(img);
+        }
+        const body = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = piece.title || piece.heading || piece.code;
+        body.appendChild(title);
+        const meta = document.createElement("p");
+        meta.className = "liked-meta";
+        const bits = [piece.code];
+        if (piece.creator) bits.push("@" + String(piece.creator).replace(/^@/, ""));
+        if (piece.volume && SECTION_LABELS[piece.volume]) bits.push(SECTION_LABELS[piece.volume]);
+        (piece.topic_tags || []).forEach(function (tag) { bits.push(tag); });
+        meta.textContent = bits.join(" · ");
+        body.appendChild(meta);
+        const actions = document.createElement("div");
+        actions.className = "liked-actions heart-row";
+        const wrap = document.createElement("div");
+        wrap.innerHTML = heartButtonHtml(piece.code, true);
+        actions.appendChild(wrap.firstChild);
+        const save = document.createElement("span");
+        save.className = "save-msg";
+        save.hidden = true;
+        actions.appendChild(save);
+        if (piece.appearance && piece.appearance.href) {
+          const appear = document.createElement("a");
+          appear.href = piece.appearance.href;
+          appear.textContent = piece.appearance.label || "Open";
+          actions.appendChild(appear);
+        }
+        if (piece.url) {
+          const x = document.createElement("a");
+          x.href = piece.url;
+          x.target = "_blank";
+          x.rel = "noopener noreferrer";
+          x.textContent = "X post";
+          actions.appendChild(x);
+        }
+        body.appendChild(actions);
+        article.appendChild(body);
+        return article;
+      }
+
+      function updateLikedStatus() {
+        const el = document.getElementById("liked-status");
+        const more = document.getElementById("liked-more");
+        const n = Math.min(likedShown, likedMatches.length);
+        const m = likedMatches.length;
+        if (el) {
+          if (!liked.size) el.textContent = "No liked pieces yet.";
+          else if (!m && (likeQuery || likedSection !== "all")) el.textContent = "No liked pieces match these filters.";
+          else el.textContent = "Showing " + n + " of " + m;
+        }
+        if (more) more.hidden = !m || n >= m;
+      }
+
+      function renderLiked(reset) {
+        const root = document.getElementById("liked-list");
+        if (!root) return;
+        likedMatches = likedFiltered();
+        if (reset) {
+          unwatchMedia(root);
+          root.textContent = "";
+          likedShown = PAGE;
+          likedRendered = 0;
+        }
+        const end = Math.min(likedShown, likedMatches.length);
+        for (let i = likedRendered; i < end; i++) {
+          root.appendChild(renderLikedCard(likedMatches[i]));
+        }
+        watchMedia(root);
+        likedRendered = end;
+        if (!likedMatches.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const p = document.createElement("p");
+          p.textContent = !liked.size
+            ? "No liked pieces yet. Heart something in the library or a report, and it will show up here."
+            : "No liked pieces match these filters.";
+          empty.appendChild(p);
+          root.appendChild(empty);
+        }
+        updateLikedStatus();
+      }
+
+      function loadMoreLiked() {
+        if (likedShown >= likedMatches.length) return;
+        likedShown += PAGE;
+        renderLiked(false);
+      }
+
+      function renderCounts() {
+        const total = allPieces.length || 0;
+        const n = liked.size;
+        const likedEl = document.getElementById("liked-count");
+        if (likedEl) likedEl.textContent = n + " / " + (total || n);
+        const piecesEl = document.getElementById("pieces-count");
+        if (piecesEl && total) piecesEl.textContent = String(total);
+        const reportsEl = document.getElementById("reports-count");
+        if (reportsEl && reportsLoaded) reportsEl.textContent = String(reports.length);
+        const libCount = document.querySelector('[data-tab-count="library"]');
+        if (libCount) libCount.textContent = String(n);
+        const likedCount = document.querySelector('[data-tab-count="liked"]');
+        if (likedCount) likedCount.textContent = String(n);
+        const allCount = document.querySelector('[data-tab-count="all"]');
+        if (allCount) allCount.textContent = String(n);
+        ["web", "mobile", "graphics"].forEach(function (tab) {
+          const el = document.querySelector('[data-tab-count="' + tab + '"]');
+          if (!el) return;
+          const count = allPieces.filter(function (p) { return p.volume === tab && liked.has(p.code); }).length;
+          el.textContent = String(count);
+        });
+        document.querySelectorAll("button.heart[data-code]").forEach(function (btn) {
+          const on = liked.has(btn.dataset.code);
+          btn.classList.toggle("is-liked", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
+          const label = btn.querySelector(".heart-label");
+          if (label) label.textContent = on ? "Hearted" : "Heart";
+        });
+      }
+
+      function syncLibraryFilters() {
+        document.querySelectorAll("[data-library-filter]").forEach(function (btn) {
+          const value = btn.getAttribute("data-value");
+          btn.setAttribute("aria-pressed", value === currentLib ? "true" : "false");
+        });
+        const search = document.getElementById("library-search");
+        if (search && search.value !== libraryQuery) search.value = libraryQuery;
+      }
+
+      function syncLikedFilters() {
+        document.querySelectorAll("[data-liked-filter]").forEach(function (btn) {
+          const kind = btn.getAttribute("data-liked-filter");
+          const value = btn.getAttribute("data-value");
+          const on = kind === "section" ? value === likedSection : value === likedSort;
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        const search = document.getElementById("liked-search");
+        if (search && search.value !== likeQuery) search.value = likeQuery;
+      }
+
+      function showView(state, updateHash) {
+        if (MAIN.indexOf(state.main) === -1) state = parseHash("#reports");
+        currentMain = state.main;
+        if (state.lib) currentLib = state.lib;
+        if (state.main === "library" && state.q != null) {
+          libraryQuery = state.q;
+          const input = document.getElementById("library-search");
+          if (input && input.value !== libraryQuery) input.value = libraryQuery;
+        }
+        if (state.main === "liked") {
+          if (state.q != null) likeQuery = state.q;
+          if (state.likedSection) likedSection = state.likedSection;
+          if (state.likedSort) likedSort = state.likedSort;
+          syncLikedFilters();
+        }
+        MAIN.forEach(function (id) {
+          const selected = id === state.main;
+          const panel = document.getElementById("panel-" + id);
+          const btn = document.getElementById("tab-" + id);
+          if (panel) panel.hidden = !selected;
+          if (btn) {
+            btn.setAttribute("aria-selected", selected ? "true" : "false");
+            btn.tabIndex = selected ? 0 : -1;
+          }
+        });
+        if (state.main === "library") {
+          syncLibraryFilters();
+          renderLibrary(true);
+        } else {
+          pauseLibraryMedia();
+        }
+        if (state.main === "reports") renderReports();
+        if (state.main === "liked") renderLiked(true);
+        writeHash();
+        if (state.piece && state.main === "library") {
+          ensureLibraryPiece(state.piece);
+        }
+      }
+
+      function ensureLibraryPiece(id) {
+        const want = String(id || "").toLowerCase();
+        const index = libraryMatches.findIndex(function (p) { return String(p.code).toLowerCase() === want; });
+        if (index === -1) return;
+        while (libraryShown <= index) {
+          libraryShown += PAGE;
+          appendLibraryPage();
+        }
+        window.requestAnimationFrame(function () {
+          const el = document.getElementById(want);
+          if (el) el.scrollIntoView({ block: "start" });
+        });
+      }
+
+      function flash(btn, text, isError) {
+        const row = btn.closest(".heart-row") || btn.parentElement;
+        if (!row) return;
+        let msg = row.querySelector(".save-msg");
+        if (!msg) return;
+        msg.hidden = false;
+        msg.textContent = text;
+        msg.classList.toggle("error", !!isError);
+        msg.classList.add("show");
+        const prev = timers.get(btn);
+        if (prev) window.clearTimeout(prev);
+        timers.set(btn, window.setTimeout(function () {
+          msg.classList.remove("show");
+        }, 1600));
+      }
+
+      async function loadPieces() {
+        const res = await fetch("/api/pieces", { cache: "no-store" });
+        if (!res.ok) throw new Error("load failed");
+        const data = await res.json();
+        allPieces = Array.isArray(data.pieces) ? data.pieces : [];
+        if (data.library) libraryMeta = data.library;
+        liked = new Set(Array.isArray(data.liked) ? data.liked : allPieces.filter(function (p) { return p.liked; }).map(function (p) { return p.code; }));
+        renderCounts();
+        const state = parseHash();
+        if (state.main === "library") renderLibrary(true);
+        if (state.main === "liked") renderLiked(true);
+        if (state.piece) ensureLibraryPiece(state.piece);
+      }
+
+      async function loadReports() {
+        try {
+          const res = await fetch("/reports/index.json", { cache: "no-store" });
+          if (!res.ok) throw new Error("none");
+          const data = await res.json();
+          reports = Array.isArray(data) ? data : (data && data.reports) || [];
+          reports.sort(function (a, b) {
+            if (a.date === b.date) return 0;
+            return (a.date < b.date) ? 1 : -1;
+          });
+        } catch (err) {
+          reports = [];
+        }
+        reportsLoaded = true;
+        updateReportsBadge();
+        renderCounts();
+        if (parseHash().main === "reports") renderReports();
+      }
+
+      async function setLike(btn, next) {
+        const code = btn.dataset.code;
+        const prev = liked.has(code);
+        if (next) liked.add(code); else liked.delete(code);
+        const piece = allPieces.filter(function (p) { return p.code === code; })[0];
+        if (piece) {
+          piece.liked = next;
+          piece.liked_at = next ? (piece.liked_at || new Date().toISOString().slice(0, 10)) : piece.liked_at;
+        }
+        renderCounts();
+        const state = parseHash();
+        if (state.main === "liked") renderLiked(true);
+        try {
+          const res = await fetch("/api/like", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: code, liked: next })
+          });
+          if (!res.ok) throw new Error("save failed");
+          const data = await res.json();
+          if (Array.isArray(data.liked_codes)) liked = new Set(data.liked_codes);
+          if (data.liked_at && piece && next) piece.liked_at = data.liked_at;
+          renderCounts();
+          if (parseHash().main === "liked") renderLiked(true);
+          flash(btn, "Saved", false);
+        } catch (err) {
+          if (prev) liked.add(code); else liked.delete(code);
+          if (piece) piece.liked = prev;
+          renderCounts();
+          if (parseHash().main === "liked") renderLiked(true);
+          flash(btn, "Couldn't save", true);
+        }
+      }
+
+      document.querySelectorAll(".tabs .tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const tab = btn.dataset.tab;
+          if (tab === "library") showView({ main: "library", lib: currentLib, piece: null, q: libraryQuery }, true);
+          else if (tab === "liked") showView(parseHash("#liked"), true);
+          else showView(parseHash("#" + tab), true);
+        });
+      });
+      document.querySelectorAll("[data-library-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          currentLib = btn.getAttribute("data-value") || "all";
+          syncLibraryFilters();
+          renderLibrary(true);
+          writeHash();
+        });
+      });
+      document.querySelectorAll(".filter[data-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const kind = btn.dataset.filter;
+          const value = btn.dataset.value;
+          if (kind === "type") typeFilter = value;
+          if (kind === "section") sectionFilter = value;
+          document.querySelectorAll('.filter[data-filter="' + kind + '"]').forEach(function (el) {
+            el.setAttribute("aria-pressed", el === btn ? "true" : "false");
+          });
+          renderReports();
+        });
+      });
+      document.querySelectorAll("[data-liked-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const kind = btn.getAttribute("data-liked-filter");
+          const value = btn.getAttribute("data-value");
+          if (kind === "section") likedSection = value;
+          if (kind === "sort") likedSort = value;
+          syncLikedFilters();
+          renderLiked(true);
+          writeHash();
+        });
+      });
+
+      const librarySearch = document.getElementById("library-search");
+      const applyLibrarySearch = debounce(function () {
+        renderLibrary(true);
+        scheduleHash();
+      }, 160);
+      if (librarySearch) {
+        librarySearch.addEventListener("input", function () {
+          libraryQuery = (librarySearch.value || "").trim().toLowerCase();
+          applyLibrarySearch();
+        });
+      }
+      const likedSearch = document.getElementById("liked-search");
+      const applyLikedSearch = debounce(function () {
+        renderLiked(true);
+        scheduleHash();
+      }, 160);
+      if (likedSearch) {
+        likedSearch.addEventListener("input", function () {
+          likeQuery = (likedSearch.value || "").trim().toLowerCase();
+          applyLikedSearch();
+        });
+      }
+
+      const libraryMore = document.getElementById("library-more");
+      if (libraryMore) libraryMore.addEventListener("click", loadMoreLibrary);
+      const likedMore = document.getElementById("liked-more");
+      if (likedMore) likedMore.addEventListener("click", loadMoreLiked);
+
+      if ("IntersectionObserver" in window) {
+        const moreIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            if (id === "library-sentinel" && !document.getElementById("panel-library").hidden) loadMoreLibrary();
+            if (id === "liked-sentinel" && !document.getElementById("panel-liked").hidden) loadMoreLiked();
+          });
+        }, { root: null, rootMargin: "280px 0px", threshold: 0 });
+        const libSent = document.getElementById("library-sentinel");
+        const likedSent = document.getElementById("liked-sentinel");
+        if (libSent) moreIO.observe(libSent);
+        if (likedSent) moreIO.observe(likedSent);
+      }
+
+      document.getElementById("library-list").addEventListener("click", function (ev) {
+        const btn = ev.target.closest && ev.target.closest("button.heart");
+        if (!btn) return;
+        setLike(btn, !liked.has(btn.dataset.code));
+      });
+      document.getElementById("liked-list").addEventListener("click", function (ev) {
+        const btn = ev.target.closest && ev.target.closest("button.heart");
+        if (!btn) return;
+        setLike(btn, !liked.has(btn.dataset.code));
+      });
+
+      window.addEventListener("hashchange", function () {
+        if (suppressHash) return;
+        showView(parseHash(), false);
+      });
+
+      renderCounts();
+      showView(parseHash(), true);
+      loadPieces().catch(function () {
+        return fetch("/api/likes", { cache: "no-store" }).then(function (res) {
+          if (!res.ok) throw new Error("likes failed");
+          return res.json();
+        }).then(function (data) {
+          liked = new Set(Array.isArray(data.liked) ? data.liked : []);
+          renderCounts();
+        }).catch(function () {});
+      });
+      loadReports();
+    })();
+  </script>
+</body>
+</html>

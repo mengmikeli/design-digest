@@ -1,0 +1,782 @@
+/**
+ * Design Digest API Worker.
+ * Public routes: GET /api/likes, GET /api/pieces, GET /api/me.
+ * Owner writes accept a Sign in with X session cookie or the OWNER_KEY secret.
+ */
+
+const WEIGHT_DELTA = 0.25;
+
+const VOLUME_LABELS = {
+  web: "Web & Front-End",
+  mobile: "Mobile & Native",
+  graphics: "Web Graphics",
+};
+
+const SOURCE_VOLUME = {
+  "design-web": "web",
+  "design-mobile": "mobile",
+  "design-graphics": "graphics",
+};
+
+const AUTH_HOSTS = new Set([
+  "x.tasteful.work",
+  "design-digest.meng-mike-li.workers.dev",
+  "localhost",
+  "127.0.0.1",
+]);
+const SESSION_COOKIE = "dd_session";
+const OAUTH_COOKIE = "dd_oauth";
+const SESSION_MAX_AGE = 30 * 24 * 60 * 60;
+const OAUTH_MAX_AGE = 10 * 60;
+const OAUTH_AUTHORIZE = "https://x.com/i/oauth2/authorize";
+const OAUTH_TOKEN = "https://api.x.com/2/oauth2/token";
+const OAUTH_ME = "https://api.x.com/2/users/me";
+const OAUTH_SCOPES = "users.read tweet.read";
+
+export default {
+  async fetch(request, env, ctx) {
+    try {
+      return await handle(request, env);
+    } catch (err) {
+      return json({ error: "server error" }, 500);
+    }
+  },
+};
+
+async function handle(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  if (path === "/auth/login" && request.method === "GET") {
+    return await authLogin(request, env, url);
+  }
+  if (path === "/auth/callback" && request.method === "GET") {
+    return await authCallback(request, env, url);
+  }
+  if (path === "/auth/logout" && request.method === "GET") {
+    return authLogout(url);
+  }
+  if (path === "/api/me" && request.method === "GET") {
+    const owner = await ownerOk(request, env);
+    return json({ owner: Boolean(owner) }, 200, { "Cache-Control": "no-store" });
+  }
+
+  if (path === "/api/likes" && request.method === "GET") {
+    const ledger = await loadLedger(env);
+    const codes = likedCodes(ledger);
+    return json({ liked: codes, count: codes.length }, 200, { "Cache-Control": "no-store" });
+  }
+
+  if (path === "/api/pieces" && request.method === "GET") {
+    return json(await piecesPayload(env, url.searchParams), 200, { "Cache-Control": "no-store" });
+  }
+
+  if (path === "/api/ledger" && request.method === "GET") {
+    if (!(await ownerOk(request, env))) return json({ error: "unauthorized" }, 401);
+    const ledger = await loadLedger(env);
+    return json(ledger, 200, { "Cache-Control": "no-store" });
+  }
+
+  if (path === "/api/ledger" && request.method === "PUT") {
+    if (!(await ownerOk(request, env))) return json({ error: "unauthorized" }, 401);
+    const ledger = await request.json();
+    if (!ledger || !Array.isArray(ledger.pieces) || !ledger.pieces.length) return json({ error: "bad ledger" }, 400);
+    await saveLedger(env, ledger);
+    return json({ ok: true, pieces: ledger.pieces.length }, 200, { "Cache-Control": "no-store" });
+  }
+
+  if (path === "/api/like" && request.method === "GET") {
+    return json({ error: "POST only" }, 405);
+  }
+
+  if (path === "/api/like" && request.method === "POST") {
+    if (!(await ownerOk(request, env))) return json({ error: "unauthorized" }, 401);
+    return await postLike(request, env);
+  }
+
+  if (path.startsWith("/api/")) {
+    return json({ error: "not found" }, 404);
+  }
+
+  // Compat: /weekly/media/* → /reports/media/*
+  if (path.startsWith("/weekly/media/")) {
+    const name = path.slice("/weekly/media/".length).split("/").pop();
+    const rewritten = new URL(request.url);
+    rewritten.pathname = "/reports/media/" + name;
+    const res = await env.ASSETS.fetch(new Request(rewritten, request));
+    if (res.status !== 404) return withMediaCache(res);
+  }
+
+  const assetReq = request;
+  const assetRes = await env.ASSETS.fetch(assetReq);
+  const ctype = (assetRes.headers.get("content-type") || "").toLowerCase();
+  if (assetRes.ok && ctype.includes("text/html")) {
+    return injectOwnerScript(assetRes);
+  }
+  if (path.startsWith("/media/") || path.startsWith("/reports/media/") || path.startsWith("/weekly/media/")) {
+    return withMediaCache(assetRes);
+  }
+  if (path === "/" || path === "/index.html" || path === "/reports/index.json" || path === "/weekly/index.json") {
+    const headers = new Headers(assetRes.headers);
+    headers.set("Cache-Control", "no-store");
+    return new Response(assetRes.body, { status: assetRes.status, headers });
+  }
+  return assetRes;
+}
+
+async function postLike(request, env) {
+  const length = Number(request.headers.get("content-length") || "0");
+  if (length < 0 || length > 8192) return json({ error: "invalid body" }, 400);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid json" }, 400);
+  }
+  const code = typeof body.code === "string" ? body.code.trim() : "";
+  const liked = body.liked;
+  if (!code) return json({ error: "code is required" }, 400);
+  if (typeof liked !== "boolean") return json({ error: "liked must be a boolean" }, 400);
+
+  const ledger = await loadLedger(env);
+  let piece;
+  try {
+    piece = applyLike(ledger, code, liked);
+  } catch (err) {
+    if (err && err.name === "KeyError") return json({ error: "unknown code" }, 400);
+    throw err;
+  }
+  await saveLedger(env, ledger);
+  const codes = likedCodes(ledger);
+  return json({
+    ok: true,
+    code,
+    liked: Boolean(piece.liked),
+    liked_at: publicDate(piece.liked_at),
+    liked_codes: codes,
+    count: codes.length,
+  });
+}
+
+async function piecesPayload(env, params) {
+  const ledger = await loadLedger(env);
+  const reports = await loadReports(env);
+  const pieces = (ledger.pieces || []).map((p) => publicPiece(p, reports));
+  const library = ledger.library || {};
+  const hasFilter = ["section", "q", "liked", "offset", "limit"].some((k) => params.has(k) && params.get(k) !== "");
+  const filtered = hasFilter ? filterPublicPieces(pieces, params) : pieces;
+  const total = filtered.length;
+  const payload = {
+    pieces: filtered,
+    count: total,
+    total,
+    liked: pieces.filter((p) => p.liked).map((p) => p.code),
+    liked_count: pieces.filter((p) => p.liked).length,
+    library: publicLibrary(library),
+  };
+  const offsetRaw = params.get("offset");
+  const limitRaw = params.get("limit");
+  if (offsetRaw != null && offsetRaw !== "" || limitRaw != null && limitRaw !== "") {
+    let offset = parseInt(offsetRaw || "0", 10);
+    if (!Number.isFinite(offset)) offset = 0;
+    offset = Math.max(0, offset);
+    let limit = limitRaw === null || limitRaw === "" ? total : parseInt(limitRaw, 10);
+    if (!Number.isFinite(limit)) limit = total;
+    if (limit < 0) limit = 0;
+    payload.offset = offset;
+    payload.limit = limit;
+    payload.pieces = filtered.slice(offset, offset + limit);
+    payload.count = payload.pieces.length;
+    payload.total = total;
+  }
+  return payload;
+}
+
+async function loadLedger(env) {
+  const row = await env.DB.prepare("SELECT value FROM kv WHERE key = ?").bind("ledger").first();
+  if (!row || !row.value) throw new Error("collection is not available");
+  return JSON.parse(row.value);
+}
+
+async function saveLedger(env, ledger) {
+  const value = JSON.stringify(ledger, null, 2) + "\n";
+  await env.DB.prepare(
+    "INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+  )
+    .bind("ledger", value)
+    .run();
+}
+
+async function loadReports(env) {
+  try {
+    const res = await env.ASSETS.fetch(new Request("https://assets.local/reports/index.json"));
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function likedCodes(ledger) {
+  return (ledger.pieces || []).filter((p) => p.liked).map((p) => p.code);
+}
+
+function nowIso() {
+  return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+function adjustWeight(store, key, delta) {
+  const current = Number(store[key] == null ? 1.0 : store[key]);
+  store[key] = Math.round((current + delta) * 100) / 100;
+}
+
+function applyLike(ledger, code, liked) {
+  const piece = (ledger.pieces || []).find((p) => p.code === code);
+  if (!piece) {
+    const err = new Error("unknown code");
+    err.name = "KeyError";
+    throw err;
+  }
+  const already = Boolean(piece.liked);
+  const changed = already !== liked;
+  if (changed) {
+    piece.liked = liked;
+    if (liked) {
+      piece.liked_at = nowIso();
+      piece.liked_source = "web";
+    } else {
+      piece.liked_at = null;
+      piece.liked_source = null;
+    }
+    const delta = liked ? WEIGHT_DELTA : -WEIGHT_DELTA;
+    if (piece.creator) {
+      ledger.creator_weights = ledger.creator_weights || {};
+      adjustWeight(ledger.creator_weights, piece.creator, delta);
+    }
+    ledger.topic_weights = ledger.topic_weights || {};
+    for (const tag of piece.topic_tags || []) {
+      adjustWeight(ledger.topic_weights, tag, delta);
+    }
+    ledger.likes_history = ledger.likes_history || [];
+    ledger.likes_history.push({
+      at: nowIso(),
+      source: "web",
+      codes: [code],
+      liked,
+      prefix: piece.source_page || null,
+    });
+    ledger.updated_at = nowIso();
+  }
+  return piece;
+}
+
+function pieceVolume(piece) {
+  const source = piece.source_page || "";
+  if (SOURCE_VOLUME[source]) return SOURCE_VOLUME[source];
+  const code = piece.code || "";
+  const match = /(?:^|-)([WMG])\d+$/.exec(code);
+  if (match) return { W: "web", M: "mobile", G: "graphics" }[match[1]];
+  const section = (piece.section || "").toLowerCase();
+  if (section.includes("mobile") || section.includes("native") || section.includes("swift")) return "mobile";
+  if (section.includes("graphic") || section.includes("three.js") || section.includes("webgpu")) return "graphics";
+  return "web";
+}
+
+function pieceAppearance(piece, reports) {
+  const source = piece.source_page || "";
+  const code = piece.code || "";
+  const volume = pieceVolume(piece);
+  if (SOURCE_VOLUME[source]) {
+    return {
+      kind: "library",
+      href: `/#library/${volume}/${code.toLowerCase()}`,
+      label: "Library · " + VOLUME_LABELS[volume],
+    };
+  }
+  let date = piece.edition || "";
+  if (!date) {
+    const match = /(\d{4}-\d{2}-\d{2})/.exec(source);
+    date = match ? match[1] : "";
+  }
+  let report = null;
+  if (date) {
+    report = reports.find((item) => item.date === date || (item.file || "").startsWith(date)) || null;
+  }
+  const fileName = (report && report.file) || (date ? `${date}.html` : "");
+  const title = (report && report.title) || date || "Report";
+  const href = fileName ? `/reports/${fileName}#${code.toLowerCase()}` : "/#reports";
+  return { kind: "report", href, label: title };
+}
+
+
+function publicDate(value) {
+  if (value == null || value === "") return null;
+  const s = String(value).trim();
+  const iso = /^(\d{4}-\d{2}-\d{2})/.exec(s);
+  if (iso) return iso[1];
+  const pretty = /^(\d{1,2} [A-Za-z]{3,9} \d{4})/.exec(s);
+  if (pretty) return pretty[1];
+  return stripLocaleText(s.replace(/,\s*\d{1,2}:\d{2}(?::\d{2})?/, ""));
+}
+
+function stripLocaleText(value) {
+  if (typeof value !== "string") return value;
+  return value
+    .replace(/\s*\(Asia\/Taipei\)\s*/gi, " ")
+    .replace(/\s*Asia\/Taipei\s*/gi, " ")
+    .replace(/\s*UTC\s*[+-]\s*\d+(?::?\d{2})?\s*/gi, " ")
+    .replace(/\s*GMT\s*[+-]\s*\d+(?::?\d{2})?\s*/gi, " ")
+    .replace(/\s*[+-]0?8:00\s*/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,])/g, "$1")
+    .trim();
+}
+
+function publicLabel(value) {
+  if (typeof value !== "string") return value;
+  return stripLocaleText(value)
+    .replace(/Mid-week test edition/g, "Mid-week edition")
+    .replace(/Design craft mid-week test/gi, "Design craft mid-week")
+    .replace(/mid-week test/gi, "mid-week");
+}
+
+function publicProps(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const out = {};
+  for (const key of ["author", "date", "engagement", "format"]) {
+    if (src[key]) out[key] = key === "date" ? publicDate(src[key]) || src[key] : src[key];
+  }
+  return out;
+}
+
+function publicLibrary(library) {
+  if (!library || typeof library !== "object") return {};
+  try {
+    const copy = JSON.parse(JSON.stringify(library));
+    const walk = (node) => {
+      if (typeof node === "string") return publicLabel(node);
+      if (Array.isArray(node)) return node.map(walk);
+      if (node && typeof node === "object") {
+        const next = {};
+        for (const [k, v] of Object.entries(node)) next[k] = walk(v);
+        return next;
+      }
+      return node;
+    };
+    return walk(copy);
+  } catch {
+    return {};
+  }
+}
+
+function publicPiece(piece, reports) {
+  const title = piece.title || piece.heading || piece.code;
+  const media = piece.media && typeof piece.media === "object" ? piece.media : null;
+  const thumb = piece.thumb || (media && media.src) || null;
+  let summary = piece.summary;
+  if (typeof summary === "string") summary = summary ? [summary] : [];
+  else if (!Array.isArray(summary)) summary = [];
+  const props = publicProps(piece.props);
+  const links = Array.isArray(piece.links) ? piece.links : [];
+  return {
+    code: piece.code,
+    creator: piece.creator,
+    url: piece.url,
+    section: piece.section,
+    topic_tags: piece.topic_tags || [],
+    liked: Boolean(piece.liked),
+    liked_at: publicDate(piece.liked_at),
+    title: publicLabel(title),
+    heading: publicLabel(piece.heading || title),
+    summary: summary.map((s) => stripLocaleText(s)).filter(Boolean),
+    props,
+    links,
+    media,
+    thumb,
+    theme: publicLabel(piece.theme) || piece.theme,
+    theme_id: piece.theme_id,
+    volume: pieceVolume(piece),
+    appearance: pieceAppearance(piece, reports),
+    edition: piece.edition,
+    new_direction: piece.new_direction != null ? Boolean(piece.new_direction) : false,
+    sort_order: piece.sort_order,
+  };
+}
+
+function pieceSearchBlob(piece) {
+  const summary = Array.isArray(piece.summary) ? piece.summary.join(" ") : String(piece.summary || "");
+  const props = piece.props || {};
+  const parts = [
+    piece.code,
+    piece.title,
+    piece.heading,
+    piece.creator,
+    piece.section,
+    piece.theme,
+    summary,
+    props.author || "",
+    (piece.topic_tags || []).join(" "),
+  ];
+  return parts.filter(Boolean).join(" ").toLowerCase();
+}
+
+function filterPublicPieces(pieces, params) {
+  const section = (params.get("section") || "").trim().toLowerCase();
+  const q = (params.get("q") || "").trim().toLowerCase();
+  const likedRaw = (params.get("liked") || "").trim().toLowerCase();
+  let likedFilter = null;
+  if (["1", "true", "yes"].includes(likedRaw)) likedFilter = true;
+  else if (["0", "false", "no"].includes(likedRaw)) likedFilter = false;
+  const out = [];
+  for (const piece of pieces) {
+    if (section && section !== "all" && piece.volume !== section) continue;
+    if (likedFilter != null && Boolean(piece.liked) !== likedFilter) continue;
+    if (q && !pieceSearchBlob(piece).includes(q)) continue;
+    out.push(piece);
+  }
+  return out;
+}
+
+async function ownerOk(request, env) {
+  if (await sessionIsOwner(request, env)) return true;
+  const expected = env.OWNER_KEY || "";
+  if (!expected) return false;
+  const provided =
+    request.headers.get("X-Owner-Key") ||
+    request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ||
+    "";
+  return provided ? timingSafeEqualStr(provided, expected) : false;
+}
+
+function requestHostname(url) {
+  return (url.hostname || "").toLowerCase();
+}
+
+function redirectUriFor(url) {
+  return `${url.protocol}//${url.host}/auth/callback`;
+}
+
+function safeReturnTo(raw) {
+  const value = String(raw || "").trim() || "/";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  if (value.includes("://") || value.includes("\\")) return "/";
+  return value;
+}
+
+function cookieValue(request, name) {
+  const header = request.headers.get("Cookie") || "";
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    if (trimmed.slice(0, eq) === name) return trimmed.slice(eq + 1);
+  }
+  return "";
+}
+
+function cookieSet(name, value, maxAge) {
+  const parts = [
+    `${name}=${value}`,
+    "Path=/",
+    "HttpOnly",
+    "Secure",
+    "SameSite=Lax",
+    `Max-Age=${maxAge}`,
+  ];
+  return parts.join("; ");
+}
+
+function cookieClear(name) {
+  return `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+}
+
+function bytesToBase64Url(bytes) {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let bin = "";
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToBytes(str) {
+  let s = String(str).replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function randomBase64Url(nBytes) {
+  const bytes = new Uint8Array(nBytes);
+  crypto.getRandomValues(bytes);
+  return bytesToBase64Url(bytes);
+}
+
+async function hmacSign(secret, message) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return bytesToBase64Url(sig);
+}
+
+async function signPayload(secret, obj) {
+  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(obj)));
+  const sig = await hmacSign(secret, payload);
+  return `${payload}.${sig}`;
+}
+
+async function readSignedPayload(secret, token) {
+  if (!secret || !token || !token.includes(".")) return null;
+  const dot = token.indexOf(".");
+  const payload = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  if (!payload || !sig) return null;
+  const expected = await hmacSign(secret, payload);
+  if (!timingSafeEqualStr(sig, expected)) return null;
+  try {
+    return JSON.parse(new TextDecoder().decode(base64UrlToBytes(payload)));
+  } catch {
+    return null;
+  }
+}
+
+async function sessionIsOwner(request, env) {
+  const uid = String(env.OWNER_X_USER_ID || "").trim();
+  const secret = env.SESSION_SECRET || "";
+  if (!uid || !secret) return false;
+  const raw = cookieValue(request, SESSION_COOKIE);
+  const data = await readSignedPayload(secret, raw);
+  if (!data || !data.uid || !data.exp) return false;
+  if (Number(data.exp) < Date.now() / 1000) return false;
+  return timingSafeEqualStr(String(data.uid), uid);
+}
+
+async function pkceChallenge(verifier) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  return bytesToBase64Url(hash);
+}
+
+function redirectTo(location, cookies = []) {
+  const headers = new Headers({ Location: location, "Cache-Control": "no-store" });
+  for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+  return new Response(null, { status: 302, headers });
+}
+
+function plainPage(title, body, status = 200, cookies = []) {
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escHtml(title)}</title>
+  <style>
+    body { margin: 0; background: #000; color: #fff; font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+    main { max-width: 36rem; margin: 0 auto; padding: 4rem 1.5rem; }
+    a { color: #fff; }
+    p { color: #d4d4d4; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>${escHtml(title)}</h1>
+    ${body}
+  </main>
+</body>
+</html>
+`;
+  const headers = new Headers({
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
+  });
+  for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+  return new Response(html, { status, headers });
+}
+
+function escHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function authLogin(request, env, url) {
+  const returnTo = safeReturnTo(url.searchParams.get("return") || url.searchParams.get("next") || "/");
+  if (await sessionIsOwner(request, env)) return redirectTo(returnTo);
+  const clientId = env.X_CLIENT_ID || "";
+  const secret = env.SESSION_SECRET || "";
+  if (!clientId || !secret) {
+    return plainPage("Sign in unavailable", "<p>This site is missing its Sign in with X configuration.</p>", 500);
+  }
+  if (!AUTH_HOSTS.has(requestHostname(url))) {
+    return plainPage("Sign in unavailable", "<p>This host is not configured for Sign in with X.</p>", 400);
+  }
+  const state = randomBase64Url(24);
+  const verifier = randomBase64Url(32);
+  const challenge = await pkceChallenge(verifier);
+  const callback = redirectUriFor(url);
+  const token = await signPayload(secret, {
+    state,
+    verifier,
+    returnTo,
+    exp: Math.floor(Date.now() / 1000) + OAUTH_MAX_AGE,
+  });
+  const dest = new URL(OAUTH_AUTHORIZE);
+  dest.searchParams.set("response_type", "code");
+  dest.searchParams.set("client_id", clientId);
+  dest.searchParams.set("redirect_uri", callback);
+  dest.searchParams.set("scope", OAUTH_SCOPES);
+  dest.searchParams.set("state", state);
+  dest.searchParams.set("code_challenge", challenge);
+  dest.searchParams.set("code_challenge_method", "S256");
+  return redirectTo(dest.toString(), [cookieSet(OAUTH_COOKIE, token, OAUTH_MAX_AGE)]);
+}
+
+async function authCallback(request, env, url) {
+  const secret = env.SESSION_SECRET || "";
+  const clientId = env.X_CLIENT_ID || "";
+  const clientSecret = env.X_CLIENT_SECRET || "";
+  const ownerId = String(env.OWNER_X_USER_ID || "").trim();
+  const clearOauth = cookieClear(OAUTH_COOKIE);
+  const error = url.searchParams.get("error");
+  if (error) {
+    return plainPage("Sign in cancelled", '<p>Sign in was cancelled or denied. <a href="/">Back</a></p>', 400, [clearOauth]);
+  }
+  const code = url.searchParams.get("code") || "";
+  const state = url.searchParams.get("state") || "";
+  const oauth = await readSignedPayload(secret, cookieValue(request, OAUTH_COOKIE));
+  if (!oauth || !oauth.state || !oauth.verifier || Number(oauth.exp) < Date.now() / 1000) {
+    return plainPage("Sign in expired", '<p>That sign-in link expired. <a href="/auth/login">Try again</a></p>', 400, [clearOauth]);
+  }
+  if (!state || !timingSafeEqualStr(state, oauth.state)) {
+    return plainPage("Sign in failed", '<p>The sign-in state did not match. <a href="/auth/login">Try again</a></p>', 400, [clearOauth]);
+  }
+  if (!code || !clientId || !clientSecret || !ownerId) {
+    return plainPage("Sign in failed", '<p>Sign in could not be completed. <a href="/auth/login">Try again</a></p>', 400, [clearOauth]);
+  }
+  const callback = redirectUriFor(url);
+  const basic = btoa(`${clientId}:${clientSecret}`);
+  const body = new URLSearchParams({
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: callback,
+    code_verifier: oauth.verifier,
+    client_id: clientId,
+  });
+  let tokenRes;
+  try {
+    tokenRes = await fetch(OAUTH_TOKEN, {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${basic}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body,
+    });
+  } catch {
+    return plainPage("Sign in failed", '<p>Could not reach X to finish sign in. <a href="/auth/login">Try again</a></p>', 502, [clearOauth]);
+  }
+  if (!tokenRes.ok) {
+    return plainPage("Sign in failed", '<p>X did not accept this sign-in. <a href="/auth/login">Try again</a></p>', 400, [clearOauth]);
+  }
+  let tokenJson;
+  try {
+    tokenJson = await tokenRes.json();
+  } catch {
+    return plainPage("Sign in failed", '<p>X returned an unexpected response. <a href="/auth/login">Try again</a></p>', 502, [clearOauth]);
+  }
+  const access = tokenJson && tokenJson.access_token;
+  if (!access) {
+    return plainPage("Sign in failed", '<p>X did not return an access token. <a href="/auth/login">Try again</a></p>', 400, [clearOauth]);
+  }
+  let meRes;
+  try {
+    meRes = await fetch(OAUTH_ME, {
+      headers: { Authorization: `Bearer ${access}` },
+    });
+  } catch {
+    return plainPage("Sign in failed", '<p>Could not read the X account. <a href="/auth/login">Try again</a></p>', 502, [clearOauth]);
+  }
+  if (!meRes.ok) {
+    return plainPage("Sign in failed", '<p>Could not read the X account. <a href="/auth/login">Try again</a></p>', 400, [clearOauth]);
+  }
+  let meJson;
+  try {
+    meJson = await meRes.json();
+  } catch {
+    return plainPage("Sign in failed", '<p>Could not read the X account. <a href="/auth/login">Try again</a></p>', 502, [clearOauth]);
+  }
+  const userId = String((meJson.data && meJson.data.id) || meJson.id || "");
+  if (!userId || !timingSafeEqualStr(userId, ownerId)) {
+    return plainPage(
+      "not the owner",
+      '<p>This X account is not the owner of Design Digest. <a href="/">Back</a></p>',
+      403,
+      [clearOauth]
+    );
+  }
+  const session = await signPayload(secret, {
+    uid: ownerId,
+    exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE,
+  });
+  const returnTo = safeReturnTo(oauth.returnTo || "/");
+  return redirectTo(returnTo, [
+    cookieSet(SESSION_COOKIE, session, SESSION_MAX_AGE),
+    clearOauth,
+  ]);
+}
+
+function authLogout(url) {
+  const returnTo = safeReturnTo(url.searchParams.get("return") || "/");
+  return redirectTo(returnTo, [cookieClear(SESSION_COOKIE), cookieClear(OAUTH_COOKIE)]);
+}
+
+
+function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const aa = enc.encode(String(a));
+  const bb = enc.encode(String(b));
+  if (aa.byteLength !== bb.byteLength) return false;
+  let out = 0;
+  for (let i = 0; i < aa.byteLength; i++) out |= aa[i] ^ bb[i];
+  return out === 0;
+}
+
+function json(payload, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": extraHeaders["Cache-Control"] || "no-store",
+      ...extraHeaders,
+    },
+  });
+}
+
+function withMediaCache(res) {
+  const headers = new Headers(res.headers);
+  if (res.ok) headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  return new Response(res.body, { status: res.status, headers });
+}
+
+async function injectOwnerScript(res) {
+  const html = await res.text();
+  let next = html;
+  if (!next.includes("owner-key.js")) {
+    if (next.includes("<head>")) {
+      next = next.replace("<head>", '<head>\n  <script src="/owner-key.js"></script>');
+    } else if (next.includes("<HEAD>")) {
+      next = next.replace("<HEAD>", '<HEAD>\n  <script src="/owner-key.js"></script>');
+    }
+  }
+  const headers = new Headers(res.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.delete("content-length");
+  return new Response(next, { status: res.status, headers });
+}

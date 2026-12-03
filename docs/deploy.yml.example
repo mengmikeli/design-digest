@@ -1,0 +1,26 @@
+# Deploys when Cloudflare API credentials are stored as GitHub Actions secrets.
+# Required secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# The OWNER_KEY Worker secret is not set by this workflow; set it once with
+#   wrangler secret put OWNER_KEY
+# Media is not in git. After a reports-only push this workflow deploys
+# the Worker and text assets; upload media separately with ./scripts/deploy.sh
+# (or include media in a self-hosted runner checkout that has the media tree).
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

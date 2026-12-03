@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tactile web craft · Design Craft, 2026-12-02</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --ink: #ffffff;
+      --dim: #8a8a8a;
+      --line: #262626;
+      --card: #0a0a0a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--sans); font-size: 16px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+    a:hover { border-bottom-color: var(--ink); }
+    .wrap { width: min(760px, calc(100% - 48px)); margin: 0 auto; padding: 36px 0 96px; }
+    .back {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em;
+      color: var(--dim); border-bottom: none; display: inline-block; margin-bottom: 20px;
+    }
+    .back:hover { color: var(--ink); }
+    .masthead {
+      background: #000; color: #fff; border: 1px solid var(--line);
+      border-radius: 16px; padding: 20px 24px; font-family: var(--mono);
+    }
+    .mast-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      font-size: 12px; line-height: 1.35; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--dim);
+    }
+    .mast-rule { height: 1px; background: var(--line); margin: 16px 0; }
+    .mast-stats { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+    .stat { min-width: 110px; }
+    .stat-label { font-size: 11px; color: var(--dim); letter-spacing: 0.06em; text-transform: uppercase; }
+    .stat-value { font-size: 15px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    h1 { font-size: 28px; font-weight: 560; letter-spacing: -0.03em; line-height: 1.2; margin: 28px 0 10px; }
+    h2 { font-size: 22px; font-weight: 560; letter-spacing: -0.02em; margin: 0 0 12px; }
+    h3 { font-size: 19px; font-weight: 560; letter-spacing: -0.02em; line-height: 1.3; margin: 0 0 12px; }
+    p { margin: 0 0 14px; }
+    .deck { color: #d4d4d4; }
+    .taught {
+      margin: 28px 0 8px; padding: 20px 22px;
+      border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+    }
+    .taught h2 { font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+    .taught ul { margin: 0; padding: 0; list-style: none; }
+    .taught li { padding: 10px 0; border-top: 1px solid var(--line); color: #d4d4d4; }
+    .taught li:first-child { border-top: 0; padding-top: 0; }
+    .block { margin-top: 48px; }
+    article.piece { margin: 36px 0 0; padding: 24px 0 8px; border-top: 1px solid var(--line); }
+    .heart-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+    .code { font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: 0.04em; }
+    .heart {
+      display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 10px;
+      background: transparent; border: 1px solid var(--line); border-radius: 8px;
+      color: var(--ink); cursor: pointer; font-family: var(--mono); font-size: 12px; line-height: 1.3;
+    }
+    .heart:hover { border-color: #525252; }
+    .heart:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .heart.is-liked { border-color: var(--ink); }
+    .heart.is-liked .heart-icon path { fill: var(--ink); }
+    .save-msg { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.04em; opacity: 0; transition: opacity 160ms ease; }
+    .save-msg.show { opacity: 1; }
+    .save-msg.error { color: #d4d4d4; }
+    .nd-tag {
+      display: inline-block; margin-left: 8px; padding: 2px 8px;
+      border: 1px solid var(--line); border-radius: 999px;
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--dim); font-weight: 500; vertical-align: middle;
+    }
+    figure { margin: 0 0 18px; }
+    figure img { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+    figure img:not([src]) { visibility: hidden; }
+    figcaption { margin-top: 8px; font-size: 13px; color: var(--dim); }
+    dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 0 0 18px; }
+    dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); margin: 0 0 4px; }
+    dd { margin: 0; font-size: 14px; }
+    .link-list { list-style: none; padding: 0; margin: 16px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .link-list li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-top: 1px solid var(--line); }
+    .link-list li:first-child { border-top: 0; }
+    .link-list a { border-bottom: none; font-size: 14px; }
+    .link-list a:hover { color: #d4d4d4; }
+    .link-meta { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+    footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.04em; }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 32px); padding-top: 24px; }
+      h1 { font-size: 24px; }
+      dl.props { grid-template-columns: 1fr; }
+    }
+    </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/#reports">Back to all</a>
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Design craft · Ad hoc</span>
+        <span>2 Dec 2026</span>
+      </div>
+      <div class="mast-rule"></div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">11 Nov through 2 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">8</div></div>
+        <div class="stat"><div class="stat-label">Web / Mobile / Graphics</div><div class="stat-value">6 / 1 / 1</div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 8</div></div>
+      </div>
+    </header>
+
+    <h1>Tactile web craft</h1>
+    <p class="deck">A topical cut of playable web craft from about 11 Nov through 2 Dec 2026. Eight new pieces, not already in the collection, mostly sites and demos you can hover, scroll, drag, or fly. Two New direction picks test the same tactile idea in a SwiftUI sheet and a Codevember sketch.</p>
+
+    <section class="taught" id="taught">
+      <h2>From the hearts</h2>
+      <ul>
+        <li>Mid-week hearts doubled down on things you can put a finger on: a portfolio sphere you can turn, a band-aid you peel, a typable pen, hold-to-spray, and a slingshot glass menu.</li>
+        <li>Web is still the center of gravity, including tactile ideas that become a drop-in component (img-auto-parallax) or a WebGPU toy.</li>
+        <li>A later heart on G2 — akella’s compact Escher Sky and Water loop — shows a short organic tessellation can land even when the numbers are huge.</li>
+      </ul>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="a1202-w1" class="piece" data-code="A1202-W1">
+        <h3>A liquid menu that sticks, stretches, and snaps as you scroll</h3>
+        <div class="heart-row">
+          <span class="code">A1202-W1</span>
+          <button type="button" class="heart" data-code="A1202-W1" aria-pressed="false" aria-label="Heart A1202-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-w1-gooey-sticky.webp" alt="Silent loop of a liquid menu sticking to pictures and words as the page scrolls, with threads that stretch and snap" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop of a representative stretch; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@codrops (Codrops)</dd></div>
+          <div><dt>Date</dt><dd>13 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>49 likes · 22 bookmarks · 5 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + live demo</dd></div>
+        </dl>
+        <p>Codrops published a new demo: a liquid menu that sticks to the pictures and words it crosses as you scroll, pulling threads that stretch and snap, in jelly, honey, aloe and caramel.</p>
+        <p>It is made with WebGL and GSAP. The live demo is at tympanus.net/Demos/GooeyStickyMenu/.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/codrops/status/2121227055073230916" target="_blank" rel="noopener noreferrer">Gooey Sticky Menu</a><span class="link-meta">x.com · @codrops · 13 Nov</span></li>
+          <li><a href="https://tympanus.net/Demos/GooeyStickyMenu/" target="_blank" rel="noopener noreferrer">Live demo</a><span class="link-meta">tympanus.net/Demos/GooeyStickyMenu</span></li>
+        </ul>
+      </article>
+      <article id="a1202-w2" class="piece" data-code="A1202-W2">
+        <h3>Hover a word, and the paragraph reveals a picture or a note</h3>
+        <div class="heart-row">
+          <span class="code">A1202-W2</span>
+          <button type="button" class="heart" data-code="A1202-W2" aria-pressed="false" aria-label="Heart A1202-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-w2-inline-hover.webp" alt="Silent loop of inline word hovers revealing pictures and notes inside a paragraph" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop of a representative stretch; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@codrops (Codrops)</dd></div>
+          <div><dt>Date</dt><dd>12 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>31 likes · 25 bookmarks · 2 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + live demo</dd></div>
+        </dl>
+        <p>Another Codrops demo collects playful ways to reveal a picture or a note when you hover a word in a paragraph, made with GSAP and, in a few sections, WebGL.</p>
+        <p>The live set is at tympanus.net/Demos/InlineHoverReveals/.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/codrops/status/2120834583755202808" target="_blank" rel="noopener noreferrer">Inline Hover Reveals</a><span class="link-meta">x.com · @codrops · 12 Nov</span></li>
+          <li><a href="https://tympanus.net/Demos/InlineHoverReveals/" target="_blank" rel="noopener noreferrer">Live demo</a><span class="link-meta">tympanus.net/Demos/InlineHoverReveals</span></li>
+        </ul>
+      </article>
+      <article id="a1202-w3" class="piece" data-code="A1202-W3">
+        <h3>A sound designer’s site you can mix and play</h3>
+        <div class="heart-row">
+          <span class="code">A1202-W3</span>
+          <button type="button" class="heart" data-code="A1202-W3" aria-pressed="false" aria-label="Heart A1202-W3">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-w3-dkton.webp" alt="Silent loop of the DKTON site, with meters, faders and a footer that behaves like an instrument" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop of a representative stretch; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@codrops (Codrops), work by Barry Baris Dogan</dd></div>
+          <div><dt>Date</dt><dd>12 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>24 likes · 11 bookmarks · 5 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + live site</dd></div>
+        </dl>
+        <p>Barry Baris Dogan built a website for Austrian sound designer Dominik Kostolnik where almost everything you touch makes a sound: meters that move with his tracks, faders you can mix live, and a footer you can play like an instrument.</p>
+        <p>Every sound you hear comes from Dominik’s own work. The live site is at dkton.at, and Codrops published the making-of on 12 Nov.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/codrops/status/2120874034611016139" target="_blank" rel="noopener noreferrer">Hear it before you read it</a><span class="link-meta">x.com · @codrops · 12 Nov</span></li>
+          <li><a href="https://dkton.at/" target="_blank" rel="noopener noreferrer">Live site</a><span class="link-meta">dkton.at</span></li>
+          <li><a href="https://tympanus.net/codrops/2026/11/12/dkton/" target="_blank" rel="noopener noreferrer">Making-of</a><span class="link-meta">tympanus.net/codrops</span></li>
+        </ul>
+      </article>
+      <article id="a1202-w4" class="piece" data-code="A1202-W4">
+        <h3>Scroll through fourteen empty rooms, in WebGPU</h3>
+        <div class="heart-row">
+          <span class="code">A1202-W4</span>
+          <button type="button" class="heart" data-code="A1202-W4" aria-pressed="false" aria-label="Heart A1202-W4">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-w4-liminal.webp" alt="Silent loop of doors opening onto empty interiors as the page is scrolled" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@codrops (Codrops), work by @LuisBizarro (Luis Bizarro)</dd></div>
+          <div><dt>Date</dt><dd>27 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>3 likes · 1 bookmark · 0 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + live demo</dd></div>
+        </dl>
+        <p>From Codrops’ round-up of web experiments: scroll and each door opens onto the next room, fourteen empty interiors drawn in real time with WebGPU.</p>
+        <p>Luis Bizarro’s live demo is at webgpu.toys/liminal/. Engagement on this individual post is low because it went out in a batch.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/codrops/status/2126282460912812123" target="_blank" rel="noopener noreferrer">Liminal</a><span class="link-meta">x.com · @codrops · 27 Nov</span></li>
+          <li><a href="https://webgpu.toys/liminal/" target="_blank" rel="noopener noreferrer">Live demo</a><span class="link-meta">webgpu.toys/liminal</span></li>
+        </ul>
+      </article>
+      <article id="a1202-w5" class="piece" data-code="A1202-W5">
+        <h3>The Aviator, ten years later, as a game you can fly</h3>
+        <div class="heart-row">
+          <span class="code">A1202-W5</span>
+          <button type="button" class="heart" data-code="A1202-W5" aria-pressed="false" aria-label="Heart A1202-W5">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-w5-aviator.webp" alt="Silent loop of The Aviator, a browser game of a small plane in flight" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@codrops (Codrops), work by @yakudoo (Karim Maaloul)</dd></div>
+          <div><dt>Date</dt><dd>27 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>0 likes · 0 bookmarks · 0 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + live game</dd></div>
+        </dl>
+        <p>The Aviator started as a Codrops tutorial in 2016. Ten years later, Karim Maaloul (@yakudoo) has turned it into a new game. How far can you fly?</p>
+        <p>The live game is at aviator.yakudoo.games. This also went out in the 27 Nov batch, so the individual post has no likes yet.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/codrops/status/2126282467263037720" target="_blank" rel="noopener noreferrer">The Aviator</a><span class="link-meta">x.com · @codrops · 27 Nov</span></li>
+          <li><a href="https://aviator.yakudoo.games/" target="_blank" rel="noopener noreferrer">Live game</a><span class="link-meta">aviator.yakudoo.games</span></li>
+        </ul>
+      </article>
+      <article id="a1202-w6" class="piece" data-code="A1202-W6">
+        <h3>Skate through Shopify’s live Black Friday world</h3>
+        <div class="heart-row">
+          <span class="code">A1202-W6</span>
+          <button type="button" class="heart" data-code="A1202-W6" aria-pressed="false" aria-label="Heart A1202-W6">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-w6-shopify-skate.webp" alt="Silent loop of skating through a 3D world of Shopify Black Friday Cyber Monday stats" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@codrops (Codrops), work by @Shopify</dd></div>
+          <div><dt>Date</dt><dd>27 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>0 likes · 0 bookmarks · 0 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + live site</dd></div>
+        </dl>
+        <p>Shopify turned its live Black Friday Cyber Monday stats into a world you can skate through, with the sales per minute up on the billboards. Arrow keys and Space.</p>
+        <p>The live site is at bfcm.shopify.com/skate, and it still responded on 2 Dec. Another 27 Nov batch post, so the individual tweet has no likes yet.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/codrops/status/2126282475026497875" target="_blank" rel="noopener noreferrer">Shopify BFCM skate</a><span class="link-meta">x.com · @codrops · 27 Nov</span></li>
+          <li><a href="https://bfcm.shopify.com/skate" target="_blank" rel="noopener noreferrer">Live site</a><span class="link-meta">bfcm.shopify.com/skate</span></li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="a1202-m1" class="piece" data-code="A1202-M1">
+        <h3>A scrollable sheet you drag to resize <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">A1202-M1</span>
+          <button type="button" class="heart" data-code="A1202-M1" aria-pressed="false" aria-label="Heart A1202-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-m1-resizing-sheets.webp" alt="Silent loop of a SwiftUI scrollable sheet being dragged to resize" width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop of a representative stretch; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@_Kavsoft (Kavsoft)</dd></div>
+          <div><dt>Date</dt><dd>15 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>323 likes · 234 bookmarks · 11 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + tutorial</dd></div>
+        </dl>
+        <p>Kavsoft’s SwiftUI tutorial shows a resizing scrollable sheet: a material sheet you drag to resize, built for iOS 27. The post links a YouTube walkthrough.</p>
+        <p>New direction: a native cousin of the hold-and-peel interactions already hearted, from a maker whose material work has landed before.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/_Kavsoft/status/2121680258139312440" target="_blank" rel="noopener noreferrer">Resizing Scrollable Sheet&#x27;s Using SwiftUI</a><span class="link-meta">x.com · @_Kavsoft · 15 Nov</span></li>
+          <li><a href="https://www.youtube.com/watch?v=WRgYhvxNOqE" target="_blank" rel="noopener noreferrer">YouTube tutorial</a><span class="link-meta">youtube.com</span></li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="a1202-g1" class="piece" data-code="A1202-G1">
+        <h3>A hummingbird that flies when you press F <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">A1202-G1</span>
+          <button type="button" class="heart" data-code="A1202-G1" aria-pressed="false" aria-label="Heart A1202-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        <figure>
+          <img data-src="/reports/media/a1202-g1-feather.webp" alt="Silent loop of a rigged hummingbird with iridescent feathers leaving its branch and returning" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full video with sound on X</figcaption>
+        </figure>
+        <dl class="props">
+          <div><dt>Author</dt><dd>@codrops (Codrops), work by @theo_t (Theo Tillberg)</dd></div>
+          <div><dt>Date</dt><dd>27 Nov 2026</dd></div>
+          <div><dt>Engagement</dt><dd>1 like · 0 bookmarks · 0 reposts</dd></div>
+          <div><dt>Format</dt><dd>Video + live demo</dd></div>
+        </dl>
+        <p>From the same Codrops experiments batch: a rigged hummingbird with iridescent feathers. Press F and it flies off, then comes back to its branch.</p>
+        <p>Theo Tillberg (@theo_t) made it for Codevember; the live sketch is at ttillberg.github.io/codevember-2026/12/. New direction: a compact, press-to-play organic loop, in the same family as the bird-trail and Escher hearts.</p>
+        <ul class="link-list">
+          <li><a href="https://x.com/codrops/status/2126282470555636036" target="_blank" rel="noopener noreferrer">Feather</a><span class="link-meta">x.com · @codrops · 27 Nov</span></li>
+          <li><a href="https://ttillberg.github.io/codevember-2026/12/" target="_blank" rel="noopener noreferrer">Live demo</a><span class="link-meta">ttillberg.github.io</span></li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="creators" class="block">
+      <h2>Creators this week</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/codrops" target="_blank" rel="noopener noreferrer">@codrops</a><span class="link-meta">x.com</span></li>
+        <li><a href="https://x.com/LuisBizarro" target="_blank" rel="noopener noreferrer">@LuisBizarro</a><span class="link-meta">x.com</span></li>
+        <li><a href="https://x.com/yakudoo" target="_blank" rel="noopener noreferrer">@yakudoo</a><span class="link-meta">x.com</span></li>
+        <li><a href="https://x.com/theo_t" target="_blank" rel="noopener noreferrer">@theo_t</a><span class="link-meta">x.com</span></li>
+        <li><a href="https://x.com/Shopify" target="_blank" rel="noopener noreferrer">@Shopify</a><span class="link-meta">x.com</span></li>
+        <li><a href="https://x.com/_Kavsoft" target="_blank" rel="noopener noreferrer">@_Kavsoft</a><span class="link-meta">x.com</span></li>
+      </ul>
+    </section>
+
+    <footer>Tactile web craft · 2026-12-02</footer>
+  </div>
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll("button.heart[data-code]"));
+      const codes = buttons.map(function (b) { return b.dataset.code; });
+      const total = codes.length;
+      let liked = new Set();
+      const timers = new Map();
+
+      function render() {
+        const n = codes.filter(function (c) { return liked.has(c); }).length;
+        document.getElementById("liked-count").textContent = n + " / " + total;
+        buttons.forEach(function (btn) {
+          const on = liked.has(btn.dataset.code);
+          btn.classList.toggle("is-liked", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
+          btn.querySelector(".heart-label").textContent = on ? "Hearted" : "Heart";
+        });
+      }
+
+      function flash(btn, text, isError) {
+        const row = btn.closest(".heart-row");
+        const msg = row.querySelector(".save-msg");
+        msg.hidden = false;
+        msg.textContent = text;
+        msg.classList.toggle("error", !!isError);
+        msg.classList.add("show");
+        const prev = timers.get(btn);
+        if (prev) window.clearTimeout(prev);
+        timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
+      }
+
+      async function loadLikes() {
+        const res = await fetch("/api/likes", { cache: "no-store" });
+        if (!res.ok) throw new Error("load failed");
+        const data = await res.json();
+        const fromLedger = Array.isArray(data.liked) ? data.liked : [];
+        liked = new Set(fromLedger.filter(function (c) { return codes.indexOf(c) !== -1; }));
+        render();
+      }
+
+      async function setLike(btn, next) {
+        const code = btn.dataset.code;
+        const prev = liked.has(code);
+        if (next) liked.add(code); else liked.delete(code);
+        render();
+        try {
+          const res = await fetch("/api/like", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: code, liked: next })
+          });
+          if (!res.ok) throw new Error("save failed");
+          flash(btn, "Saved", false);
+        } catch (err) {
+          if (prev) liked.add(code); else liked.delete(code);
+          render();
+          flash(btn, "Couldn't save", true);
+        }
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setLike(btn, !liked.has(btn.dataset.code));
+        });
+      });
+      document.querySelectorAll("img[data-src]").forEach(function (img) {
+        img.src = img.dataset.src;
+      });
+      render();
+      loadLikes().catch(function () {});
+    })();
+    </script>
+</body>
+</html>

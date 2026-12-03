@@ -1,0 +1,40 @@
+# Media lives on disk for wrangler deploy and in Cloudflare Assets/R2, not in git.
+public/media/
+public/reports/media/
+public/weekly/media/
+
+# Local / secrets
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
+*.tgz
+owner-key.txt
+**/owner-key.txt
+
+# Editor
+.idea/
+.vscode/
+
+session-secret.txt
+**/session-secret.txt
+
+# Private / internal (kept outside this public repo)
+ledger.json
+taste-profile.md
+adhoc-report-procedure.md
+publish-procedure.md
+editions/
+build_edition.py
+session-secret.txt
+**/session-secret.txt
+.cf-account
+worker-vars.json
+cloudflare-account-id.txt
+owner-x-user-id.txt
+
+__pycache__/
+*.pyc
