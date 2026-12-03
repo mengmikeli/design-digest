@@ -768,12 +768,14 @@ function withMediaCache(res) {
 async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
-  if (!next.includes("owner-key.js")) {
-    if (next.includes("<head>")) {
-      next = next.replace("<head>", '<head>\n  <script src="/owner-key.js"></script>');
-    } else if (next.includes("<HEAD>")) {
-      next = next.replace("<HEAD>", '<HEAD>\n  <script src="/owner-key.js"></script>');
-    }
+  const extras = [];
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js" defer></script>');
+  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js"></script>');
+  if (extras.length) {
+    const block = extras.join("\n  ");
+    if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);
+    else if (next.includes("<HEAD>")) next = next.replace("<HEAD>", "<HEAD>\n  " + block);
   }
   const headers = new Headers(res.headers);
   headers.set("Cache-Control", "no-store");

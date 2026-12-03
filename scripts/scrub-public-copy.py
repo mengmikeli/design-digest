@@ -63,9 +63,28 @@ def scrub_text(text: str) -> str:
     return text
 
 
+
+ASSETS = (
+    ("theme.css", '<link rel="stylesheet" href="/theme.css">'),
+    ("halftone.js", '<script src="/halftone.js" defer></script>'),
+)
+
+
+def ensure_assets(text: str) -> str:
+    missing = [tag for token, tag in ASSETS if token not in text]
+    if not missing:
+        return text
+    block = "\n  ".join(missing)
+    if "</head>" in text:
+        return text.replace("</head>", "  " + block + "\n</head>", 1)
+    if "<head>" in text:
+        return text.replace("<head>", "<head>\n  " + block, 1)
+    return text
+
+
 def scrub_html_file(path: Path) -> bool:
     raw = path.read_text(encoding="utf-8")
-    next_ = scrub_text(raw)
+    next_ = ensure_assets(scrub_text(raw))
     # index.html specific chrome
     if path.name == "index.html":
         next_ = next_.replace(

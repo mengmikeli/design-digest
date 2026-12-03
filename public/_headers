@@ -12,3 +12,7 @@
   Cache-Control: no-store
 /weekly/index.json
   Cache-Control: no-store
+/theme.css
+  Cache-Control: public, max-age=3600
+/halftone.js
+  Cache-Control: public, max-age=3600

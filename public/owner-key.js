@@ -53,13 +53,7 @@
     style.id = "dd-owner-style";
     style.textContent =
       "html.dd-no-owner button.heart{display:none!important}" +
-      "html.dd-no-owner .heart-label{display:none!important}" +
-      ".dd-auth{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;" +
-      "font-size:11px;letter-spacing:0.04em;color:#8a8a8a}" +
-      "footer .dd-auth{float:right}" +
-      ".dd-auth a{color:#8a8a8a;text-decoration:none;border-bottom:1px solid #262626}" +
-      ".dd-auth a:hover{color:#fff;border-bottom-color:#fff}" +
-      ".dd-auth-fixed{position:fixed;right:16px;bottom:16px;z-index:20}";
+      "html.dd-no-owner .heart-label{display:none!important}";
     document.documentElement.appendChild(style);
   }
 
