@@ -1,31 +1,34 @@
 (function () {
   /**
    * Duration of one full travelling-wave cycle, in milliseconds.
-   * 68000 is a calm but noticeable drift (about 68 seconds).
+   * 40000 is a noticeable but still calm drift (40 seconds).
    */
-  var HALFTONE_CYCLE_MS = 68000;
+  var HALFTONE_CYCLE_MS = 40000;
 
-  var DESKTOP_IDLE_FPS = 20;
+  var DESKTOP_IDLE_FPS = 24;
   var DESKTOP_ACTIVE_FPS = 30;
   var MOBILE_FPS = 20;
-  var DESKTOP_SPACING = 14;
-  var MOBILE_SPACING = 18;
-  var DESKTOP_MAX_DOT = 0.58;
-  var MOBILE_MAX_DOT = 0.54;
-  var MIN_DOT = 0.12;
-  var FREQUENCY = 0.014;
+  var DESKTOP_SPACING = 11;
+  var MOBILE_SPACING = 14;
+  var DESKTOP_MAX_DOT = 0.6;
+  var MOBILE_MAX_DOT = 0.56;
+  var MIN_DOT = 0.1;
+  var FREQUENCY = 0.017;
   var FLOW = 0.9;
   var BAND = 0.7;
   var MAX_DPR = 1.5;
   var CONTENT_WIDTH = 820;
   var CONTENT_FADE = 0.3;
-  var DESKTOP_PEAK_ALPHA = 0.22;
+  // Alpha is a little lower than v5 so the tighter grid stays near the same luminance (+~10%).
+  var DESKTOP_PEAK_ALPHA = 0.24;
   var MOBILE_PEAK_ALPHA = 0.13;
-  var DESKTOP_POINTER_ALPHA = 0.4;
-  var MOBILE_POINTER_ALPHA = 0.22;
-  var DESKTOP_POINTER_RADIUS = 150;
+  var DESKTOP_POINTER_ALPHA = 0.38;
+  var MOBILE_POINTER_ALPHA = 0.2;
+  var DESKTOP_POINTER_RADIUS = 160;
   var MOBILE_POINTER_RADIUS = 110;
-  var SIZE_BOOST = 0.36;
+  var SIZE_BOOST = 0.3;
+  var DESKTOP_PULL = 3.6;
+  var MOBILE_PULL = 2.0;
   var POINTER_FOLLOW = 0.22;
   var TRAIL_FOLLOW = 0.45;
   var STILL_MS = 120;
@@ -33,6 +36,7 @@
   var ENERGY_RISE = 14;
   var SPEED_REF = 820;
   var DOT_COLOR = "#8a93a3";
+  var ALPHA_BUCKETS = 10;
 
   function fade(t) {
     return t * t * (3 - 2 * t);
@@ -79,10 +83,10 @@
 
   function fbm(x, y, z) {
     var sum = 0;
-    var amp = 0.55;
+    var amp = 0.62;
     var norm = 0;
     var i;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 2; i++) {
       sum += amp * noise3(x, y, z);
       norm += amp;
       x = x * 2.07 + 11.3;
@@ -104,8 +108,9 @@
     var centered = (n - 0.5) * 2;
     var ribbon = Math.exp(-(centered * centered) / (BAND * BAND));
     var swell = 0.72 + 0.28 * fbm(px * 0.3, py * 0.3, z * 0.45);
-    var wave = 0.5 + 0.5 * Math.cos((x * 0.01 + y * 0.004) - phase * Math.PI * 2);
-    return Math.max(0, Math.min(1, ribbon * swell * (0.5 + 0.5 * wave)));
+    var wave = 0.5 + 0.5 * Math.cos((x * 0.011 + y * 0.004) - phase * Math.PI * 2);
+    var cross = 0.5 + 0.5 * Math.cos((x * -0.005 + y * 0.0095) - phase * Math.PI * 2 * 0.55);
+    return Math.max(0.1, Math.min(1, ribbon * swell * (0.38 + 0.40 * wave + 0.22 * cross)));
   }
 
   function distToSegment(px, py, ax, ay, bx, by) {
@@ -163,6 +168,9 @@
     var watchdog = 0;
     var phase0 = 0.12;
     var mobile = isMobile();
+    var buckets = [];
+    var b;
+    for (b = 0; b < ALPHA_BUCKETS; b++) buckets.push([]);
 
     var ptr = {
       tx: 0,
@@ -190,6 +198,9 @@
       reduced: false,
       mobile: mobile,
       fps: mobile ? MOBILE_FPS : DESKTOP_IDLE_FPS,
+      frameMs: 0,
+      avgFrameMs: 0,
+      drawIntervalMs: 0,
       pointer: {
         x: 0,
         y: 0,
@@ -217,6 +228,7 @@
         peak: mobile ? MOBILE_PEAK_ALPHA : DESKTOP_PEAK_ALPHA,
         pointerPeak: mobile ? MOBILE_POINTER_ALPHA : DESKTOP_POINTER_ALPHA,
         pointerRadius: mobile ? MOBILE_POINTER_RADIUS : DESKTOP_POINTER_RADIUS,
+        pull: mobile ? MOBILE_PULL : DESKTOP_PULL,
         columnFade: mobile ? 1 : CONTENT_FADE,
         reduced: hook.reduced
       };
@@ -277,6 +289,16 @@
       return Math.min(1, best * ptr.energy * strength);
     }
 
+    function pullPoint(x, y, infl, p) {
+      if (infl < 0.01 || p.pull <= 0) return { x: x, y: y };
+      var dx = ptr.x - x;
+      var dy = ptr.y - y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.001) return { x: x, y: y };
+      var mag = p.pull * infl;
+      return { x: x + (dx / d) * mag, y: y + (dy / d) * mag };
+    }
+
     function stepPointer(dt, p) {
       if (p.reduced) {
         ptr.energy = 0;
@@ -307,7 +329,44 @@
       ptr.active = ptr.energy > 0.02;
     }
 
+    function queueDot(x, y, radius, a) {
+      if (a < 0.012 || radius < 0.14) return;
+      var i = Math.min(ALPHA_BUCKETS - 1, Math.max(0, Math.round(a * (ALPHA_BUCKETS - 1))));
+      buckets[i].push(x, y, radius);
+    }
+
+    function flushDots() {
+      ctx.fillStyle = DOT_COLOR;
+      var i, list, n, k, x, y, radius, aa;
+      for (i = 0; i < ALPHA_BUCKETS; i++) {
+        list = buckets[i];
+        n = list.length;
+        if (!n) continue;
+        aa = i / (ALPHA_BUCKETS - 1);
+        if (aa < 0.018) {
+          list.length = 0;
+          continue;
+        }
+        ctx.globalAlpha = aa;
+        ctx.beginPath();
+        for (k = 0; k < n; k += 3) {
+          x = list[k];
+          y = list[k + 1];
+          radius = list[k + 2];
+          if (radius < 0.7) ctx.rect(x - radius, y - radius, radius * 2, radius * 2);
+          else {
+            ctx.moveTo(x + radius, y);
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+          }
+        }
+        ctx.fill();
+        list.length = 0;
+      }
+      ctx.globalAlpha = 1;
+    }
+
     function draw(phase, p) {
+      var t0 = nowMs();
       if (!cssW || !cssH) resize(true);
       if (!p) p = params();
       ctx.globalAlpha = 1;
@@ -321,31 +380,62 @@
       var ox = (cssW - (cols - 1) * space) / 2;
       var oy = (cssH - (rows - 1) * space) / 2;
       var peak = p.reduced ? p.peak * 0.55 : p.peak;
-      var r, c, x, y, tone, radius, a, vig, infl, bloom;
-      ctx.fillStyle = DOT_COLOR;
+      var span = Math.max(cssW, cssH);
+      var densify = !p.reduced && ptr.energy > 0.02;
+      var r, c, x, y, tone, radius, a, vig, infl, bloom, pos, half, sx, sy, subR, subA;
       for (r = 0; r < rows; r++) {
         y = oy + r * space;
         for (c = 0; c < cols; c++) {
           x = ox + c * space;
-          tone = field(x, y, phase, Math.max(cssW, cssH));
+          tone = field(x, y, phase, span);
           vig = contentVignette(x, y, p);
           infl = influenceAt(x, y, p);
+          pos = pullPoint(x, y, infl, p);
           radius = minR + (maxR - minR) * tone;
           radius *= 1 + SIZE_BOOST * infl;
-          a = (0.22 * peak + 0.78 * peak * tone) * vig;
+          a = (0.18 * peak + 0.82 * peak * tone) * vig;
           if (infl > 0) {
             bloom = p.pointerPeak * infl * (0.45 + 0.55 * vig);
             if (bloom > a) a = a + (bloom - a) * infl;
           }
-          if (a < 0.018 || radius < 0.18) continue;
-          ctx.globalAlpha = a;
-          ctx.beginPath();
-          ctx.arc(x, y, radius, 0, Math.PI * 2);
-          ctx.fill();
+          queueDot(pos.x, pos.y, radius, a);
         }
       }
-      ctx.globalAlpha = 1;
-      lastDraw = nowMs();
+      if (densify) {
+        half = space * 0.5;
+        subR = minR * 0.85;
+        var c0 = Math.max(0, Math.floor((ptr.x - p.pointerRadius - half - ox) / space) - 1);
+        var c1 = Math.min(cols - 1, Math.ceil((ptr.x + p.pointerRadius + half - ox) / space) + 1);
+        var r0 = Math.max(0, Math.floor((ptr.y - p.pointerRadius - half - oy) / space) - 1);
+        var r1 = Math.min(rows - 1, Math.ceil((ptr.y + p.pointerRadius + half - oy) / space) + 1);
+        for (r = r0; r <= r1; r++) {
+          for (c = c0; c <= c1; c++) {
+            x = ox + c * space;
+            y = oy + r * space;
+            function subDot(sx, sy) {
+              infl = influenceAt(sx, sy, p);
+              if (infl < 0.04) return;
+              tone = field(sx, sy, phase, span);
+              vig = contentVignette(sx, sy, p);
+              pos = pullPoint(sx, sy, infl, p);
+              radius = subR + (maxR * 0.38 - subR) * tone;
+              subA = (0.16 * peak + 0.55 * peak * tone) * vig * infl;
+              bloom = p.pointerPeak * 0.7 * infl * (0.45 + 0.55 * vig);
+              if (bloom > subA) subA = subA + (bloom - subA) * infl;
+              queueDot(pos.x, pos.y, radius, subA);
+            }
+            subDot(x + half, y);
+            subDot(x, y + half);
+            subDot(x + half, y + half);
+          }
+        }
+      }
+      flushDots();
+      var t1 = nowMs();
+      hook.frameMs = t1 - t0;
+      hook.avgFrameMs = hook.avgFrameMs ? hook.avgFrameMs * 0.85 + hook.frameMs * 0.15 : hook.frameMs;
+      hook.drawIntervalMs = lastDraw ? t1 - lastDraw : 0;
+      lastDraw = t1;
       hook.frames += 1;
       hook.phase = phase;
       syncHook(p);
@@ -426,8 +516,6 @@
         ptr.lastSampleY = y;
         ptr.lastSampleTs = t;
         ptr.seen = true;
-        ptr.tx = x;
-        ptr.ty = y;
         return;
       }
       var sdt = Math.max(0.008, (t - ptr.lastSampleTs) / 1000);
