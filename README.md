@@ -45,3 +45,7 @@ Requires [Wrangler](https://developers.cloudflare.com/workers/wrangler/) and `CL
 `./scripts/deploy.sh` also uploads everything under `public/` (including media on disk). Omit `--no-seed` only when you intend to replace the live collection from a local ledger file (`LEDGER`).
 
 Git commits in this repository use a neutral author (`design-digest`). The collection ledger and other private notes stay outside the repo.
+
+## Third-party notices
+
+The halftone background (`public/halftone.js`) is a WebGL2 port adapted from the free Halftone component by uibrik (https://uibrik.com/components/halftone), which is free to use in personal and commercial projects. It includes 3D simplex noise by Ian McEwan (Ashima Arts) and Stefan Gustavson, distributed under the MIT License (https://github.com/stegu/webgl-noise), and a hash by David Hoskins, MIT License (https://www.shadertoy.com/view/4djSRW).

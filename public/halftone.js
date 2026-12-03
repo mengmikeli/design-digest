@@ -1,127 +1,268 @@
 (function () {
-  /**
-   * Duration of one full travelling-wave cycle, in milliseconds.
-   * 40000 is a noticeable but still calm drift (40 seconds).
+  "use strict";
+  /*
+   * Halftone background: a WebGL2 screen of lit dots. The picture underneath is noise warped by
+   * noise, shaped into soft ribbons; each dot grows and brightens as light reaches it. The pointer
+   * leaves an eased liquid trail along its path. See README for third-party notices.
    */
-  var HALFTONE_CYCLE_MS = 40000;
 
-  var DESKTOP_IDLE_FPS = 24;
-  var DESKTOP_ACTIVE_FPS = 30;
-  var MOBILE_FPS = 20;
-  var DESKTOP_SPACING = 11;
-  var MOBILE_SPACING = 14;
-  var DESKTOP_MAX_DOT = 0.6;
-  var MOBILE_MAX_DOT = 0.56;
-  var MIN_DOT = 0.1;
-  var FREQUENCY = 0.017;
-  var FLOW = 0.9;
-  var BAND = 0.7;
-  var MAX_DPR = 1.5;
-  var CONTENT_WIDTH = 820;
-  var CONTENT_FADE = 0.3;
-  // Alpha is a little lower than v5 so the tighter grid stays near the same luminance (+~10%).
-  var DESKTOP_PEAK_ALPHA = 0.24;
-  var MOBILE_PEAK_ALPHA = 0.13;
-  var DESKTOP_POINTER_ALPHA = 0.38;
-  var MOBILE_POINTER_ALPHA = 0.2;
-  var DESKTOP_POINTER_RADIUS = 160;
-  var MOBILE_POINTER_RADIUS = 110;
-  var SIZE_BOOST = 0.3;
-  var DESKTOP_PULL = 3.6;
-  var MOBILE_PULL = 2.0;
-  var POINTER_FOLLOW = 0.22;
-  var TRAIL_FOLLOW = 0.45;
-  var STILL_MS = 120;
-  var ENERGY_TAU = 0.32;
-  var ENERGY_RISE = 14;
-  var SPEED_REF = 820;
-  var DOT_COLOR = "#8a93a3";
-  var ALPHA_BUCKETS = 10;
+  // ---- Parameters (defaults of the reference component unless noted) -------------------------
+  var P = {
+    spacing: 7,            // dot spacing, css px
+    dotSize: 0.95,         // largest dot, share of spacing
+    minDot: 0.3,           // smallest dot, share of the largest
+    angle: 0,              // grid angle, degrees
+    frequency: 1.3,        // ribbon size (higher = busier)
+    flow: 1.2,             // how much ribbons curl
+    bandWidth: 1,          // ribbon thickness
+    contrast: 1.1,         // tone contrast
+    glow: 0.5,             // light spilling around bright dots
+    softness: 0,           // dot edge blur
+    speed: 1,              // animation speed (u_time scale); shader uses t = time * 0.08
+    radius: 70,            // pointer trail width, css px
+    trailStrength: 0.85,   // how strongly the trail lights the dots
+    trailLength: 0.9,      // seconds the trail takes to fade
+    follow: 0.55,          // 0 locked .. 1 lazy
+    colors: ["#1b2533", "#5c7a9a", "#c9d6e0", "#f6ecdc"],
+    background: "#050608",
+    maxDpr: 1.5,           // reference: 2 (capped lower for this site)
+    maxFps: 60,
+    startTime: 12,         // reference starts mid-motion
+    pointerRise: 3.5,      // eased presence rate
+    // Intentional deviations for this site:
+    idleMs: 200,           // pointer counts as resting after this long without movement
+    idleFall: 5,           // relax rate once resting (so the light settles back into ambient)
+    touchStrength: 0.5,    // gentler trail on touch
+    mobileFps: 30,
+    columnFade: 0.65,      // desktop: visibility at the centre of the content column (1 = none)
+    columnWidth: 820,
+    mobileFade: 0.75       // small screens: overall visibility
+  };
 
-  function fade(t) {
-    return t * t * (3 - 2 * t);
+  var TRAIL = 16;          // path points kept
+  var QUALITY = [1, 0.75, 0.5];
+  var SLOW_FRAME = 1 / 48;
+  var HITCH = 0.05;
+  var WARM_UP = 0.75;
+
+  // ---- Shaders --------------------------------------------------------------------------------
+  var VERT =
+    "#version 300 es\n" +
+    "void main() {\n" +
+    "  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n" +
+    "  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n" +
+    "}\n";
+
+  var NOISE =
+    "// 3D simplex noise by Ian McEwan, Ashima Arts, and Stefan Gustavson (MIT).\n" +
+    "vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }\n" +
+    "vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }\n" +
+    "vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }\n" +
+    "vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }\n" +
+    "float snoise(vec3 v) {\n" +
+    "  const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);\n" +
+    "  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);\n" +
+    "  vec3 i = floor(v + dot(v, C.yyy));\n" +
+    "  vec3 x0 = v - i + dot(i, C.xxx);\n" +
+    "  vec3 g = step(x0.yzx, x0.xyz);\n" +
+    "  vec3 l = 1.0 - g;\n" +
+    "  vec3 i1 = min(g.xyz, l.zxy);\n" +
+    "  vec3 i2 = max(g.xyz, l.zxy);\n" +
+    "  vec3 x1 = x0 - i1 + C.xxx;\n" +
+    "  vec3 x2 = x0 - i2 + C.yyy;\n" +
+    "  vec3 x3 = x0 - D.yyy;\n" +
+    "  i = mod289(i);\n" +
+    "  vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));\n" +
+    "  float n_ = 0.142857142857;\n" +
+    "  vec3 ns = n_ * D.wyz - D.xzx;\n" +
+    "  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);\n" +
+    "  vec4 x_ = floor(j * ns.z);\n" +
+    "  vec4 y_ = floor(j - 7.0 * x_);\n" +
+    "  vec4 x = x_ * ns.x + ns.yyyy;\n" +
+    "  vec4 y = y_ * ns.x + ns.yyyy;\n" +
+    "  vec4 h = 1.0 - abs(x) - abs(y);\n" +
+    "  vec4 b0 = vec4(x.xy, y.xy);\n" +
+    "  vec4 b1 = vec4(x.zw, y.zw);\n" +
+    "  vec4 s0 = floor(b0) * 2.0 + 1.0;\n" +
+    "  vec4 s1 = floor(b1) * 2.0 + 1.0;\n" +
+    "  vec4 sh = -step(h, vec4(0.0));\n" +
+    "  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;\n" +
+    "  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;\n" +
+    "  vec3 p0 = vec3(a0.xy, h.x);\n" +
+    "  vec3 p1 = vec3(a0.zw, h.y);\n" +
+    "  vec3 p2 = vec3(a1.xy, h.z);\n" +
+    "  vec3 p3 = vec3(a1.zw, h.w);\n" +
+    "  vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));\n" +
+    "  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;\n" +
+    "  vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);\n" +
+    "  m = m * m;\n" +
+    "  return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));\n" +
+    "}\n";
+
+  function f(n) {
+    var s = String(n);
+    return s.indexOf(".") < 0 && s.indexOf("e") < 0 ? s + ".0" : s;
   }
 
-  function ease(current, target, rate, dt, eps) {
-    var next = current + (target - current) * (1 - Math.exp(-rate * Math.max(0, dt)));
-    if (Math.abs(next - target) < (eps || 0.001)) return target;
-    return next;
+  function buildFrag() {
+    return (
+      "#version 300 es\n" +
+      "precision highp float;\n" +
+      "uniform vec2 u_res;\n" +
+      "uniform float u_dpr;\n" +
+      "uniform float u_time;\n" +
+      "uniform vec2 u_pointer;\n" +
+      "uniform float u_pointerAmt;\n" +
+      "uniform vec3 u_colors[6];\n" +
+      "uniform int u_count;\n" +
+      "uniform vec3 u_bg;\n" +
+      "uniform vec3 u_trailPts[16];\n" +
+      "uniform int u_trailCount;\n" +
+      "uniform float u_trailAmt;\n" +
+      "uniform float u_colFade;\n" +
+      "uniform float u_colHalf;\n" +
+      "uniform float u_full;\n" +
+      "out vec4 outColor;\n" +
+      "const float u_cell = " + f(P.spacing) + ";\n" +
+      "const float u_dotSize = " + f(P.dotSize) + ";\n" +
+      "const float u_minDot = " + f(P.minDot) + ";\n" +
+      "const float u_angle = " + f(P.angle) + ";\n" +
+      "const float u_frequency = " + f(P.frequency) + ";\n" +
+      "const float u_flow = " + f(P.flow) + ";\n" +
+      "const float u_bandWidth = " + f(P.bandWidth) + ";\n" +
+      "const float u_contrast = " + f(P.contrast) + ";\n" +
+      "const float u_glow = " + f(P.glow) + ";\n" +
+      "const float u_softness = " + f(P.softness) + ";\n" +
+      "const float u_radius = " + f(P.radius) + ";\n" +
+      NOISE +
+      "vec3 oklabToLinear(vec3 c) {\n" +
+      "  float l = c.x + 0.3963377774 * c.y + 0.2158037573 * c.z;\n" +
+      "  float m = c.x - 0.1055613458 * c.y - 0.0638541728 * c.z;\n" +
+      "  float s = c.x - 0.0894841775 * c.y - 1.2914855480 * c.z;\n" +
+      "  l = l * l * l; m = m * m * m; s = s * s * s;\n" +
+      "  return vec3(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,\n" +
+      "    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,\n" +
+      "    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s);\n" +
+      "}\n" +
+      "vec3 linearToSrgb(vec3 c) {\n" +
+      "  c = clamp(c, 0.0, 1.0);\n" +
+      "  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));\n" +
+      "}\n" +
+      "float hash12(vec2 p) {\n" +
+      "  vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n" +
+      "  p3 += dot(p3, p3.yzx + 33.33);\n" +
+      "  return fract((p3.x + p3.y) * p3.z);\n" +
+      "}\n" +
+      "vec3 mixLch(vec3 a, vec3 b, float t) {\n" +
+      "  float ca = length(a.yz);\n" +
+      "  float cb = length(b.yz);\n" +
+      "  float ha = atan(a.z, a.y);\n" +
+      "  float hb = atan(b.z, b.y);\n" +
+      "  if (ca < 0.02) ha = hb;\n" +
+      "  if (cb < 0.02) hb = ha;\n" +
+      "  float dh = mod(hb - ha + 3.14159265, 6.2831853) - 3.14159265;\n" +
+      "  float h = ha + dh * t;\n" +
+      "  float c = mix(ca, cb, t);\n" +
+      "  return vec3(mix(a.x, b.x, t), c * cos(h), c * sin(h));\n" +
+      "}\n" +
+      "vec3 paletteRampLch(float x) {\n" +
+      "  float f = clamp(x, 0.0, 1.0) * float(u_count - 1);\n" +
+      "  int i = min(int(floor(f)), u_count - 2);\n" +
+      "  return mixLch(u_colors[i], u_colors[i + 1], smoothstep(0.0, 1.0, f - float(i)));\n" +
+      "}\n" +
+      "float fbm(vec3 p) {\n" +
+      "  return snoise(p) * 0.78 + snoise(p * 2.03 + 7.1) * 0.22;\n" +
+      "}\n" +
+      "float toneAt(vec2 q, float t) {\n" +
+      "  vec2 p = q * 0.55 * u_frequency;\n" +
+      "  vec2 w = vec2(fbm(vec3(p * 0.5, t)), fbm(vec3(p * 0.5 + 5.2, t)));\n" +
+      "  float n = fbm(vec3(p + w * u_flow * 0.7, t * 0.7));\n" +
+      "  float bw = 0.2 * u_bandWidth;\n" +
+      "  float v = exp(-n * n / (bw * bw));\n" +
+      "  v *= 0.65 + 0.35 * (snoise(vec3(p * 0.35, t * 0.5)) * 0.5 + 0.5);\n" +
+      "  return clamp((v - 0.5) * u_contrast + 0.5, 0.0, 1.0);\n" +
+      "}\n" +
+      "float liquidTrail(vec2 p, float R, float t) {\n" +
+      "  vec2 q = p / (R * 2.4);\n" +
+      "  p += vec2(snoise(vec3(q, t)), snoise(vec3(q + 7.3, t))) * R * 0.5;\n" +
+      "  float best = 0.0;\n" +
+      "  for (int i = 0; i < 15; i++) {\n" +
+      "    if (i + 1 >= u_trailCount) break;\n" +
+      "    vec3 a = u_trailPts[i];\n" +
+      "    vec3 b = u_trailPts[i + 1];\n" +
+      "    vec2 ab = b.xy - a.xy;\n" +
+      "    float h = clamp(dot(p - a.xy, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);\n" +
+      "    float s = mix(a.z, b.z, h);\n" +
+      "    float r = R * mix(1.2, 0.8, s);\n" +
+      "    float d = length(p - a.xy - ab * h);\n" +
+      "    best = max(best, exp(-d * d / (r * r)) * s);\n" +
+      "  }\n" +
+      "  if (u_trailCount == 1) {\n" +
+      "    float d = length(p - u_trailPts[0].xy);\n" +
+      "    best = exp(-d * d / (R * R)) * u_trailPts[0].z;\n" +
+      "  }\n" +
+      "  return mix(best, smoothstep(0.05, 0.8, best), 0.7);\n" +
+      "}\n" +
+      // Site-only: mild visibility reduction behind the content column / on small screens.
+      "float visibleAt(vec2 center) {\n" +
+      "  float x = center.x / u_dpr;\n" +
+      "  float dx = max(0.0, abs(x - 0.5 * u_res.x / u_dpr) - (u_colHalf - 48.0));\n" +
+      "  float edge = smoothstep(0.0, 1.0, dx / 200.0);\n" +
+      "  float inCol = mix(1.0 - edge, 1.0, u_full);\n" +
+      "  return 1.0 - inCol * (1.0 - u_colFade);\n" +
+      "}\n" +
+      "vec3 shade(vec2 frag) {\n" +
+      "  float t = u_time * 0.08;\n" +
+      "  float a = radians(u_angle);\n" +
+      "  mat2 rot = mat2(cos(a), sin(a), -sin(a), cos(a));\n" +
+      "  float cs = u_cell * u_dpr;\n" +
+      "  vec2 g = rot * frag / cs;\n" +
+      "  vec2 cell = floor(g) + 0.5;\n" +
+      "  vec2 center = transpose(rot) * (cell * cs);\n" +
+      "  float tone = toneAt(center / u_res.y, t);\n" +
+      "  float R = u_radius * u_dpr;\n" +
+      "  float rest = exp(-pow(length(center - u_pointer) / R, 2.0));\n" +
+      "  float trail = u_pointerAmt * max(liquidTrail(center, R, u_time * 0.5), rest * 0.6);\n" +
+      "  tone = clamp(tone + trail * u_trailAmt, 0.0, 1.0);\n" +
+      "  float fade = visibleAt(center);\n" +
+      "  tone *= fade;\n" +
+      "  float r = 0.5 * cs * u_dotSize * mix(u_minDot, 1.0, sqrt(tone)) * fade;\n" +
+      "  float soft = 0.6 + u_softness * cs * 0.25;\n" +
+      "  float d = length((g - cell) * cs);\n" +
+      "  float m = 1.0 - smoothstep(r - soft, r + soft, d);\n" +
+      "  vec3 bg = oklabToLinear(u_bg);\n" +
+      "  vec3 dotColor = oklabToLinear(paletteRampLch(tone));\n" +
+      "  vec3 base = bg + dotColor * u_glow * 0.12 * tone * tone;\n" +
+      "  return mix(base, dotColor, m);\n" +
+      "}\n" +
+      "void main() {\n" +
+      "  vec3 c = linearToSrgb(shade(gl_FragCoord.xy));\n" +
+      "  c += (hash12(gl_FragCoord.xy + 17.0) - 0.5) * (1.5 / 255.0);\n" +
+      "  outColor = vec4(c, 1.0);\n" +
+      "}\n"
+    );
   }
 
-  function followRate(follow) {
-    var f = Math.min(1, Math.max(0, follow));
-    return 26 * Math.pow(1 / 8, f);
+  // ---- Colour helpers (sRGB hex -> OKLab) -----------------------------------------------------
+  function toLinear(c) {
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   }
-
-  function hash3(ix, iy, iz) {
-    var n = (ix * 374761393 + iy * 668265263 + iz * 1274126177) | 0;
-    n = (n ^ (n >>> 13)) * 1274126177;
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-  }
-
-  function noise3(x, y, z) {
-    var ix = Math.floor(x);
-    var iy = Math.floor(y);
-    var iz = Math.floor(z);
-    var fx = x - ix;
-    var fy = y - iy;
-    var fz = z - iz;
-    var ux = fade(fx);
-    var uy = fade(fy);
-    var uz = fade(fz);
-    function at(dx, dy, dz) {
-      return hash3(ix + dx, iy + dy, iz + dz);
-    }
-    var x00 = at(0, 0, 0) + (at(1, 0, 0) - at(0, 0, 0)) * ux;
-    var x10 = at(0, 1, 0) + (at(1, 1, 0) - at(0, 1, 0)) * ux;
-    var x01 = at(0, 0, 1) + (at(1, 0, 1) - at(0, 0, 1)) * ux;
-    var x11 = at(0, 1, 1) + (at(1, 1, 1) - at(0, 1, 1)) * ux;
-    var y0 = x00 + (x10 - x00) * uy;
-    var y1 = x01 + (x11 - x01) * uy;
-    return y0 + (y1 - y0) * uz;
-  }
-
-  function fbm(x, y, z) {
-    var sum = 0;
-    var amp = 0.62;
-    var norm = 0;
-    var i;
-    for (i = 0; i < 2; i++) {
-      sum += amp * noise3(x, y, z);
-      norm += amp;
-      x = x * 2.07 + 11.3;
-      y = y * 2.07 - 3.7;
-      z = z * 1.83 + 1.9;
-      amp *= 0.48;
-    }
-    return sum / norm;
-  }
-
-  function field(x, y, phase, span) {
-    var travel = phase * Math.max(span || 1200, 900);
-    var px = (x + travel) * FREQUENCY;
-    var py = (y + travel * 0.35) * FREQUENCY;
-    var z = phase * 1.2;
-    var wx = fbm(px * 0.55, py * 0.55, z) - 0.5;
-    var wy = fbm(px * 0.55 + 4.8, py * 0.55 - 2.1, z + 0.4) - 0.5;
-    var n = fbm(px + wx * FLOW * 1.6, py + wy * FLOW * 1.6, z * 0.65);
-    var centered = (n - 0.5) * 2;
-    var ribbon = Math.exp(-(centered * centered) / (BAND * BAND));
-    var swell = 0.72 + 0.28 * fbm(px * 0.3, py * 0.3, z * 0.45);
-    var wave = 0.5 + 0.5 * Math.cos((x * 0.011 + y * 0.004) - phase * Math.PI * 2);
-    var cross = 0.5 + 0.5 * Math.cos((x * -0.005 + y * 0.0095) - phase * Math.PI * 2 * 0.55);
-    return Math.max(0.1, Math.min(1, ribbon * swell * (0.38 + 0.40 * wave + 0.22 * cross)));
-  }
-
-  function distToSegment(px, py, ax, ay, bx, by) {
-    var abx = bx - ax;
-    var aby = by - ay;
-    var len2 = abx * abx + aby * aby;
-    var t = 0;
-    if (len2 > 1e-4) t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / len2));
-    var dx = px - (ax + abx * t);
-    var dy = py - (ay + aby * t);
-    return Math.sqrt(dx * dx + dy * dy);
+  function hexToOklab(hex) {
+    var h = String(hex).trim().replace(/^#/, "");
+    if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    var n = parseInt(h.slice(0, 6), 16);
+    if (isNaN(n)) n = 0x808080;
+    var r = toLinear(((n >> 16) & 255) / 255);
+    var g = toLinear(((n >> 8) & 255) / 255);
+    var b = toLinear((n & 255) / 255);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    var m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    var s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+    ];
   }
 
   function prefersReduced() {
@@ -131,468 +272,312 @@
       return false;
     }
   }
-
-  function isMobile() {
+  function isSmall() {
     try {
       if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
     } catch (e) {}
     return (window.innerWidth || 0) < 700;
   }
-
   function nowMs() {
-    return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    return typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+  }
+  function ease(from, to, rate, dt, snap) {
+    var v = from + (to - from) * (1 - Math.exp(-rate * dt));
+    return Math.abs(to - v) < snap ? to : v;
   }
 
   function boot() {
+    if (!document.body) return;
     var existing = document.getElementById("dd-halftone");
-    var canvas = existing || document.createElement("canvas");
-    canvas.id = "dd-halftone";
-    canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText =
-      "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;transform:translateZ(0);-webkit-transform:translateZ(0);";
-    if (!existing) {
-      if (!document.body) return;
-      document.body.insertBefore(canvas, document.body.firstChild);
-    }
-
-    var ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
-    if (!ctx) return;
-
-    var dpr = 1;
-    var cssW = 0;
-    var cssH = 0;
-    var raf = 0;
-    var lastTs = 0;
-    var acc = 0;
-    var lastDraw = 0;
-    var watchdog = 0;
-    var phase0 = 0.12;
-    var mobile = isMobile();
-    var buckets = [];
-    var b;
-    for (b = 0; b < ALPHA_BUCKETS; b++) buckets.push([]);
-
-    var ptr = {
-      tx: 0,
-      ty: 0,
-      x: 0,
-      y: 0,
-      lx: 0,
-      ly: 0,
-      energy: 0,
-      speed: 0,
-      inside: false,
-      seen: false,
-      touch: false,
-      active: false,
-      lastMoveTs: -1e9,
-      lastSampleX: 0,
-      lastSampleY: 0,
-      lastSampleTs: 0,
-      cut: false
-    };
+    var cv = existing && existing.tagName === "CANVAS" ? existing : document.createElement("canvas");
+    cv.id = "dd-halftone";
+    cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText =
+      "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;";
+    if (!existing) document.body.insertBefore(cv, document.body.firstChild);
 
     var hook = {
-      frames: 0,
-      phase: 0,
-      reduced: false,
-      mobile: mobile,
-      fps: mobile ? MOBILE_FPS : DESKTOP_IDLE_FPS,
-      frameMs: 0,
-      avgFrameMs: 0,
-      drawIntervalMs: 0,
-      pointer: {
-        x: 0,
-        y: 0,
-        tx: 0,
-        ty: 0,
-        energy: 0,
-        speed: 0,
-        amt: 0,
-        active: false
-      }
+      frames: 0, phase: 0, time: P.startTime, fps: 0, reduced: false, mobile: false,
+      quality: 1, gl: false, frameMs: 0, avgFrameMs: 0, drawIntervalMs: 0,
+      pointer: { x: 0, y: 0, tx: 0, ty: 0, amt: 0, energy: 0, inside: false, trail: 0, active: false }
     };
     window.__halftone = hook;
 
-    function params() {
-      mobile = isMobile();
-      hook.mobile = mobile;
-      hook.reduced = prefersReduced();
-      var active = !hook.reduced && ptr.energy > 0.02;
-      hook.fps = mobile ? MOBILE_FPS : active ? DESKTOP_ACTIVE_FPS : DESKTOP_IDLE_FPS;
-      return {
-        mobile: mobile,
-        fps: hook.fps,
-        spacing: mobile ? MOBILE_SPACING : DESKTOP_SPACING,
-        maxDot: mobile ? MOBILE_MAX_DOT : DESKTOP_MAX_DOT,
-        peak: mobile ? MOBILE_PEAK_ALPHA : DESKTOP_PEAK_ALPHA,
-        pointerPeak: mobile ? MOBILE_POINTER_ALPHA : DESKTOP_POINTER_ALPHA,
-        pointerRadius: mobile ? MOBILE_POINTER_RADIUS : DESKTOP_POINTER_RADIUS,
-        pull: mobile ? MOBILE_PULL : DESKTOP_PULL,
-        columnFade: mobile ? 1 : CONTENT_FADE,
-        reduced: hook.reduced
-      };
+    var gl = cv.getContext("webgl2", {
+      alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power"
+    });
+    if (!gl) {
+      // Static fallback: a faint dot lattice, no animation.
+      cv.style.opacity = "0.35";
+      cv.style.background =
+        "radial-gradient(#5c7a9a 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
+      return;
     }
+    hook.gl = true;
 
-    function syncHook(p) {
-      hook.reduced = p.reduced;
-      hook.mobile = p.mobile;
-      hook.fps = p.fps;
-      hook.pointer.x = ptr.x;
-      hook.pointer.y = ptr.y;
-      hook.pointer.tx = ptr.tx;
-      hook.pointer.ty = ptr.ty;
-      hook.pointer.energy = ptr.energy;
-      hook.pointer.speed = ptr.speed;
-      hook.pointer.amt = ptr.energy;
-      hook.pointer.active = ptr.active;
+    var program = null;
+    var locs = {};
+    function loc(name) {
+      if (!(name in locs)) locs[name] = gl.getUniformLocation(program, name);
+      return locs[name];
     }
-
-    function resize(force) {
-      var w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-      var h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
-      var nextDpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
-      var nextW = Math.max(1, Math.floor(w * nextDpr));
-      var nextH = Math.max(1, Math.floor(h * nextDpr));
-      if (!force && w === cssW && h === cssH && canvas.width === nextW && canvas.height === nextH) {
-        return false;
+    function compile(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        gl.deleteShader(s);
+        return null;
       }
-      dpr = nextDpr;
-      cssW = w;
-      cssH = h;
-      canvas.width = nextW;
-      canvas.height = nextH;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return s;
+    }
+    function build() {
+      var vs = compile(gl.VERTEX_SHADER, VERT);
+      var fs = compile(gl.FRAGMENT_SHADER, buildFrag());
+      if (!vs || !fs) return false;
+      var pr = gl.createProgram();
+      gl.attachShader(pr, vs);
+      gl.attachShader(pr, fs);
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+      program = pr;
+      locs = {};
+      gl.useProgram(program);
       return true;
     }
-
-    function contentVignette(x, y, p) {
-      if (p.mobile) return 1;
-      var mid = cssW / 2;
-      var half = CONTENT_WIDTH / 2;
-      var dx = Math.max(0, Math.abs(x - mid) - (half - 48));
-      var edge = fade(Math.min(1, dx / 200));
-      var inColumn = 1 - edge;
-      return 1 - inColumn * (1 - p.columnFade);
+    if (!build()) {
+      cv.style.opacity = "0.35";
+      cv.style.background =
+        "radial-gradient(#5c7a9a 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
+      hook.gl = false;
+      return;
     }
 
-    function influenceAt(x, y, p) {
-      if (p.reduced || ptr.energy < 0.001) return 0;
-      var R = p.pointerRadius;
-      var inv = 1 / (R * R);
-      var dx = x - ptr.x;
-      var dy = y - ptr.y;
-      var best = Math.exp(-(dx * dx + dy * dy) * inv);
-      var ds = distToSegment(x, y, ptr.x, ptr.y, ptr.lx, ptr.ly);
-      best = Math.max(best, Math.exp(-(ds * ds) * inv) * 0.85);
-      var strength = ptr.touch ? 0.55 : 1;
-      return Math.min(1, best * ptr.energy * strength);
-    }
+    // palette + background in OKLab, uploaded once per (re)build
+    var palette = new Float32Array(6 * 3);
+    P.colors.slice(0, 6).forEach(function (c, i) { palette.set(hexToOklab(c), i * 3); });
+    var paletteCount = Math.min(6, P.colors.length);
+    var bgLab = hexToOklab(P.background);
 
-    function pullPoint(x, y, infl, p) {
-      if (infl < 0.01 || p.pull <= 0) return { x: x, y: y };
-      var dx = ptr.x - x;
-      var dy = ptr.y - y;
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if (d < 0.001) return { x: x, y: y };
-      var mag = p.pull * infl;
-      return { x: x + (dx / d) * mag, y: y + (dy / d) * mag };
-    }
+    var pointer = { x: 0, y: 0, lx: 0, ly: 0, tx: 0, ty: 0, amt: 0, inside: false, seen: false, touch: false, lastMove: -1e9 };
+    var path = [];
+    var pathData = new Float32Array(TRAIL * 3);
 
-    function stepPointer(dt, p) {
-      if (p.reduced) {
-        ptr.energy = 0;
-        ptr.speed = 0;
-        ptr.active = false;
-        return;
+    var cssW = 1, cssH = 1, step = 0, quality = QUALITY[0];
+    var raf = 0, last = 0, due = 0, time = P.startTime;
+    var age = 0, judged = 0, judgedFrames = 0, lost = false, avgInterval = 0, lastRenderEnd = 0;
+    var reduced = prefersReduced();
+    var small = isSmall();
+
+    function resize() {
+      cssW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+      cssH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+      var dpr = Math.min(window.devicePixelRatio || 1, P.maxDpr) * quality;
+      var bw = Math.max(1, Math.round(cssW * dpr));
+      var bh = Math.max(1, Math.round(cssH * dpr));
+      if (cv.width !== bw || cv.height !== bh) {
+        cv.width = bw;
+        cv.height = bh;
       }
-      var t = nowMs();
-      var still = ptr.cut || !ptr.inside || t - ptr.lastMoveTs >= STILL_MS;
-      if (still) {
-        ptr.speed = ease(ptr.speed, 0, 18, dt, 0.5);
-        ptr.energy *= Math.exp(-dt / ENERGY_TAU);
-        if (ptr.energy < 0.002) ptr.energy = 0;
-      } else {
-        var target = Math.min(1, ptr.speed / SPEED_REF);
-        target = 1 - Math.exp(-2.2 * target);
-        if (ptr.energy < target) ptr.energy = ease(ptr.energy, target, ENERGY_RISE, dt, 0.002);
-        else ptr.energy = ease(ptr.energy, target, 1 / ENERGY_TAU, dt, 0.002);
-      }
-      var rate = followRate(POINTER_FOLLOW);
-      var tailRate = followRate(TRAIL_FOLLOW);
-      if (ptr.seen) {
-        ptr.x = ease(ptr.x, ptr.tx, rate, dt, 0.08);
-        ptr.y = ease(ptr.y, ptr.ty, rate, dt, 0.08);
-        ptr.lx = ease(ptr.lx, ptr.x, tailRate, dt, 0.08);
-        ptr.ly = ease(ptr.ly, ptr.y, tailRate, dt, 0.08);
-      }
-      ptr.active = ptr.energy > 0.02;
     }
 
-    function queueDot(x, y, radius, a) {
-      if (a < 0.012 || radius < 0.14) return;
-      var i = Math.min(ALPHA_BUCKETS - 1, Math.max(0, Math.round(a * (ALPHA_BUCKETS - 1))));
-      buckets[i].push(x, y, radius);
-    }
-
-    function flushDots() {
-      ctx.fillStyle = DOT_COLOR;
-      var i, list, n, k, x, y, radius, aa;
-      for (i = 0; i < ALPHA_BUCKETS; i++) {
-        list = buckets[i];
-        n = list.length;
-        if (!n) continue;
-        aa = i / (ALPHA_BUCKETS - 1);
-        if (aa < 0.018) {
-          list.length = 0;
-          continue;
-        }
-        ctx.globalAlpha = aa;
-        ctx.beginPath();
-        for (k = 0; k < n; k += 3) {
-          x = list[k];
-          y = list[k + 1];
-          radius = list[k + 2];
-          if (radius < 0.7) ctx.rect(x - radius, y - radius, radius * 2, radius * 2);
-          else {
-            ctx.moveTo(x + radius, y);
-            ctx.arc(x, y, radius, 0, Math.PI * 2);
-          }
-        }
-        ctx.fill();
-        list.length = 0;
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function draw(phase, p) {
+    function render() {
+      if (lost || !program) return;
       var t0 = nowMs();
-      if (!cssW || !cssH) resize(true);
-      if (!p) p = params();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, cssW, cssH);
-      var space = p.spacing;
-      var maxR = space * p.maxDot * 0.5;
-      var minR = maxR * MIN_DOT;
-      var cols = Math.ceil(cssW / space) + 2;
-      var rows = Math.ceil(cssH / space) + 2;
-      var ox = (cssW - (cols - 1) * space) / 2;
-      var oy = (cssH - (rows - 1) * space) / 2;
-      var peak = p.reduced ? p.peak * 0.55 : p.peak;
-      var span = Math.max(cssW, cssH);
-      var densify = !p.reduced && ptr.energy > 0.02;
-      var r, c, x, y, tone, radius, a, vig, infl, bloom, pos, half, sx, sy, subR, subA;
-      for (r = 0; r < rows; r++) {
-        y = oy + r * space;
-        for (c = 0; c < cols; c++) {
-          x = ox + c * space;
-          tone = field(x, y, phase, span);
-          vig = contentVignette(x, y, p);
-          infl = influenceAt(x, y, p);
-          pos = pullPoint(x, y, infl, p);
-          radius = minR + (maxR - minR) * tone;
-          radius *= 1 + SIZE_BOOST * infl;
-          a = (0.18 * peak + 0.82 * peak * tone) * vig;
-          if (infl > 0) {
-            bloom = p.pointerPeak * infl * (0.45 + 0.55 * vig);
-            if (bloom > a) a = a + (bloom - a) * infl;
-          }
-          queueDot(pos.x, pos.y, radius, a);
-        }
+      var scale = cv.width / cssW;
+      var nowS = t0 / 1000;
+      pathData.fill(0);
+      for (var i = 0; i < path.length; i++) {
+        var a = Math.min(1, (nowS - path[i].t) / P.trailLength);
+        pathData[i * 3] = path[i].x * scale;
+        pathData[i * 3 + 1] = path[i].y * scale;
+        pathData[i * 3 + 2] = 1 - a * a * (3 - 2 * a);
       }
-      if (densify) {
-        half = space * 0.5;
-        subR = minR * 0.85;
-        var c0 = Math.max(0, Math.floor((ptr.x - p.pointerRadius - half - ox) / space) - 1);
-        var c1 = Math.min(cols - 1, Math.ceil((ptr.x + p.pointerRadius + half - ox) / space) + 1);
-        var r0 = Math.max(0, Math.floor((ptr.y - p.pointerRadius - half - oy) / space) - 1);
-        var r1 = Math.min(rows - 1, Math.ceil((ptr.y + p.pointerRadius + half - oy) / space) + 1);
-        for (r = r0; r <= r1; r++) {
-          for (c = c0; c <= c1; c++) {
-            x = ox + c * space;
-            y = oy + r * space;
-            function subDot(sx, sy) {
-              infl = influenceAt(sx, sy, p);
-              if (infl < 0.04) return;
-              tone = field(sx, sy, phase, span);
-              vig = contentVignette(sx, sy, p);
-              pos = pullPoint(sx, sy, infl, p);
-              radius = subR + (maxR * 0.38 - subR) * tone;
-              subA = (0.16 * peak + 0.55 * peak * tone) * vig * infl;
-              bloom = p.pointerPeak * 0.7 * infl * (0.45 + 0.55 * vig);
-              if (bloom > subA) subA = subA + (bloom - subA) * infl;
-              queueDot(pos.x, pos.y, radius, subA);
-            }
-            subDot(x + half, y);
-            subDot(x, y + half);
-            subDot(x + half, y + half);
-          }
-        }
-      }
-      flushDots();
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform2f(loc("u_res"), cv.width, cv.height);
+      gl.uniform1f(loc("u_dpr"), scale);
+      gl.uniform1f(loc("u_time"), time);
+      gl.uniform2f(loc("u_pointer"), pointer.x * scale, pointer.y * scale);
+      gl.uniform1f(loc("u_pointerAmt"), reduced ? 0 : pointer.amt);
+      gl.uniform3fv(loc("u_colors"), palette);
+      gl.uniform1i(loc("u_count"), paletteCount);
+      gl.uniform3f(loc("u_bg"), bgLab[0], bgLab[1], bgLab[2]);
+      gl.uniform3fv(loc("u_trailPts"), pathData);
+      gl.uniform1i(loc("u_trailCount"), path.length);
+      gl.uniform1f(loc("u_trailAmt"), P.trailStrength * (pointer.touch ? P.touchStrength : 1));
+      gl.uniform1f(loc("u_colFade"), small ? P.mobileFade : P.columnFade);
+      gl.uniform1f(loc("u_colHalf"), P.columnWidth / 2);
+      gl.uniform1f(loc("u_full"), small ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
       var t1 = nowMs();
       hook.frameMs = t1 - t0;
-      hook.avgFrameMs = hook.avgFrameMs ? hook.avgFrameMs * 0.85 + hook.frameMs * 0.15 : hook.frameMs;
-      hook.drawIntervalMs = lastDraw ? t1 - lastDraw : 0;
-      lastDraw = t1;
+      hook.avgFrameMs = hook.avgFrameMs ? hook.avgFrameMs * 0.9 + hook.frameMs * 0.1 : hook.frameMs;
+      if (lastRenderEnd) {
+        var gap = t1 - lastRenderEnd;
+        hook.drawIntervalMs = gap;
+        avgInterval = avgInterval ? avgInterval * 0.9 + gap * 0.1 : gap;
+        hook.fps = avgInterval > 0 ? 1000 / avgInterval : 0;
+      }
+      lastRenderEnd = t1;
       hook.frames += 1;
-      hook.phase = phase;
-      syncHook(p);
+      hook.time = time;
+      hook.phase = time * 0.08;
+      hook.quality = quality;
+      hook.reduced = reduced;
+      hook.mobile = small;
+      hook.pointer.x = pointer.x;
+      hook.pointer.y = pointer.y;
+      hook.pointer.tx = pointer.tx;
+      hook.pointer.ty = pointer.ty;
+      hook.pointer.amt = pointer.amt;
+      hook.pointer.energy = pointer.amt;
+      hook.pointer.inside = pointer.inside;
+      hook.pointer.trail = path.length;
+      hook.pointer.active = pointer.amt > 0.02;
     }
 
-    function phaseAt(ts) {
-      return ((ts / HALFTONE_CYCLE_MS) + phase0) % 1;
+    function active() {
+      return !document.hidden && !lost;
+    }
+    function schedule() {
+      if (!raf && active() && !reduced) raf = window.requestAnimationFrame(tick);
     }
 
-    function paint(ts, dt) {
-      var p = params();
-      resize(false);
-      stepPointer(typeof dt === "number" ? dt / 1000 : 0, p);
-      var phase = p.reduced ? phase0 : phaseAt(ts);
-      draw(phase, p);
-    }
-
-    function frame(ts) {
-      raf = window.requestAnimationFrame(frame);
-      if (document.hidden) {
-        lastTs = 0;
-        acc = 0;
+    function tick(now) {
+      raf = 0;
+      var cap = small ? P.mobileFps : P.maxFps;
+      var interval = 1000 / cap;
+      if (last && now < due - 2) {
+        raf = window.requestAnimationFrame(tick);
         return;
       }
-      var p = params();
-      if (p.reduced) {
-        ptr.energy = 0;
-        ptr.speed = 0;
-        ptr.active = false;
-        if (hook.frames === 0 || hook.phase !== phase0) paint(ts, 0);
-        else syncHook(p);
-        lastTs = ts;
-        acc = 0;
-        return;
+      due = last && now - due < interval ? due + interval : now + interval;
+      var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+      last = now;
+      time += dt * P.speed;
+      age += dt;
+
+      var idle = nowMs() - pointer.lastMove >= P.idleMs;
+      var amtTo = pointer.inside && !idle ? 1 : 0;
+      pointer.amt = ease(pointer.amt, amtTo, amtTo ? P.pointerRise : P.idleFall, dt, 0.002);
+      var rate = 28 * Math.pow(1 / 9, Math.min(1, Math.max(0, P.follow)));
+      pointer.x = ease(pointer.x, pointer.tx, rate, dt, 0.1);
+      pointer.y = ease(pointer.y, pointer.ty, rate, dt, 0.1);
+      pointer.lx = ease(pointer.lx, pointer.x, rate * 0.35, dt, 0.1);
+      pointer.ly = ease(pointer.ly, pointer.y, rate * 0.35, dt, 0.1);
+
+      var t = now / 1000;
+      while (path.length && t - path[path.length - 1].t > P.trailLength) path.pop();
+      if (pointer.amt > 0) {
+        var head = path[0];
+        if (!head || Math.hypot(head.x - pointer.x, head.y - pointer.y) > 6) {
+          path.unshift({ x: pointer.x, y: pointer.y, t: t });
+          if (path.length > TRAIL) path.pop();
+        }
       }
-      if (!lastTs) {
-        lastTs = ts;
-        paint(ts, 16);
-        return;
+
+      render();
+
+      // step resolution down if this device cannot keep up (steady slowness only)
+      if (dt > 0 && dt < HITCH && age > WARM_UP && step < QUALITY.length - 1) {
+        judged += dt;
+        judgedFrames++;
+        if (judged >= 1) {
+          if (judged / judgedFrames > Math.max(SLOW_FRAME, 1.25 / cap)) {
+            quality = QUALITY[++step];
+            resize();
+          }
+          judged = 0;
+          judgedFrames = 0;
+        }
       }
-      var dt = ts - lastTs;
-      lastTs = ts;
-      if (dt > 1000) dt = 1000;
-      stepPointer(dt / 1000, p);
-      acc += dt;
-      var interval = 1000 / params().fps;
-      if (acc < interval) return;
-      acc = acc % interval;
-      draw(phaseAt(ts), params());
+      schedule();
     }
 
-    function startLoop() {
-      if (raf) return;
-      lastTs = 0;
-      acc = 0;
-      raf = window.requestAnimationFrame(frame);
+    function drawStill() {
+      time = P.startTime;
+      path.length = 0;
+      pointer.amt = 0;
+      render();
     }
 
-    function onResume() {
-      lastTs = 0;
-      acc = 0;
-      var p = params();
-      resize(true);
-      paint(nowMs(), 0);
-      if (!p.reduced) startLoop();
+    function applyMode() {
+      reduced = prefersReduced();
+      small = isSmall();
+      hook.reduced = reduced;
+      hook.mobile = small;
+      resize();
+      if (reduced) {
+        if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+        cv.style.opacity = "0.4"; // one very faint static frame
+        drawStill();
+      } else {
+        cv.style.opacity = "1";
+        last = 0;
+        render();
+        schedule();
+      }
     }
 
     function onPointer(e) {
-      var t = nowMs();
-      var x = e.clientX;
-      var y = e.clientY;
-      ptr.inside = x >= 0 && y >= 0 && x <= cssW && y <= cssH;
-      ptr.touch = e.pointerType === "touch";
-      if (!ptr.seen) {
-        ptr.x = ptr.lx = ptr.tx = x;
-        ptr.y = ptr.ly = ptr.ty = y;
-        ptr.lastSampleX = x;
-        ptr.lastSampleY = y;
-        ptr.lastSampleTs = t;
-        ptr.seen = true;
-        return;
+      if (reduced) return;
+      pointer.tx = e.clientX;
+      pointer.ty = cssH - e.clientY;
+      pointer.inside = e.clientX >= 0 && e.clientX <= cssW && e.clientY >= 0 && e.clientY <= cssH;
+      pointer.touch = e.pointerType === "touch";
+      pointer.lastMove = nowMs();
+      if (!pointer.seen || pointer.amt === 0) {
+        pointer.x = pointer.lx = pointer.tx;
+        pointer.y = pointer.ly = pointer.ty;
+        pointer.seen = true;
       }
-      var sdt = Math.max(0.008, (t - ptr.lastSampleTs) / 1000);
-      var dist = Math.hypot(x - ptr.lastSampleX, y - ptr.lastSampleY);
-      if (dist >= 0.75) {
-        var inst = Math.min(4000, dist / sdt);
-        var mix = Math.min(1, sdt * 18);
-        ptr.speed = ptr.speed + (inst - ptr.speed) * mix;
-        ptr.lastMoveTs = t;
-        ptr.cut = false;
-        ptr.lastSampleX = x;
-        ptr.lastSampleY = y;
-        ptr.lastSampleTs = t;
-      }
-      ptr.tx = x;
-      ptr.ty = y;
+      schedule();
     }
-
     function onLeave() {
-      ptr.inside = false;
-      ptr.cut = true;
+      pointer.inside = false;
+      schedule();
+    }
+    function onEnd(e) {
+      if (e && e.pointerType && e.pointerType !== "touch") return;
+      pointer.inside = false;
+      schedule();
+    }
+    function onVisibility() {
+      last = 0;
+      schedule();
     }
 
-    function onTouchEnd(e) {
-      if (e.pointerType && e.pointerType !== "touch") return;
-      if (!e.pointerType && e.type !== "pointercancel") return;
-      ptr.cut = true;
-    }
-
-    resize(true);
-    onResume();
+    cv.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      lost = true;
+      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+    });
+    cv.addEventListener("webglcontextrestored", function () {
+      lost = false;
+      if (build()) { last = 0; render(); schedule(); }
+    });
 
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("pointerdown", onPointer, { passive: true });
-    window.addEventListener("pointerup", onTouchEnd, { passive: true });
-    window.addEventListener("pointercancel", onTouchEnd, { passive: true });
+    window.addEventListener("pointerup", onEnd, { passive: true });
+    window.addEventListener("pointercancel", onEnd, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave, { passive: true });
     window.addEventListener("blur", onLeave, { passive: true });
-
-    window.addEventListener("resize", onResume, { passive: true });
-    window.addEventListener("orientationchange", onResume, { passive: true });
-    window.addEventListener("pageshow", onResume, { passive: true });
-    window.addEventListener("focus", onResume, { passive: true });
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) onResume();
-    });
-
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("resize", function () { applyMode(); }, { passive: true });
+    window.addEventListener("orientationchange", function () { applyMode(); }, { passive: true });
+    window.addEventListener("pageshow", onVisibility, { passive: true });
     if (window.matchMedia) {
       try {
         var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-        var onMq = function () { onResume(); };
-        if (mq.addEventListener) mq.addEventListener("change", onMq);
-        else if (mq.addListener) mq.addListener(onMq);
+        if (mq.addEventListener) mq.addEventListener("change", applyMode);
+        else if (mq.addListener) mq.addListener(applyMode);
       } catch (e) {}
     }
 
-    if (watchdog) window.clearInterval(watchdog);
-    watchdog = window.setInterval(function () {
-      if (document.hidden) return;
-      var now = nowMs();
-      var p = params();
-      if (p.reduced) return;
-      if (now - lastDraw > 2500) {
-        if (raf) {
-          window.cancelAnimationFrame(raf);
-          raf = 0;
-        }
-        onResume();
-      }
-    }, 2000);
+    applyMode();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-
-  window.HALFTONE_CYCLE_MS = HALFTONE_CYCLE_MS;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
