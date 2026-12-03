@@ -6,6 +6,21 @@
    * leaves an eased liquid trail along its path. See README for third-party notices.
    */
 
+  // Global field visibility. This is the only brightness knob: it is applied as CSS
+  // opacity on the canvas, after the shader has drawn. It does not change motion,
+  // grid, palette or the cursor trail. Tune these two numbers if the field feels
+  // too bright or too dim. 1 is the v=7 full-strength look.
+  // Desktop ~58% of v=7; mobile ~50%.
+  var VISIBILITY_DESKTOP = 0.58;
+  var VISIBILITY_MOBILE = 0.5;
+  // Extra multiplier for the reduced-motion static frame (applied on top of the above).
+  var REDUCED_VISIBILITY = 0.4;
+
+  function fieldOpacity() {
+    var v = isSmall() ? VISIBILITY_MOBILE : VISIBILITY_DESKTOP;
+    return prefersReduced() ? v * REDUCED_VISIBILITY : v;
+  }
+
   // ---- Parameters (defaults of the reference component unless noted) -------------------------
   var P = {
     spacing: 7,            // dot spacing, css px
@@ -298,6 +313,7 @@
 
     var hook = {
       frames: 0, phase: 0, time: P.startTime, fps: 0, reduced: false, mobile: false,
+      visibility: isSmall() ? VISIBILITY_MOBILE : VISIBILITY_DESKTOP,
       quality: 1, gl: false, frameMs: 0, avgFrameMs: 0, drawIntervalMs: 0,
       pointer: { x: 0, y: 0, tx: 0, ty: 0, amt: 0, energy: 0, inside: false, trail: 0, active: false }
     };
@@ -308,7 +324,7 @@
     });
     if (!gl) {
       // Static fallback: a faint dot lattice, no animation.
-      cv.style.opacity = "0.35";
+      cv.style.opacity = String(0.35 * fieldOpacity());
       cv.style.background =
         "radial-gradient(#5c7a9a 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
       return;
@@ -346,7 +362,7 @@
       return true;
     }
     if (!build()) {
-      cv.style.opacity = "0.35";
+      cv.style.opacity = String(0.35 * fieldOpacity());
       cv.style.background =
         "radial-gradient(#5c7a9a 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
       hook.gl = false;
@@ -425,6 +441,7 @@
       hook.quality = quality;
       hook.reduced = reduced;
       hook.mobile = small;
+      hook.visibility = fieldOpacity();
       hook.pointer.x = pointer.x;
       hook.pointer.y = pointer.y;
       hook.pointer.tx = pointer.tx;
@@ -506,13 +523,14 @@
       small = isSmall();
       hook.reduced = reduced;
       hook.mobile = small;
+      hook.visibility = fieldOpacity();
       resize();
       if (reduced) {
         if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
-        cv.style.opacity = "0.4"; // one very faint static frame
+        cv.style.opacity = String(fieldOpacity()); // faint static frame, already scaled
         drawStill();
       } else {
-        cv.style.opacity = "1";
+        cv.style.opacity = String(fieldOpacity());
         last = 0;
         render();
         schedule();
