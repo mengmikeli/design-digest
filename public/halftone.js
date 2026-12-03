@@ -1,30 +1,49 @@
 (function () {
   /**
    * Duration of one full travelling-wave cycle, in milliseconds.
-   * 105000 is 105 seconds — perceptible as a calm drift, not a 5-minute crawl.
+   * 68000 is a calm but noticeable drift (about 68 seconds).
    */
-  var HALFTONE_CYCLE_MS = 105000;
+  var HALFTONE_CYCLE_MS = 68000;
 
-  var DESKTOP_FPS = 22;
-  var MOBILE_FPS = 15;
-  var DESKTOP_SPACING = 20;
-  var MOBILE_SPACING = 26;
-  var DESKTOP_MAX_DOT = 0.48;
-  var MOBILE_MAX_DOT = 0.4;
-  var MIN_DOT = 0.16;
+  var DESKTOP_IDLE_FPS = 20;
+  var DESKTOP_ACTIVE_FPS = 30;
+  var MOBILE_FPS = 20;
+  var DESKTOP_SPACING = 14;
+  var MOBILE_SPACING = 18;
+  var DESKTOP_MAX_DOT = 0.52;
+  var MOBILE_MAX_DOT = 0.5;
+  var MIN_DOT = 0.18;
   var FREQUENCY = 0.014;
   var FLOW = 0.9;
   var BAND = 0.7;
   var MAX_DPR = 1.5;
   var CONTENT_WIDTH = 820;
-  // Visibility in the main text column on desktop (1 = same as margins).
-  var CONTENT_FADE = 0.2;
-  var DESKTOP_PEAK_ALPHA = 0.12;
-  var MOBILE_PEAK_ALPHA = 0.07;
+  var CONTENT_FADE = 0.3;
+  var DESKTOP_PEAK_ALPHA = 0.14;
+  var MOBILE_PEAK_ALPHA = 0.08;
+  var DESKTOP_POINTER_ALPHA = 0.35;
+  var MOBILE_POINTER_ALPHA = 0.16;
+  var DESKTOP_POINTER_RADIUS = 150;
+  var MOBILE_POINTER_RADIUS = 110;
+  var SIZE_BOOST = 0.38;
+  var POINTER_FOLLOW = 0.22;
+  var TRAIL_FOLLOW = 0.45;
+  var AMT_RATE = 3.8;
   var DOT_COLOR = "#6b7280";
 
   function fade(t) {
     return t * t * (3 - 2 * t);
+  }
+
+  function ease(current, target, rate, dt, eps) {
+    var next = current + (target - current) * (1 - Math.exp(-rate * Math.max(0, dt)));
+    if (Math.abs(next - target) < (eps || 0.001)) return target;
+    return next;
+  }
+
+  function followRate(follow) {
+    var f = Math.min(1, Math.max(0, follow));
+    return 26 * Math.pow(1 / 8, f);
   }
 
   function hash3(ix, iy, iz) {
@@ -72,8 +91,6 @@
   }
 
   function field(x, y, phase, span) {
-    // One full cycle shifts the field by about a viewport so the wave is
-    // perceptible as a slow drift, not a 5-minute micro-crawl.
     var travel = phase * Math.max(span || 1200, 900);
     var px = (x + travel) * FREQUENCY;
     var py = (y + travel * 0.35) * FREQUENCY;
@@ -85,7 +102,18 @@
     var ribbon = Math.exp(-(centered * centered) / (BAND * BAND));
     var swell = 0.72 + 0.28 * fbm(px * 0.3, py * 0.3, z * 0.45);
     var wave = 0.5 + 0.5 * Math.cos((x * 0.01 + y * 0.004) - phase * Math.PI * 2);
-    return Math.max(0, Math.min(1, ribbon * swell * (0.58 + 0.42 * wave)));
+    return Math.max(0, Math.min(1, ribbon * swell * (0.55 + 0.45 * wave)));
+  }
+
+  function distToSegment(px, py, ax, ay, bx, by) {
+    var abx = bx - ax;
+    var aby = by - ay;
+    var len2 = abx * abx + aby * aby;
+    var t = 0;
+    if (len2 > 1e-4) t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / len2));
+    var dx = px - (ax + abx * t);
+    var dy = py - (ay + aby * t);
+    return Math.sqrt(dx * dx + dy * dy);
   }
 
   function prefersReduced() {
@@ -129,29 +157,66 @@
     var phase0 = 0.12;
     var mobile = isMobile();
 
+    var ptr = {
+      tx: 0,
+      ty: 0,
+      x: 0,
+      y: 0,
+      lx: 0,
+      ly: 0,
+      amt: 0,
+      inside: false,
+      seen: false,
+      touch: false,
+      active: false
+    };
+
     var hook = {
       frames: 0,
       phase: 0,
       reduced: false,
       mobile: mobile,
-      fps: mobile ? MOBILE_FPS : DESKTOP_FPS
+      fps: mobile ? MOBILE_FPS : DESKTOP_IDLE_FPS,
+      pointer: {
+        x: 0,
+        y: 0,
+        tx: 0,
+        ty: 0,
+        amt: 0,
+        active: false
+      }
     };
     window.__halftone = hook;
 
     function params() {
       mobile = isMobile();
       hook.mobile = mobile;
-      hook.fps = mobile ? MOBILE_FPS : DESKTOP_FPS;
       hook.reduced = prefersReduced();
+      var active = !hook.reduced && ptr.amt > 0.02;
+      hook.fps = mobile ? MOBILE_FPS : active ? DESKTOP_ACTIVE_FPS : DESKTOP_IDLE_FPS;
       return {
         mobile: mobile,
         fps: hook.fps,
         spacing: mobile ? MOBILE_SPACING : DESKTOP_SPACING,
         maxDot: mobile ? MOBILE_MAX_DOT : DESKTOP_MAX_DOT,
         peak: mobile ? MOBILE_PEAK_ALPHA : DESKTOP_PEAK_ALPHA,
+        pointerPeak: mobile ? MOBILE_POINTER_ALPHA : DESKTOP_POINTER_ALPHA,
+        pointerRadius: mobile ? MOBILE_POINTER_RADIUS : DESKTOP_POINTER_RADIUS,
         columnFade: mobile ? 1 : CONTENT_FADE,
         reduced: hook.reduced
       };
+    }
+
+    function syncHook(p) {
+      hook.reduced = p.reduced;
+      hook.mobile = p.mobile;
+      hook.fps = p.fps;
+      hook.pointer.x = ptr.x;
+      hook.pointer.y = ptr.y;
+      hook.pointer.tx = ptr.tx;
+      hook.pointer.ty = ptr.ty;
+      hook.pointer.amt = ptr.amt;
+      hook.pointer.active = ptr.active;
     }
 
     function resize(force) {
@@ -182,6 +247,40 @@
       return 1 - inColumn * (1 - p.columnFade);
     }
 
+    function influenceAt(x, y, p) {
+      if (p.reduced || ptr.amt < 0.001) return 0;
+      var R = p.pointerRadius;
+      var inv = 1 / (R * R);
+      var dx = x - ptr.x;
+      var dy = y - ptr.y;
+      var best = Math.exp(-(dx * dx + dy * dy) * inv);
+      var ds = distToSegment(x, y, ptr.x, ptr.y, ptr.lx, ptr.ly);
+      best = Math.max(best, Math.exp(-(ds * ds) * inv) * 0.85);
+      var strength = ptr.touch ? 0.55 : 1;
+      return Math.min(1, best * ptr.amt * strength);
+    }
+
+    function stepPointer(dt, p) {
+      if (p.reduced) {
+        ptr.amt = 0;
+        ptr.active = false;
+        return;
+      }
+      var amtTo = ptr.inside ? 1 : 0;
+      ptr.amt = ease(ptr.amt, amtTo, AMT_RATE, dt, 0.002);
+      var rate = followRate(POINTER_FOLLOW);
+      var tailRate = followRate(TRAIL_FOLLOW);
+      if (!ptr.seen) {
+        ptr.active = ptr.amt > 0.02;
+        return;
+      }
+      ptr.x = ease(ptr.x, ptr.tx, rate, dt, 0.08);
+      ptr.y = ease(ptr.y, ptr.ty, rate, dt, 0.08);
+      ptr.lx = ease(ptr.lx, ptr.x, tailRate, dt, 0.08);
+      ptr.ly = ease(ptr.ly, ptr.y, tailRate, dt, 0.08);
+      ptr.active = ptr.amt > 0.02;
+    }
+
     function draw(phase, p) {
       if (!cssW || !cssH) resize(true);
       if (!p) p = params();
@@ -196,7 +295,7 @@
       var ox = (cssW - (cols - 1) * space) / 2;
       var oy = (cssH - (rows - 1) * space) / 2;
       var peak = p.reduced ? p.peak * 0.55 : p.peak;
-      var r, c, x, y, tone, radius, a, vig;
+      var r, c, x, y, tone, radius, a, vig, infl, bloom;
       ctx.fillStyle = DOT_COLOR;
       for (r = 0; r < rows; r++) {
         y = oy + r * space;
@@ -204,9 +303,15 @@
           x = ox + c * space;
           tone = field(x, y, phase, Math.max(cssW, cssH));
           vig = contentVignette(x, y, p);
+          infl = influenceAt(x, y, p);
           radius = minR + (maxR - minR) * tone;
+          radius *= 1 + SIZE_BOOST * infl;
           a = (0.22 * peak + 0.78 * peak * tone) * vig;
-          if (a < 0.02 || radius < 0.2) continue;
+          if (infl > 0) {
+            bloom = p.pointerPeak * infl * (0.45 + 0.55 * vig);
+            if (bloom > a) a = a + (bloom - a) * infl;
+          }
+          if (a < 0.018 || radius < 0.18) continue;
           ctx.globalAlpha = a;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -217,18 +322,17 @@
       lastDraw = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
       hook.frames += 1;
       hook.phase = phase;
-      hook.reduced = p.reduced;
-      hook.mobile = p.mobile;
-      hook.fps = p.fps;
+      syncHook(p);
     }
 
     function phaseAt(ts) {
       return ((ts / HALFTONE_CYCLE_MS) + phase0) % 1;
     }
 
-    function paint(ts) {
+    function paint(ts, dt) {
       var p = params();
       resize(false);
+      stepPointer(typeof dt === "number" ? dt / 1000 : 0, p);
       var phase = p.reduced ? phase0 : phaseAt(ts);
       draw(phase, p);
     }
@@ -242,24 +346,31 @@
       }
       var p = params();
       if (p.reduced) {
-        if (hook.frames === 0 || hook.phase !== phase0) paint(ts);
+        ptr.amt = 0;
+        ptr.active = false;
+        if (hook.frames === 0 || hook.phase !== phase0) paint(ts, 0);
+        else syncHook(p);
         lastTs = ts;
         acc = 0;
         return;
       }
       if (!lastTs) {
         lastTs = ts;
-        paint(ts);
+        paint(ts, 16);
         return;
       }
       var dt = ts - lastTs;
       lastTs = ts;
       if (dt > 1000) dt = 1000;
+      // Keep the pointer lerp running at display refresh so the bloom stays smooth,
+      // even when we only redraw the field at the capped fps.
+      stepPointer(dt / 1000, p);
       acc += dt;
-      var interval = 1000 / p.fps;
+      var interval = 1000 / params().fps;
       if (acc < interval) return;
       acc = acc % interval;
-      paint(ts);
+      var phase = phaseAt(ts);
+      draw(phase, params());
     }
 
     function startLoop() {
@@ -275,12 +386,33 @@
       var p = params();
       resize(true);
       var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-      paint(now);
+      paint(now, 0);
       if (!p.reduced) startLoop();
+    }
+
+    function onPointer(e) {
+      ptr.tx = e.clientX;
+      ptr.ty = e.clientY;
+      ptr.inside = e.clientX >= 0 && e.clientY >= 0 && e.clientX <= cssW && e.clientY <= cssH;
+      ptr.touch = e.pointerType === "touch";
+      if (!ptr.seen || ptr.amt < 0.01) {
+        ptr.x = ptr.lx = ptr.tx;
+        ptr.y = ptr.ly = ptr.ty;
+        ptr.seen = true;
+      }
+    }
+
+    function onLeave() {
+      ptr.inside = false;
     }
 
     resize(true);
     onResume();
+
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave, { passive: true });
+    window.addEventListener("blur", onLeave, { passive: true });
 
     window.addEventListener("resize", onResume, { passive: true });
     window.addEventListener("orientationchange", onResume, { passive: true });
