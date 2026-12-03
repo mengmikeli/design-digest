@@ -65,8 +65,8 @@ def scrub_text(text: str) -> str:
 
 
 ASSETS = (
-    ("theme.css", '<link rel="stylesheet" href="/theme.css?v=9">'),
-    ("halftone.js", '<script src="/halftone.js?v=9" defer></script>'),
+    ("theme.css", '<link rel="stylesheet" href="/theme.css?v=10">'),
+    ("halftone.js", '<script src="/halftone.js?v=10" defer></script>'),
 )
 
 

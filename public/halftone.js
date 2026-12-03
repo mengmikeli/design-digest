@@ -10,11 +10,18 @@
   // opacity on the canvas, after the shader has drawn. It does not change motion,
   // grid, palette or the cursor trail. Tune these two numbers if the field feels
   // too bright or too dim. 1 is the v=7 full-strength look.
-  // Desktop ~42% of the original v=7 field; mobile ~36%.
-  var VISIBILITY_DESKTOP = 0.42;
-  var VISIBILITY_MOBILE = 0.36;
+  // Desktop ~28% of the original v=7 field; mobile ~24%.
+  var VISIBILITY_DESKTOP = 0.28;
+  var VISIBILITY_MOBILE = 0.24;
   // Extra multiplier for the reduced-motion static frame (applied on top of the above).
   var REDUCED_VISIBILITY = 0.4;
+
+  // After the pointer stops moving, wait this long before the highlight starts to fade.
+  var REST_DELAY_MS = 300;
+  // Once resting, presence and trail ease to near zero over this many seconds
+  // (exponential ease-out; about 5% remains at this mark, then it tails to 0).
+  var REST_FADE_SECONDS = 3;
+  var REST_FADE_RATE = 3 / REST_FADE_SECONDS;
 
   function fieldOpacity() {
     var v = isSmall() ? VISIBILITY_MOBILE : VISIBILITY_DESKTOP;
@@ -43,10 +50,8 @@
     maxDpr: 1.5,           // reference: 2 (capped lower for this site)
     maxFps: 60,
     startTime: 12,         // reference starts mid-motion
-    pointerRise: 3.5,      // eased presence rate
+    pointerRise: 3.5,      // eased presence rate (unchanged while the pointer is moving)
     // Intentional deviations for this site:
-    idleMs: 200,           // pointer counts as resting after this long without movement
-    idleFall: 5,           // relax rate once resting (so the light settles back into ambient)
     touchStrength: 0.5,    // gentler trail on touch
     mobileFps: 30,
     columnFade: 0.65,      // desktop: visibility at the centre of the content column (1 = none)
@@ -375,7 +380,7 @@
     var paletteCount = Math.min(6, P.colors.length);
     var bgLab = hexToOklab(P.background);
 
-    var pointer = { x: 0, y: 0, lx: 0, ly: 0, tx: 0, ty: 0, amt: 0, inside: false, seen: false, touch: false, lastMove: -1e9 };
+    var pointer = { x: 0, y: 0, lx: 0, ly: 0, tx: 0, ty: 0, amt: 0, inside: false, seen: false, touch: false, lastMove: -1e9, idleFrozenAt: 0 };
     var path = [];
     var pathData = new Float32Array(TRAIL * 3);
 
@@ -403,8 +408,11 @@
       var scale = cv.width / cssW;
       var nowS = t0 / 1000;
       pathData.fill(0);
+      // While resting, freeze each point's age so the trail dissolves with presence
+      // (pointer.amt) instead of popping off at the original 0.9 s trail life.
+      var ageNow = pointer.idleFrozenAt || nowS;
       for (var i = 0; i < path.length; i++) {
-        var a = Math.min(1, (nowS - path[i].t) / P.trailLength);
+        var a = Math.min(1, (ageNow - path[i].t) / P.trailLength);
         pathData[i * 3] = path[i].x * scale;
         pathData[i * 3 + 1] = path[i].y * scale;
         pathData[i * 3 + 2] = 1 - a * a * (3 - 2 * a);
@@ -474,23 +482,34 @@
       time += dt * P.speed;
       age += dt;
 
-      var idle = nowMs() - pointer.lastMove >= P.idleMs;
+      var idle = nowMs() - pointer.lastMove >= REST_DELAY_MS;
       var amtTo = pointer.inside && !idle ? 1 : 0;
-      pointer.amt = ease(pointer.amt, amtTo, amtTo ? P.pointerRise : P.idleFall, dt, 0.002);
+      var t = now / 1000;
+      if (amtTo === 0) {
+        if (!pointer.idleFrozenAt) pointer.idleFrozenAt = t;
+      } else if (pointer.idleFrozenAt) {
+        var pause = t - pointer.idleFrozenAt;
+        for (var pi = 0; pi < path.length; pi++) path[pi].t += pause;
+        pointer.idleFrozenAt = 0;
+      }
+      pointer.amt = ease(pointer.amt, amtTo, amtTo ? P.pointerRise : REST_FADE_RATE, dt, 0.002);
       var rate = 28 * Math.pow(1 / 9, Math.min(1, Math.max(0, P.follow)));
       pointer.x = ease(pointer.x, pointer.tx, rate, dt, 0.1);
       pointer.y = ease(pointer.y, pointer.ty, rate, dt, 0.1);
       pointer.lx = ease(pointer.lx, pointer.x, rate * 0.35, dt, 0.1);
       pointer.ly = ease(pointer.ly, pointer.y, rate * 0.35, dt, 0.1);
 
-      var t = now / 1000;
-      while (path.length && t - path[path.length - 1].t > P.trailLength) path.pop();
-      if (pointer.amt > 0) {
-        var head = path[0];
-        if (!head || Math.hypot(head.x - pointer.x, head.y - pointer.y) > 6) {
-          path.unshift({ x: pointer.x, y: pointer.y, t: t });
-          if (path.length > TRAIL) path.pop();
+      if (!pointer.idleFrozenAt) {
+        while (path.length && t - path[path.length - 1].t > P.trailLength) path.pop();
+        if (pointer.amt > 0) {
+          var head = path[0];
+          if (!head || Math.hypot(head.x - pointer.x, head.y - pointer.y) > 6) {
+            path.unshift({ x: pointer.x, y: pointer.y, t: t });
+            if (path.length > TRAIL) path.pop();
+          }
         }
+      } else if (pointer.amt <= 0.002) {
+        path.length = 0;
       }
 
       render();
