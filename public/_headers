@@ -16,3 +16,5 @@
   Cache-Control: public, max-age=3600
 /halftone.js
   Cache-Control: public, max-age=3600
+/report.js
+  Cache-Control: public, max-age=3600

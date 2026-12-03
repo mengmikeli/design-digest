@@ -1,0 +1,72 @@
+/* Design Digest report page behavior: heart buttons and the liked count. Loaded by every report page. */
+(function () {
+  const buttons = Array.from(document.querySelectorAll("button.heart[data-code]"));
+  const codes = buttons.map(function (b) { return b.dataset.code; });
+  const total = codes.length;
+  let liked = new Set();
+  const timers = new Map();
+
+  function render() {
+    const n = codes.filter(function (c) { return liked.has(c); }).length;
+    document.getElementById("liked-count").textContent = n + " / " + total;
+    buttons.forEach(function (btn) {
+      const on = liked.has(btn.dataset.code);
+      btn.classList.toggle("is-liked", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
+      btn.querySelector(".heart-label").textContent = on ? "Hearted" : "Heart";
+    });
+  }
+
+  function flash(btn, text, isError) {
+    const row = btn.closest(".heart-row");
+    const msg = row.querySelector(".save-msg");
+    msg.hidden = false;
+    msg.textContent = text;
+    msg.classList.toggle("error", !!isError);
+    msg.classList.add("show");
+    const prev = timers.get(btn);
+    if (prev) window.clearTimeout(prev);
+    timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
+  }
+
+  async function loadLikes() {
+    const res = await fetch("/api/likes", { cache: "no-store" });
+    if (!res.ok) throw new Error("load failed");
+    const data = await res.json();
+    const fromLedger = Array.isArray(data.liked) ? data.liked : [];
+    liked = new Set(fromLedger.filter(function (c) { return codes.indexOf(c) !== -1; }));
+    render();
+  }
+
+  async function setLike(btn, next) {
+    const code = btn.dataset.code;
+    const prev = liked.has(code);
+    if (next) liked.add(code); else liked.delete(code);
+    render();
+    try {
+      const res = await fetch("/api/like", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code, liked: next })
+      });
+      if (!res.ok) throw new Error("save failed");
+      flash(btn, "Saved", false);
+    } catch (err) {
+      if (prev) liked.add(code); else liked.delete(code);
+      render();
+      flash(btn, "Couldn't save", true);
+    }
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setLike(btn, !liked.has(btn.dataset.code));
+    });
+  });
+  document.querySelectorAll("img[data-src]").forEach(function (img) {
+    img.src = img.dataset.src;
+  });
+  render();
+  loadLikes().catch(function () {});
+})();

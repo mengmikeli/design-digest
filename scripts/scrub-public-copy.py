@@ -65,13 +65,18 @@ def scrub_text(text: str) -> str:
 
 
 ASSETS = (
-    ("theme.css", '<link rel="stylesheet" href="/theme.css?v=10">'),
-    ("halftone.js", '<script src="/halftone.js?v=10" defer></script>'),
+    ("theme.css", '<link rel="stylesheet" href="/theme.css?v=11">'),
+    ("halftone.js", '<script src="/halftone.js?v=11" defer></script>'),
 )
 
 
-def ensure_assets(text: str) -> str:
-    missing = [tag for token, tag in ASSETS if token not in text]
+# Report and weekly pages also load the shared report behavior script.
+REPORT_ASSET = ("report.js", '<script src="/report.js?v=11" defer></script>')
+
+
+def ensure_assets(text: str, is_report: bool = False) -> str:
+    wanted = ASSETS + ((REPORT_ASSET,) if is_report else ())
+    missing = [tag for token, tag in wanted if token not in text]
     if not missing:
         return text
     block = "\n  ".join(missing)
@@ -84,7 +89,7 @@ def ensure_assets(text: str) -> str:
 
 def scrub_html_file(path: Path) -> bool:
     raw = path.read_text(encoding="utf-8")
-    next_ = ensure_assets(scrub_text(raw))
+    next_ = ensure_assets(scrub_text(raw), is_report=path.name != "index.html")
     # index.html specific chrome
     if path.name == "index.html":
         next_ = next_.replace(
@@ -109,9 +114,10 @@ def scrub_html_file(path: Path) -> bool:
         # leftover empty footer after generic scrub
         next_ = re.sub(r"<footer>\s*</footer>", "<footer>Design Craft Collection</footer>", next_)
         # optimistic like timestamp: keep date only
-        next_ = next_.replace(
-            "piece.liked_at || new Date().toISOString()",
+        next_ = re.sub(
+            r"piece\.liked_at \|\| new Date\(\)\.toISOString\(\)(?!\.slice)",
             "piece.liked_at || new Date().toISOString().slice(0, 10)",
+            next_,
         )
     # report masthead: if we removed the tz span and left only one span, add edition date if missing
     if path.name != "index.html":
