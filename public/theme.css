@@ -1,6 +1,6 @@
 :root {
   --bg: #000000;
-  --card: #0a0a0a;
+  --card: rgba(10, 10, 10, 0.82);
   --ink: #ffffff;
   --dim: #71767b;
   --muted: #e7e9ea;
@@ -16,10 +16,17 @@
   --topbar-h: 53px;
 }
 * { box-sizing: border-box; }
-html, body {
+html {
   margin: 0;
   padding: 0;
   background: var(--bg);
+  color: var(--ink);
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
   color: var(--ink);
   font-family: var(--sans);
   font-size: 15px;
@@ -27,6 +34,18 @@ html, body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100%;
+}
+#dd-halftone {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 a {
   color: var(--blue);
@@ -39,7 +58,8 @@ a:hover { color: var(--blue-hover); text-decoration: underline; }
   margin: 0 auto;
   padding: 24px 0 96px;
   position: relative;
-  z-index: 0;
+  z-index: 1;
+  background: transparent;
 }
 
 .topbar {

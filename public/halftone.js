@@ -8,14 +8,15 @@
 
   var HALFTONE_FPS = 16;
   var SPACING = 13;
-  var MAX_DOT = 0.72;
-  var MIN_DOT = 0.16;
+  var MAX_DOT = 0.78;
+  var MIN_DOT = 0.22;
   var FREQUENCY = 0.018;
   var FLOW = 1.05;
   var BAND = 0.62;
   var MAX_DPR = 1.5;
   var CONTENT_WIDTH = 820;
-  var CONTENT_FADE = 0.22;
+  // Visibility in the main text column (1 = same as margins). Never near 0.
+  var CONTENT_FADE = 0.72;
 
   function fade(t) {
     return t * t * (3 - 2 * t);
@@ -79,54 +80,66 @@
   }
 
   function prefersReduced() {
-    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) {
+      return false;
+    }
   }
 
   function boot() {
-    if (document.getElementById("dd-halftone")) return;
-    var canvas = document.createElement("canvas");
+    var existing = document.getElementById("dd-halftone");
+    var canvas = existing || document.createElement("canvas");
     canvas.id = "dd-halftone";
     canvas.setAttribute("aria-hidden", "true");
     canvas.style.cssText =
-      "position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;";
-    var parent = document.body;
-    if (!parent) return;
-    parent.insertBefore(canvas, parent.firstChild);
+      "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;transform:translateZ(0);-webkit-transform:translateZ(0);";
+    if (!existing) {
+      if (!document.body) return;
+      document.body.insertBefore(canvas, document.body.firstChild);
+    }
 
-    var ctx = canvas.getContext("2d", { alpha: false });
+    var ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
     if (!ctx) return;
 
     var dpr = 1;
     var cssW = 0;
     var cssH = 0;
     var timer = 0;
-    var running = false;
+    var watchdog = 0;
+    var lastDraw = 0;
     var phase0 = 0.17;
 
-    function resize() {
-      var w = window.innerWidth || document.documentElement.clientWidth || 1;
-      var h = window.innerHeight || document.documentElement.clientHeight || 1;
-      dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
-      if (w === cssW && h === cssH && canvas.width === Math.max(1, Math.floor(w * dpr))) return;
+    function resize(force) {
+      var w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+      var h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+      var nextDpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
+      var nextW = Math.max(1, Math.floor(w * nextDpr));
+      var nextH = Math.max(1, Math.floor(h * nextDpr));
+      if (!force && w === cssW && h === cssH && canvas.width === nextW && canvas.height === nextH) {
+        return false;
+      }
+      dpr = nextDpr;
       cssW = w;
       cssH = h;
-      canvas.width = Math.max(1, Math.floor(w * dpr));
-      canvas.height = Math.max(1, Math.floor(h * dpr));
+      canvas.width = nextW;
+      canvas.height = nextH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return true;
     }
 
     function contentVignette(x, y) {
       var mid = cssW / 2;
       var half = CONTENT_WIDTH / 2;
-      var dx = Math.max(0, Math.abs(x - mid) - (half - 80));
-      var edge = fade(Math.min(1, dx / 160));
-      var margin = fade(Math.min(1, Math.min(x, cssW - x, y, cssH - y) / 48));
+      var dx = Math.max(0, Math.abs(x - mid) - (half - 40));
+      var edge = fade(Math.min(1, dx / 180));
       var inColumn = 1 - edge;
-      var vis = 1 - inColumn * (1 - CONTENT_FADE);
-      return vis * (0.55 + 0.45 * margin);
+      return 1 - inColumn * (1 - CONTENT_FADE);
     }
 
     function draw(phase) {
+      if (!cssW || !cssH) resize(true);
+      ctx.globalAlpha = 1;
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, cssW, cssH);
       var space = SPACING;
@@ -137,7 +150,7 @@
       var ox = (cssW - (cols - 1) * space) / 2;
       var oy = (cssH - (rows - 1) * space) / 2;
       var r, c, x, y, tone, radius, a, vig;
-      ctx.fillStyle = "#8aa0b4";
+      ctx.fillStyle = "#b7c4d0";
       for (r = 0; r < rows; r++) {
         y = oy + r * space;
         for (c = 0; c < cols; c++) {
@@ -145,8 +158,8 @@
           tone = field(x, y, phase);
           vig = contentVignette(x, y);
           radius = minR + (maxR - minR) * tone;
-          a = (0.045 + 0.16 * tone) * vig;
-          if (a < 0.012 || radius < 0.2) continue;
+          a = (0.12 + 0.34 * tone) * vig;
+          if (a < 0.04 || radius < 0.25) continue;
           ctx.globalAlpha = a;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -154,59 +167,84 @@
         }
       }
       ctx.globalAlpha = 1;
+      lastDraw = Date.now();
     }
 
     function phaseAt(now) {
       return (now / HALFTONE_CYCLE_MS + phase0) % 1;
     }
 
+    function paint() {
+      resize(false);
+      draw(prefersReduced() ? phase0 : phaseAt(Date.now()));
+    }
+
     function tick() {
-      if (!running) return;
-      if (document.hidden) {
+      timer = 0;
+      if (!document.hidden && !prefersReduced()) {
+        paint();
+      }
+      if (!prefersReduced()) {
         timer = window.setTimeout(tick, 1000 / HALFTONE_FPS);
+      }
+    }
+
+    function startLoop() {
+      if (prefersReduced()) {
+        paint();
         return;
       }
-      resize();
-      draw(phaseAt(Date.now()));
-      timer = window.setTimeout(tick, 1000 / HALFTONE_FPS);
+      if (timer) return;
+      timer = window.setTimeout(tick, 0);
     }
 
-    function start() {
-      if (running) return;
-      running = true;
-      tick();
+    function onResume() {
+      paint();
+      startLoop();
     }
 
-    function stop() {
-      running = false;
-      if (timer) {
-        window.clearTimeout(timer);
-        timer = 0;
-      }
-    }
+    resize(true);
+    paint();
+    startLoop();
 
-    resize();
-    if (prefersReduced()) {
-      draw(phase0);
-    } else {
-      draw(phaseAt(Date.now()));
-      start();
-    }
-
-    window.addEventListener(
-      "resize",
-      function () {
-        resize();
-        draw(prefersReduced() ? phase0 : phaseAt(Date.now()));
-      },
-      { passive: true }
-    );
-
+    window.addEventListener("resize", onResume, { passive: true });
+    window.addEventListener("orientationchange", onResume, { passive: true });
+    window.addEventListener("pageshow", onResume, { passive: true });
+    window.addEventListener("focus", onResume, { passive: true });
     document.addEventListener("visibilitychange", function () {
-      if (prefersReduced()) return;
-      if (document.hidden) stop();
-      else start();
+      if (!document.hidden) onResume();
     });
+
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var onMq = function () {
+          if (prefersReduced()) {
+            if (timer) {
+              window.clearTimeout(timer);
+              timer = 0;
+            }
+            paint();
+          } else {
+            startLoop();
+          }
+        };
+        if (mq.addEventListener) mq.addEventListener("change", onMq);
+        else if (mq.addListener) mq.addListener(onMq);
+      } catch (e) {}
+    }
+
+    if (watchdog) window.clearInterval(watchdog);
+    watchdog = window.setInterval(function () {
+      if (prefersReduced() || document.hidden) return;
+      if (Date.now() - lastDraw > 2500) {
+        if (timer) {
+          window.clearTimeout(timer);
+          timer = 0;
+        }
+        onResume();
+      }
+    }, 2000);
   }
 
   if (document.readyState === "loading") {
