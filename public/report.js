@@ -34,8 +34,8 @@
     const res = await fetch("/api/likes", { cache: "no-store" });
     if (!res.ok) throw new Error("load failed");
     const data = await res.json();
-    const fromLedger = Array.isArray(data.liked) ? data.liked : [];
-    liked = new Set(fromLedger.filter(function (c) { return codes.indexOf(c) !== -1; }));
+    const savedCodes = Array.isArray(data.liked) ? data.liked : [];
+    liked = new Set(savedCodes.filter(function (c) { return codes.indexOf(c) !== -1; }));
     render();
   }
 
