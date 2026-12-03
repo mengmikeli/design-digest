@@ -769,8 +769,8 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=4">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=4" defer></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=5">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=5" defer></script>');
   if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");

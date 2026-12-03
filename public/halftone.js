@@ -10,26 +10,29 @@
   var MOBILE_FPS = 20;
   var DESKTOP_SPACING = 14;
   var MOBILE_SPACING = 18;
-  var DESKTOP_MAX_DOT = 0.52;
-  var MOBILE_MAX_DOT = 0.5;
-  var MIN_DOT = 0.18;
+  var DESKTOP_MAX_DOT = 0.58;
+  var MOBILE_MAX_DOT = 0.54;
+  var MIN_DOT = 0.12;
   var FREQUENCY = 0.014;
   var FLOW = 0.9;
   var BAND = 0.7;
   var MAX_DPR = 1.5;
   var CONTENT_WIDTH = 820;
   var CONTENT_FADE = 0.3;
-  var DESKTOP_PEAK_ALPHA = 0.14;
-  var MOBILE_PEAK_ALPHA = 0.08;
-  var DESKTOP_POINTER_ALPHA = 0.35;
-  var MOBILE_POINTER_ALPHA = 0.16;
+  var DESKTOP_PEAK_ALPHA = 0.22;
+  var MOBILE_PEAK_ALPHA = 0.13;
+  var DESKTOP_POINTER_ALPHA = 0.4;
+  var MOBILE_POINTER_ALPHA = 0.22;
   var DESKTOP_POINTER_RADIUS = 150;
   var MOBILE_POINTER_RADIUS = 110;
-  var SIZE_BOOST = 0.38;
+  var SIZE_BOOST = 0.36;
   var POINTER_FOLLOW = 0.22;
   var TRAIL_FOLLOW = 0.45;
-  var AMT_RATE = 3.8;
-  var DOT_COLOR = "#6b7280";
+  var STILL_MS = 120;
+  var ENERGY_TAU = 0.32;
+  var ENERGY_RISE = 14;
+  var SPEED_REF = 820;
+  var DOT_COLOR = "#8a93a3";
 
   function fade(t) {
     return t * t * (3 - 2 * t);
@@ -102,7 +105,7 @@
     var ribbon = Math.exp(-(centered * centered) / (BAND * BAND));
     var swell = 0.72 + 0.28 * fbm(px * 0.3, py * 0.3, z * 0.45);
     var wave = 0.5 + 0.5 * Math.cos((x * 0.01 + y * 0.004) - phase * Math.PI * 2);
-    return Math.max(0, Math.min(1, ribbon * swell * (0.55 + 0.45 * wave)));
+    return Math.max(0, Math.min(1, ribbon * swell * (0.5 + 0.5 * wave)));
   }
 
   function distToSegment(px, py, ax, ay, bx, by) {
@@ -129,6 +132,10 @@
       if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
     } catch (e) {}
     return (window.innerWidth || 0) < 700;
+  }
+
+  function nowMs() {
+    return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
   }
 
   function boot() {
@@ -164,11 +171,17 @@
       y: 0,
       lx: 0,
       ly: 0,
-      amt: 0,
+      energy: 0,
+      speed: 0,
       inside: false,
       seen: false,
       touch: false,
-      active: false
+      active: false,
+      lastMoveTs: -1e9,
+      lastSampleX: 0,
+      lastSampleY: 0,
+      lastSampleTs: 0,
+      cut: false
     };
 
     var hook = {
@@ -182,6 +195,8 @@
         y: 0,
         tx: 0,
         ty: 0,
+        energy: 0,
+        speed: 0,
         amt: 0,
         active: false
       }
@@ -192,7 +207,7 @@
       mobile = isMobile();
       hook.mobile = mobile;
       hook.reduced = prefersReduced();
-      var active = !hook.reduced && ptr.amt > 0.02;
+      var active = !hook.reduced && ptr.energy > 0.02;
       hook.fps = mobile ? MOBILE_FPS : active ? DESKTOP_ACTIVE_FPS : DESKTOP_IDLE_FPS;
       return {
         mobile: mobile,
@@ -215,7 +230,9 @@
       hook.pointer.y = ptr.y;
       hook.pointer.tx = ptr.tx;
       hook.pointer.ty = ptr.ty;
-      hook.pointer.amt = ptr.amt;
+      hook.pointer.energy = ptr.energy;
+      hook.pointer.speed = ptr.speed;
+      hook.pointer.amt = ptr.energy;
       hook.pointer.active = ptr.active;
     }
 
@@ -248,7 +265,7 @@
     }
 
     function influenceAt(x, y, p) {
-      if (p.reduced || ptr.amt < 0.001) return 0;
+      if (p.reduced || ptr.energy < 0.001) return 0;
       var R = p.pointerRadius;
       var inv = 1 / (R * R);
       var dx = x - ptr.x;
@@ -257,28 +274,37 @@
       var ds = distToSegment(x, y, ptr.x, ptr.y, ptr.lx, ptr.ly);
       best = Math.max(best, Math.exp(-(ds * ds) * inv) * 0.85);
       var strength = ptr.touch ? 0.55 : 1;
-      return Math.min(1, best * ptr.amt * strength);
+      return Math.min(1, best * ptr.energy * strength);
     }
 
     function stepPointer(dt, p) {
       if (p.reduced) {
-        ptr.amt = 0;
+        ptr.energy = 0;
+        ptr.speed = 0;
         ptr.active = false;
         return;
       }
-      var amtTo = ptr.inside ? 1 : 0;
-      ptr.amt = ease(ptr.amt, amtTo, AMT_RATE, dt, 0.002);
+      var t = nowMs();
+      var still = ptr.cut || !ptr.inside || t - ptr.lastMoveTs >= STILL_MS;
+      if (still) {
+        ptr.speed = ease(ptr.speed, 0, 18, dt, 0.5);
+        ptr.energy *= Math.exp(-dt / ENERGY_TAU);
+        if (ptr.energy < 0.002) ptr.energy = 0;
+      } else {
+        var target = Math.min(1, ptr.speed / SPEED_REF);
+        target = 1 - Math.exp(-2.2 * target);
+        if (ptr.energy < target) ptr.energy = ease(ptr.energy, target, ENERGY_RISE, dt, 0.002);
+        else ptr.energy = ease(ptr.energy, target, 1 / ENERGY_TAU, dt, 0.002);
+      }
       var rate = followRate(POINTER_FOLLOW);
       var tailRate = followRate(TRAIL_FOLLOW);
-      if (!ptr.seen) {
-        ptr.active = ptr.amt > 0.02;
-        return;
+      if (ptr.seen) {
+        ptr.x = ease(ptr.x, ptr.tx, rate, dt, 0.08);
+        ptr.y = ease(ptr.y, ptr.ty, rate, dt, 0.08);
+        ptr.lx = ease(ptr.lx, ptr.x, tailRate, dt, 0.08);
+        ptr.ly = ease(ptr.ly, ptr.y, tailRate, dt, 0.08);
       }
-      ptr.x = ease(ptr.x, ptr.tx, rate, dt, 0.08);
-      ptr.y = ease(ptr.y, ptr.ty, rate, dt, 0.08);
-      ptr.lx = ease(ptr.lx, ptr.x, tailRate, dt, 0.08);
-      ptr.ly = ease(ptr.ly, ptr.y, tailRate, dt, 0.08);
-      ptr.active = ptr.amt > 0.02;
+      ptr.active = ptr.energy > 0.02;
     }
 
     function draw(phase, p) {
@@ -319,7 +345,7 @@
         }
       }
       ctx.globalAlpha = 1;
-      lastDraw = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      lastDraw = nowMs();
       hook.frames += 1;
       hook.phase = phase;
       syncHook(p);
@@ -346,7 +372,8 @@
       }
       var p = params();
       if (p.reduced) {
-        ptr.amt = 0;
+        ptr.energy = 0;
+        ptr.speed = 0;
         ptr.active = false;
         if (hook.frames === 0 || hook.phase !== phase0) paint(ts, 0);
         else syncHook(p);
@@ -362,15 +389,12 @@
       var dt = ts - lastTs;
       lastTs = ts;
       if (dt > 1000) dt = 1000;
-      // Keep the pointer lerp running at display refresh so the bloom stays smooth,
-      // even when we only redraw the field at the capped fps.
       stepPointer(dt / 1000, p);
       acc += dt;
       var interval = 1000 / params().fps;
       if (acc < interval) return;
       acc = acc % interval;
-      var phase = phaseAt(ts);
-      draw(phase, params());
+      draw(phaseAt(ts), params());
     }
 
     function startLoop() {
@@ -385,25 +409,52 @@
       acc = 0;
       var p = params();
       resize(true);
-      var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-      paint(now, 0);
+      paint(nowMs(), 0);
       if (!p.reduced) startLoop();
     }
 
     function onPointer(e) {
-      ptr.tx = e.clientX;
-      ptr.ty = e.clientY;
-      ptr.inside = e.clientX >= 0 && e.clientY >= 0 && e.clientX <= cssW && e.clientY <= cssH;
+      var t = nowMs();
+      var x = e.clientX;
+      var y = e.clientY;
+      ptr.inside = x >= 0 && y >= 0 && x <= cssW && y <= cssH;
       ptr.touch = e.pointerType === "touch";
-      if (!ptr.seen || ptr.amt < 0.01) {
-        ptr.x = ptr.lx = ptr.tx;
-        ptr.y = ptr.ly = ptr.ty;
+      if (!ptr.seen) {
+        ptr.x = ptr.lx = ptr.tx = x;
+        ptr.y = ptr.ly = ptr.ty = y;
+        ptr.lastSampleX = x;
+        ptr.lastSampleY = y;
+        ptr.lastSampleTs = t;
         ptr.seen = true;
+        ptr.tx = x;
+        ptr.ty = y;
+        return;
       }
+      var sdt = Math.max(0.008, (t - ptr.lastSampleTs) / 1000);
+      var dist = Math.hypot(x - ptr.lastSampleX, y - ptr.lastSampleY);
+      if (dist >= 0.75) {
+        var inst = Math.min(4000, dist / sdt);
+        var mix = Math.min(1, sdt * 18);
+        ptr.speed = ptr.speed + (inst - ptr.speed) * mix;
+        ptr.lastMoveTs = t;
+        ptr.cut = false;
+        ptr.lastSampleX = x;
+        ptr.lastSampleY = y;
+        ptr.lastSampleTs = t;
+      }
+      ptr.tx = x;
+      ptr.ty = y;
     }
 
     function onLeave() {
       ptr.inside = false;
+      ptr.cut = true;
+    }
+
+    function onTouchEnd(e) {
+      if (e.pointerType && e.pointerType !== "touch") return;
+      if (!e.pointerType && e.type !== "pointercancel") return;
+      ptr.cut = true;
     }
 
     resize(true);
@@ -411,6 +462,8 @@
 
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("pointerdown", onPointer, { passive: true });
+    window.addEventListener("pointerup", onTouchEnd, { passive: true });
+    window.addEventListener("pointercancel", onTouchEnd, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave, { passive: true });
     window.addEventListener("blur", onLeave, { passive: true });
 
@@ -434,7 +487,7 @@
     if (watchdog) window.clearInterval(watchdog);
     watchdog = window.setInterval(function () {
       if (document.hidden) return;
-      var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      var now = nowMs();
       var p = params();
       if (p.reduced) return;
       if (now - lastDraw > 2500) {
