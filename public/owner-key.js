@@ -72,7 +72,7 @@
       }
     } else {
       var href = "/auth/login?return=" + encodeURIComponent(returnTo() || "/");
-      el.innerHTML = '<a href="' + href + '">Sign in with X</a>';
+      el.innerHTML = '<a class="btn-primary" href="' + href + '">Sign in with X</a>';
     }
     var footer = document.querySelector("footer");
     if (footer) {

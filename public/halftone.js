@@ -10,9 +10,9 @@
   // opacity on the canvas, after the shader has drawn. It does not change motion,
   // grid, palette or the cursor trail. Tune these two numbers if the field feels
   // too bright or too dim. 1 is the v=7 full-strength look.
-  // Desktop ~58% of v=7; mobile ~50%.
-  var VISIBILITY_DESKTOP = 0.58;
-  var VISIBILITY_MOBILE = 0.5;
+  // Desktop ~42% of the original v=7 field; mobile ~36%.
+  var VISIBILITY_DESKTOP = 0.42;
+  var VISIBILITY_MOBILE = 0.36;
   // Extra multiplier for the reduced-motion static frame (applied on top of the above).
   var REDUCED_VISIBILITY = 0.4;
 
