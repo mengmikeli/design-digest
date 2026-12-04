@@ -109,6 +109,22 @@ Save as `index.html`:
 </html>
 ```
 
+## R2 corners (optional, Chromium 139+)
+
+A circular corner (R1) meets the straight edge at the circle's tangent, so the curvature jumps from zero to 1/radius there. A continuous-curvature corner (R2, the "smooth corners" of Apple and Figma) eases in. In CSS that is `corner-shape` next to `border-radius`; the border, shadow, outline, background clip and `backdrop-filter` all follow it.
+
+```css
+:root { --r-card: 20px; --corner: round; }
+@supports (corner-shape: superellipse(1.8)) {
+  :root { --r-card: 24px; --corner: superellipse(1.8); }   /* exponent 2^1.8, about 3.5: between a circle (2) and a squircle (4) */
+}
+.bar, .card { border-radius: var(--r-card); corner-shape: var(--corner); }
+.bar::before, .card::after { border-radius: inherit; corner-shape: inherit; }   /* corner-shape is not inherited by default */
+button.solid { border-radius: 999px; }                    /* capsules stay circular: leave corner-shape alone */
+```
+
+A superellipse corner reads smaller than a circle of the same radius, so raise the radius about 20% (20 to 24) and keep the concentric rule on the new numbers (inner radius = outer radius minus padding). Browsers without `corner-shape` keep the circular corner at the base value. The lens map in step 2 follows the shape: its edge distance uses the same exponent in the corner squares, so the bent band hugs the curve.
+
 ## Step 2: the rim line and the liquid rim lens (Chromium, optional)
 
 Add this CSS, then the script before `</body>` in the file above. The CSS draws the light line inside the rim on every browser. The script (Chromium only) draws a displacement map on a canvas at each card's own size and corner radius, wraps it in an SVG filter and applies it with `backdrop-filter: url(#id) blur(1px) saturate(150%)`.
@@ -147,13 +163,15 @@ How the map works: each point within the rim band looks toward the card's centre
   var svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", 0); svg.setAttribute("height", 0);
   svg.style.cssText = "position:absolute"; var defs = document.createElementNS(NS, "defs"); svg.appendChild(defs); document.body.appendChild(svg);
   // red/green = shift toward the centre (128 = none, full range = S px); blue = rim weight k
-  function map(w, h, r) {
+  function map(w, h, r, e2) {                                   // e2: the corners' superellipse exponent (2 = circle)
     var px0 = Math.round(PULL * Math.min(innerWidth, 1600)), py0 = Math.round(PULL * Math.min(innerHeight, 1600)), S = Math.max(1, px0, py0);
     var c = document.createElement("canvas"); c.width = w; c.height = h;
     var g = c.getContext("2d", { willReadFrequently: true }), im = g.createImageData(w, h), d = im.data, hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy), band = BAND * Math.min(hx, hy);
     for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
       var x = i + .5 - hx, y = j + .5 - hy, qx = Math.abs(x) - (hx - rr), qy = Math.abs(y) - (hy - rr);
-      var ox = Math.max(qx, 0), oy = Math.max(qy, 0), depth = -(Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rr), sx = 0, sy = 0, k = 0;
+      var ox = Math.max(qx, 0), oy = Math.max(qy, 0), sx = 0, sy = 0, k = 0;
+      var depth = e2 !== 2 && qx > 0 && qy > 0 ? -(Math.pow(Math.pow(qx / rr, e2) + Math.pow(qy / rr, e2), 1 / e2) - 1) * rr   // R2 corner
+        : -(Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rr);
       if (depth < band) {
         k = Math.pow(1 - Math.max(depth, 0) / band, CURVE);
         var e = Math.min(1, Math.max(0, (depth + .5) / 2)); k *= e * e * (3 - 2 * e);   // clean outermost 2px
@@ -167,7 +185,8 @@ How the map works: each point within the rim band looks toward the card's centre
   }
   function lens(el) {
     var w = el.offsetWidth, h = el.offsetHeight, id = "lens" + (++n);   // layout size: a transform (a stretching pill) must not change the map
-    var m = map(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0), fn = "";
+    var cs = /superellipse\(\s*(-?[\d.]+)/.exec(getComputedStyle(el).cornerShape || "");   // "superellipse(k)" has exponent 2^k
+    var m = map(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, cs ? Math.pow(2, parseFloat(cs[1])) : 2), fn = "";
     ["R", "G", "B"].forEach(function (ch) { fn += '<feFunc' + ch + ' type="gamma" amplitude="1" exponent="' + LIFT + '" offset="0"/>'; });
     var f = document.createElementNS(NS, "filter"); f.id = id; f.setAttribute("filterUnits", "userSpaceOnUse");
     f.setAttribute("x", 0); f.setAttribute("y", 0); f.setAttribute("width", w); f.setAttribute("height", h); f.setAttribute("color-interpolation-filters", "sRGB");

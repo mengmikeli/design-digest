@@ -59,13 +59,14 @@
   --space-4h: 20px;                        /* card inset (between 16 and 24) */
 
   /* -- Radius scale */
-  --radius-xs: 8px;
-  --radius-sm: 12px;
+  --radius-xs: 8px;                        /* small fills: skeletons, focus outlines on links */
+  --radius-sm: 12px;                       /* images, figures, list blocks */
   --radius-md: 16px;
   --radius: var(--radius-md);              /* legacy name */
-  --radius-lg: 22px;
-  --radius-card: 20px;                     /* every raised card; media inside = card radius minus inset */
-  --radius-pill: 999px;
+  --radius-card: 20px;                     /* every raised card and the top bar; media inside = card radius minus inset */
+  --radius-lg: var(--radius-card);         /* legacy name: the bar is a card-radius surface */
+  --radius-pill: 999px;                    /* capsules: controls, pills, badges (always circular ends) */
+  --corner: round;                         /* corner-shape of the non-pill radii above: R1, circular (see the R2 block below) */
   /* Concentric rule: inner radius = outer radius - inset (never below --radius-xs / 4px). */
 
   /* -- Type scale */
@@ -135,6 +136,31 @@
   --glass-blur-3: 10px;
   --glass-bg-3: rgba(18, 18, 20, 0.62);
   --glass-shadow-3: 0 0 0 1px var(--glass-outline), 0 12px 32px rgba(0, 0, 0, 0.36), 0 24px 56px rgba(0, 0, 0, 0.24);
+}
+/* R2 corners (continuous curvature). Where corner-shape is supported (Chromium 139+), the non-pill
+   radii become a superellipse, so the curve eases into the straight edge instead of meeting it at
+   a circle's tangent (R1). superellipse(1.8) is the exponent 2^1.8, about 3.5: between a circle (2)
+   and a squircle (4), close to Figma's 60% smoothing. A superellipse corner reads smaller than a
+   circle of the same radius, so the scale is raised about 20% (xs 8 to 10, sm 12 to 14, card 20 to
+   24) and the concentric rule still holds on the new numbers. Capsules (--radius-pill) stay
+   circular. Border, box-shadow, outline, background clip and backdrop-filter all follow the shape;
+   glass.js reads the same exponent for the lens map. Elsewhere: R1 at the base values. */
+@supports (corner-shape: superellipse(1.8)) {
+  :root {
+    --radius-xs: 10px;
+    --radius-sm: 14px;
+    --radius-md: 20px;
+    --radius-card: 24px;
+    --corner: superellipse(1.8);
+  }
+  figure, figure :is(img, video, iframe),
+  .topbar-inner, .topbar-inner::before, .topbar-inner::after,
+  .tab, .tab-pill, .tab-pill::after,
+  .masthead, .report-card, .liked-card, .taught, .empty-state,
+  .report-card::after, .liked-card::after, .taught::after, .empty-state::after, .glass-2::after, .glass-3::after,
+  .liked-thumb, .skeleton, .link-list,
+  .dd-auth a:not(.btn-primary):focus-visible, .link-list a:focus-visible, .liked-actions a:focus-visible,
+  .glass-1, .glass-2, .glass-3 { corner-shape: var(--corner); }
 }
 /* A damped spring (zeta 0.66, about 6% overshoot) sampled into linear(); older engines keep ease-out. */
 @supports (transition-timing-function: linear(0, 1)) {
@@ -652,7 +678,8 @@ footer .dd-auth { float: right; }
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .dd-auth a.btn-primary:active { transform: scale(0.97); }
-.dd-auth a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
+.dd-auth a:not(.btn-primary):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
+.dd-auth a.btn-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .dd-auth a.btn-primary:hover {
   color: var(--button-fg);
   background: var(--button-bg-hover);

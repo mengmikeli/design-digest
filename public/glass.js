@@ -93,7 +93,8 @@
   /* Displacement map for a rounded rect of w x h, radius r, at CSS px resolution.
      R/G: the shift toward the centre (128 = none), normalised to S px.
      B: the rim weight k (0..1), used to brighten the bent band. */
-  function drawMap(w, h, r, pull) {
+  function drawMap(w, h, r, pull, n) {
+    /* n: the superellipse exponent of the corners (2 = a circle, R1; 2^1.8 = about 3.5, the site's R2) */
     var t0 = performance.now();
     var c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -111,7 +112,9 @@
         var qx = Math.abs(px) - (hx - rr);
         var qy = Math.abs(py) - (hy - rr);
         var ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-        var sd = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) - rr; /* <0 inside */
+        var sd;                                          /* <0 inside */
+        if (n !== 2 && qx > 0 && qy > 0) sd = (Math.pow(Math.pow(qx / rr, n) + Math.pow(qy / rr, n), 1 / n) - 1) * rr;   /* superellipse corner */
+        else sd = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) - rr;
         var depth = -sd;
         var o = (j * w + i) * 4;
         var sx = 0, sy = 0, k = 0;
@@ -147,10 +150,10 @@
     return n;
   }
 
-  function buildFilter(id, w, h, r, pull) {
+  function buildFilter(id, w, h, r, pull, n) {
     var f = el("filter", { id: id, x: "0", y: "0", width: String(w), height: String(h), filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" });
     var im = el("feImage", { x: "0", y: "0", width: String(w), height: String(h), preserveAspectRatio: "none", result: "map" });
-    var m = drawMap(w, h, r, pull);
+    var m = drawMap(w, h, r, pull, n);
     im.setAttribute("href", m.uri);
     im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", m.uri);
     f.appendChild(im);
@@ -171,12 +174,16 @@
     if (w < 60 || h < 28) return null;
     var radius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
     radius = Math.round(radius);
+    /* the corner shape: "superellipse(k)" has exponent 2^k; round (k = 1) and anything unknown is a circle */
+    var cs = /superellipse\(\s*(-?[\d.]+)/.exec(getComputedStyle(node).cornerShape || "");
+    var n = cs ? Math.min(8, Math.max(1.2, Math.pow(2, parseFloat(cs[1])))) : 2;
+    n = Math.round(n * 100) / 100;
     var pull = pullPx();
-    var key = w + "x" + h + "r" + radius + "p" + pull.key;
+    var key = w + "x" + h + "r" + radius + "n" + n + "p" + pull.key;
     var hit = cache.get(key);
     if (!hit) {
       var id = "dd-lens-" + (++seq);
-      var f = buildFilter(id, w, h, radius, pull);
+      var f = buildFilter(id, w, h, radius, pull, n);
       defs.appendChild(f);
       hit = { id: id, node: f };
       cache.set(key, hit);

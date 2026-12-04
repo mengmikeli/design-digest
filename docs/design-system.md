@@ -25,7 +25,7 @@ Design Digest uses one hand-written stylesheet, `public/theme.css`, with no buil
 | Accent | `--accent #fff`, `--accent-soft .10`, `--link #e4e4e7`, `--focus .35`, `--button-bg #fff`, `--button-fg #0a0a0a` |
 | Heart | `--heart #f43f5e` |
 | Space | `--space-1..8` = 4, 8, 12, 16, 24, 32, 48, 64 px; `--space-4h` 20px is the card inset |
-| Radius | `--radius-xs 8`, `-sm 12`, `-md 16`, `-lg 22`, `-card 20`, `-pill 999`. Concentric rule: inner radius = outer radius minus inset (liked-card thumbnail = 20 - 12 = 8; tab = bar 22 - bar inset). |
+| Radius | `--radius-xs`, `-sm`, `-md`, `-card`, `-pill`. R1 base: 8, 12, 16, 20, 999px. With R2 corners (below): 10, 14, 20, 24, 999px. `--radius-lg` is a legacy alias of `--radius-card` (the top bar is a card-radius surface; it was 22px). Concentric rule: inner radius = outer radius minus inset (liked-card thumbnail = card 24 - inset 12 = 12 with R2, 8 with R1; tab and tab pill = bar 24 - bar inset 8 = 16). |
 | Type | `--fs-2xs..2xl` = 11, 12, 13, 14, 15, 17, 20, 28 px |
 | Motion | `--ease`, `--ease-out`, `--ease-spring` (6% overshoot), `--dur-fast 120ms`, `--dur-base 180ms`, `--dur-spring 560ms`, `--dur-enter 520ms`, `--stagger 45ms`, `--dur-view 180ms`, `--dur-tab 520ms`, `--dur-tab-press 160ms` |
 | Layout and controls | `--measure 760px`, `--measure-text 72ch`, `--pill-h 32px` (44px on coarse pointers), `--bar-inset`, `--focus-ring` (2px focus outline) |
@@ -56,6 +56,12 @@ Frost saturates at 140%; the lens at 150% (`--glass-lens-brightness: 1`; the lif
 Lens gating (`glass.js`): Chromium, `(pointer: fine)`, width over 640px, no `prefers-reduced-transparency`. At most 6 elements (top bar first, then those nearest the viewport centre, within a 35% margin) are lensed at once; filters are cached per size, radius and viewport bucket and removed when unused; the lens turns off if the halftone field steps its quality down. `window.__ddGlass` exposes state for tests.
 
 Measured (headless Chromium, software rendering, an upper bound): lens on, 100 ms median frame while scrolling the reports list with the field running; frost only, 83 ms; no backdrop filter, 67 ms. A map takes about 5 ms to draw (cached after). Text contrast at the 95th percentile of pixels behind cards and bar, lens on, at 1400 / 1000 / 820px wide: white 15:1 or better, muted 5.9:1 or better, dim on lens (`#96969e`) 5.2:1 or better (99th percentile 4.2:1, the darkest being badge and active-tab fills). Frost only: dim (`#8b8b94`) 5.0:1. Not measured on a real GPU or in Safari.
+
+### Corners (R2)
+
+Every non-pill radius is a token (`--radius-xs` skeletons and link focus outlines, `--radius-sm` images, figures and list blocks, `--radius-card` cards, masthead, the top bar and, minus the bar inset, the tabs and the tab pill). No stray pixel radii remain in `theme.css` or the generated pages. Capsules (`--radius-pill`: filters, hearts, links, badges, inputs, the filter pill) stay circular.
+
+Where `corner-shape` is supported (Chromium 139+, checked with `@supports (corner-shape: superellipse(1.8))`) the non-pill radii use R2, continuous-curvature corners: `corner-shape: var(--corner)` with `--corner: superellipse(1.8)`. The exponent is 2^1.8, about 3.5: between a circle (2, R1) and a squircle (`corner-shape: squircle` is `superellipse(2)`, exponent 4), close to Figma's 60% corner smoothing. A superellipse corner reads smaller than a circle of the same radius, so the same block raises the scale about 20% (xs 8 to 10, sm 12 to 14, md 16 to 20, card 20 to 24). Border, `box-shadow`, `outline`, background clip and `backdrop-filter` follow the shape in Chromium; pseudo-elements that draw the rim or the bar's glass (`::before`, `::after`, `border-radius: inherit`) need `corner-shape` set too, because it is not inherited (they are in the same list). Safari and Firefox keep R1 at the base values. `glass.js` reads each element's computed `corner-shape`, and its displacement-map distance uses the same exponent in the corner squares, so the lens band follows the curve (the cache key includes the exponent). The tab pill stretches with a scale transform, as before; its corners stretch with it.
 
 ### Tab indicator
 
