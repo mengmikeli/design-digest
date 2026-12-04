@@ -39,21 +39,23 @@ Text rules: `--text-muted` for sentences; `--text-dim` is for short labels and m
 
 Glass is a control-layer material in three layers, each an enhancement of the one below:
 
-1. **Frost** (all browsers): backdrop blur and saturate, a translucent tint, a 1px inner highlight and a faint specular gradient.
-2. **Rim** (tiers 2 and 3): a 1px specular ring in a `::after`, brightest where the light hits. Its angle is `--glass-light` (140 to 180deg), which `glass.js` moves slightly with the pointer on fine pointers without reduced motion.
-3. **Lens** (Chromium only): real refraction at the edge. `glass.js` draws a displacement map on a canvas at the element's size and corner radius, wraps it in an SVG `feDisplacementMap` filter, and sets `--lens: url(#id)` and `.is-lensed` on the element. CSS then uses `backdrop-filter: var(--lens) blur() saturate() brightness()`. Only the outer 30px bends (max shift 9px, profile `u^2`, slope kept under 0.65 so the rim never smears); the interior is untouched. The top bar also has a 7% red/green/blue split. No network cost.
+1. **Frost** (all browsers): backdrop blur and saturate, a translucent tint, a 1px inner highlight, a faint specular gradient and a soft two-layer drop shadow with a dark hairline outside the edge.
+2. **Rim** (tiers 2 and 3): a crisp light line just inside the edge, all the way round, in a `::after` ring (`--glass-line` .42 where the light hits and on its echo at the far corner, `--glass-line-far` .24 between). Its angle is `--glass-light` (140 to 180deg), which `glass.js` moves slightly with the pointer on fine pointers without reduced motion.
+3. **Lens** (Chromium only): the rim bends the field. `glass.js` draws a displacement map on a canvas at the element's size and corner radius (CSS px resolution), wraps it in an SVG filter and sets `--lens: url(#id)` and `.is-lensed` on the element. CSS then uses `backdrop-filter: var(--lens) blur(1px) saturate(150%)`. The map is a radial rim: each point near the edge looks toward the centre by up to 6.5% of the viewport per axis (viewport capped at 1600px, bucketed to 40px so resizes reuse maps, never past the centre), falling off as `(1 - depth / (0.7 x half the short side))^12`, so the bend lives in a band about 10px wide and pools what lies further in along the edge. In the same filter, after the bend, a gamma of 0.72 lifts the dim halftone dots behind the glass (black stays black) and the rim band is brightened by up to 60% (`x(1 + 0.6k)`, k being the falloff). The face stays calm under the tint. No colour split. No network cost.
 
-| Tier | Use | Frost blur | Lens blur | Tint | Shadow |
-| --- | --- | --- | --- | --- | --- |
-| 1 `glass-1` | Masthead, quiet surfaces. Frost only. | 8px | n/a | `rgba(14,14,14,.62)` | hairline |
-| 2 `glass-2` | Cards: report, liked, taught, empty state | 18px | 8px | `rgba(14,14,14,.52)` | `0 8px 28px` |
-| 3 `glass-3` | Floating chrome: the sticky top bar | 24px | 10px | `rgba(12,12,12,.44)` | `0 10px 36px` |
+The rim model (radial pull, its 6.5% / 0.7 / ^12 constants, the light 1.5x-saturated frost and the line inside the rim) follows the GlassCard of Liquid Glass UI by Bilal Abdullah Gürşen (https://github.com/bilalgursen/liquid-glass, MIT). That kit draws it in WebGL2 from a snapshot of the page; ours is an independent reimplementation as an SVG displacement map through `backdrop-filter`, with no code copied. See the README third-party notices.
 
-Frost saturates at 140%; the lens at 160% with `--glass-lens-brightness: 1.12`.
+| Tier | Use | Frost blur | Lens blur | Frost tint | Lens tint | Shadow |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 `glass-1` | Masthead, quiet surfaces. Frost only. | 8px | n/a | `rgba(14,14,14,.62)` | n/a | hairline |
+| 2 `glass-2` | Cards: report, liked, taught, empty state | 8px | 1px | `rgba(20,20,22,.68)` | `rgba(20,20,22,.68)` | `0 16px 36px` + `0 26px 56px` |
+| 3 `glass-3` | Floating chrome: the sticky top bar | 10px | 1px | `rgba(18,18,20,.62)` | `rgba(18,18,20,.62)` | `0 12px 32px` + `0 24px 56px` |
 
-Lens gating (`glass.js`): Chromium, `(pointer: fine)`, width over 640px, no `prefers-reduced-transparency`. At most 6 elements (top bar first, then those nearest the viewport centre, within a 35% margin) are lensed at once; filters are cached per size and removed when unused; the lens turns off if the halftone field steps its quality down. `window.__ddGlass` exposes state for tests.
+Frost saturates at 140%; the lens at 150% (`--glass-lens-brightness: 1`; the lift is the gamma inside the filter). On lens glass the field shows through the face, so `--text-dim` steps up to `--text-dim-on-lens` (`#96969e`) inside `.is-lensed`.
 
-Measured (headless Chromium, software rendering, an upper bound): lens on, 100 ms median frame while scrolling the reports list with the field running; frost only, 83 ms; no backdrop filter, 83 ms. Text contrast at the 95th percentile of pixels behind cards and bar, lens on: white 16:1, muted 6.4:1, dim 4.8:1. Not measured on a real GPU or in Safari.
+Lens gating (`glass.js`): Chromium, `(pointer: fine)`, width over 640px, no `prefers-reduced-transparency`. At most 6 elements (top bar first, then those nearest the viewport centre, within a 35% margin) are lensed at once; filters are cached per size, radius and viewport bucket and removed when unused; the lens turns off if the halftone field steps its quality down. `window.__ddGlass` exposes state for tests.
+
+Measured (headless Chromium, software rendering, an upper bound): lens on, 100 ms median frame while scrolling the reports list with the field running; frost only, 83 ms; no backdrop filter, 67 ms. A map takes about 5 ms to draw (cached after). Text contrast at the 95th percentile of pixels behind cards and bar, lens on, at 1400 / 1000 / 820px wide: white 15:1 or better, muted 5.9:1 or better, dim on lens (`#96969e`) 5.2:1 or better (99th percentile 4.2:1, the darkest being badge and active-tab fills). Frost only: dim (`#8b8b94`) 5.0:1. Not measured on a real GPU or in Safari.
 
 Rules:
 
@@ -69,7 +71,7 @@ Rules:
 - No `backdrop-filter` support: solid `--card`, no rim, no shadow.
 - `prefers-reduced-transparency: reduce`: solid `--card`, no blur, specular, rim, shadow or lens.
 - `prefers-reduced-motion: reduce`: blur capped at 8px (6px for tier 1), saturate 120%, rim does not follow the pointer.
-- Coarse pointer or width up to 640px: blur 6 / 12 / 16px and tints raised to .72 / .66 / .60.
+- Coarse pointer or width up to 640px: blur 6 / 8 / 10px and tints raised to .72 / .72 / .66.
 
 ## Motion
 

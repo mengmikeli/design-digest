@@ -29,6 +29,7 @@
   --muted: var(--text-muted);
   --text-dim: #8b8b94;                     /* labels and meta; >= 4.5:1 on cards and glass */
   --dim: var(--text-dim);
+  --text-dim-on-lens: #96969e;             /* dim text on lens glass (the field shows through) */
   /* -- Color: hairlines */
   --border: rgba(255, 255, 255, 0.10);
   --line: var(--border);
@@ -104,27 +105,32 @@
 
   /* -- Glass (see section 5) */
   --glass-saturate: 140%;
-  --glass-saturate-lens: 160%;
-  --glass-lens-brightness: 1.12;           /* the lens lifts the field a little so the bend can be seen */
-  --glass-lens-blur-2: 8px;                /* lens variants blur less so the bend reads */
-  --glass-lens-blur-3: 10px;
+  --glass-saturate-lens: 150%;             /* lens: 1.5x saturation over a light frost */
+  --glass-lens-brightness: 1.0;            /* the lens lifts the field behind glass a touch; the rim band gets more in glass.js */
+  --glass-lens-blur-2: 1px;                /* lens frost: light, so the field and the rim bend read through */
+  --glass-lens-blur-3: 1px;
+  --glass-lens-bg-2: rgba(20, 20, 22, 0.68); /* lens tint, cards (the face that keeps text AA) */
+  --glass-lens-bg-3: rgba(18, 18, 20, 0.62); /* lens tint, top bar */
   --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-line: rgba(255, 255, 255, 0.42); /* the crisp line just inside the rim */
+  --glass-line-far: rgba(255, 255, 255, 0.24); /* the same line on the side away from the light */
+  --glass-outline: rgba(0, 0, 0, 0.45);    /* a hairline outside the rim, separates glass from the field */
   --glass-highlight: rgba(255, 255, 255, 0.20);
   --glass-highlight-soft: rgba(255, 255, 255, 0.08);
   --glass-light: 160deg;                   /* rim light direction; follows the pointer subtly */
-  --glass-specular: linear-gradient(165deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 34%, transparent 62%);
+  --glass-specular: linear-gradient(165deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 34%, transparent 62%);
   /* tier 1: surface (barely there, use sparingly) */
   --glass-blur-1: 8px;
   --glass-bg-1: rgba(14, 14, 14, 0.62);
   --glass-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04);
-  /* tier 2: raised cards */
-  --glass-blur-2: 18px;
-  --glass-bg-2: rgba(14, 14, 14, 0.52);
-  --glass-shadow-2: 0 8px 28px rgba(0, 0, 0, 0.28);
+  /* tier 2: raised cards (frost: every browser; the lens swaps in --glass-lens-*) */
+  --glass-blur-2: 8px;
+  --glass-bg-2: rgba(20, 20, 22, 0.68);
+  --glass-shadow-2: 0 0 0 1px var(--glass-outline), 0 16px 36px rgba(0, 0, 0, 0.30), 0 26px 56px rgba(0, 0, 0, 0.22);
   /* tier 3: floating chrome (top bar) */
-  --glass-blur-3: 24px;
-  --glass-bg-3: rgba(12, 12, 12, 0.44);
-  --glass-shadow-3: 0 10px 36px rgba(0, 0, 0, 0.38);
+  --glass-blur-3: 10px;
+  --glass-bg-3: rgba(18, 18, 20, 0.62);
+  --glass-shadow-3: 0 0 0 1px var(--glass-outline), 0 12px 32px rgba(0, 0, 0, 0.36), 0 24px 56px rgba(0, 0, 0, 0.24);
 }
 
 /* ==========================================================================
@@ -836,9 +842,12 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
    5. GLASS
    Three layers, each one a progressive enhancement of the one below:
      frost   backdrop blur + saturate, translucent tint, inner highlight (all browsers)
-     rim     a 1px specular ring whose light direction follows the pointer a little
-     lens    real refraction at the edges: backdrop-filter: url(#lens) built by glass.js
-             (SVG feDisplacementMap + a procedural map), Chromium, fine pointers only
+     rim     a crisp light line just inside the edge, all the way round, brighter
+             toward --glass-light (follows the pointer a little), dark hairline outside
+     lens    the rim pulls the field toward the centre in a thin band and brightens it,
+             under a light 3px frost: backdrop-filter: url(#lens) built by glass.js
+             (SVG feDisplacementMap + a procedural map), Chromium, fine pointers only.
+             Rim model after Liquid Glass UI (MIT), see README third-party notices.
    Tier 1 surface: masthead (frost).  Tier 2 cards: report, liked, taught, empty
    (frost + rim, lens on the cards in view).  Tier 3 floating chrome: the top bar.
    Rules: one glass layer over the field (never glass on glass); buttons,
@@ -876,8 +885,9 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-3);
 }
-/* Rim: a specular ring over the border. Bright where the light hits, a faint
-   bounce on the far side. The angle is --glass-light (set by glass.js). */
+/* Rim: a crisp light line over the border, all the way round (brighter where the
+   light hits and on its echo, the far corner), with a dark hairline outside it.
+   The angle is --glass-light (set by glass.js). */
 .glass-2::after,
 .report-card::after,
 .liked-card::after,
@@ -891,31 +901,37 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(var(--glass-light), rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.09) 28%, rgba(255, 255, 255, 0.02) 56%, rgba(255, 255, 255, 0.16) 100%);
+  background: linear-gradient(var(--glass-light), var(--glass-line) 0%, var(--glass-line-far) 38%, var(--glass-line-far) 62%, var(--glass-line) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0.75;
+  opacity: 0.85;
   transition: opacity var(--dur-base) var(--ease);
 }
 a.report-card:hover::after,
 .liked-card:hover::after { opacity: 1; }
 
 /* Lens: set per element by glass.js on Chromium (class .is-lensed, --lens: url(#id)).
-   The refraction only bends the outer bezel; the interior stays calm so text
-   keeps its contrast. Less blur than frost, so the bend reads. */
+   The SVG map pulls the field toward the centre in a thin band at the rim and
+   brightens that band; then a light 3px frost, 1.5x saturation, under a tint that
+   keeps text AA. The face stays calm. */
 .dd-lens .is-lensed {
+  /* the field shows through the lens face, so dim text steps up one notch to hold AA */
+  --text-dim: var(--text-dim-on-lens);
+  --dim: var(--text-dim-on-lens);
+  background: var(--glass-specular), var(--glass-lens-bg-2);
   -webkit-backdrop-filter: var(--lens) blur(var(--lens-blur)) saturate(var(--glass-saturate-lens)) brightness(var(--glass-lens-brightness));
   backdrop-filter: var(--lens) blur(var(--lens-blur)) saturate(var(--glass-saturate-lens)) brightness(var(--glass-lens-brightness));
   box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 0 22px -6px rgba(255, 255, 255, 0.07),
-    inset 0 14px 18px -16px rgba(255, 255, 255, 0.16),
-    inset 0 -16px 20px -18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -12px 18px -16px rgba(0, 0, 0, 0.45),
     var(--glass-shadow-2);
 }
 .dd-lens .glass-3.is-lensed,
-.dd-lens .topbar-inner.is-lensed { box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -14px 18px -16px rgba(0, 0, 0, 0.4), var(--glass-shadow-3); }
+.dd-lens .topbar-inner.is-lensed {
+  background: var(--glass-specular), var(--glass-lens-bg-3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -10px 14px -12px rgba(0, 0, 0, 0.4), var(--glass-shadow-3);
+}
 
 /* No glass on glass: a card inside a glass card is flat. */
 .glass-1 .glass-2, .glass-2 .glass-2, .glass-3 .glass-2,
@@ -931,11 +947,11 @@ a.report-card:hover::after,
 @media (pointer: coarse), (max-width: 640px) {
   :root {
     --glass-blur-1: 6px;
-    --glass-blur-2: 12px;
-    --glass-blur-3: 16px;
+    --glass-blur-2: 8px;
+    --glass-blur-3: 10px;
     --glass-bg-1: rgba(14, 14, 14, 0.72);
-    --glass-bg-2: rgba(14, 14, 14, 0.66);
-    --glass-bg-3: rgba(12, 12, 12, 0.60);
+    --glass-bg-2: rgba(20, 20, 22, 0.72);
+    --glass-bg-3: rgba(18, 18, 20, 0.66);
   }
 }
 /* Reduced motion: cap blur at 8px (the field is a still frame in this mode). */

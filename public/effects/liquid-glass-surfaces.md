@@ -1,10 +1,10 @@
 ---
 title: Frosted "liquid glass" surfaces in three tiers (CSS only)
 slug: liquid-glass-surfaces
-summary: The glass material used on this site: frosted tiers (blur, tint, highlight) plus an optional refraction lens (SVG displacement map) and a pointer-lit specular rim, with fallbacks.
+summary: The glass material used on this site: frosted tiers (blur, tint, highlight), a crisp light line inside the rim, and an optional liquid rim lens (an SVG displacement map that pulls the background toward the centre at the edge), with fallbacks.
 pieces: (site design system)
 sources: https://x.tasteful.work/theme.css
-credit: Original to this site; no external source.
+credit: The rim model (radial pull toward the centre, its falloff constants, light 1.5x-saturated frost, line inside the rim) follows the GlassCard of Liquid Glass UI by Bilal Abdullah Gürşen, https://github.com/bilalgursen/liquid-glass (MIT). Reimplemented here as an SVG filter; no code copied.
 requires: backdrop-filter for the frost (all current browsers). The refraction lens needs Chromium (backdrop-filter with an SVG url()); other browsers keep the frost.
 ---
 
@@ -12,7 +12,7 @@ requires: backdrop-filter for the frost (all current browsers). The refraction l
 
 ## What it looks like
 
-Translucent panels (frost) that blur and slightly saturate whatever is behind them, with a 1px inner highlight on the top edge and a faint diagonal sheen. Three strengths: a barely-there surface, a card, and a floating bar. On top of the frost there are two enhancements: a 1px specular rim whose light direction follows the pointer a little, and (Chromium only) a refraction lens that bends the background in the outer 30px of the card, like the edge of a thick glass pane.
+Translucent panels (frost) that blur and slightly saturate whatever is behind them, with a 1px inner highlight, a faint diagonal sheen and a soft drop shadow. Three strengths: a barely-there surface, a card, and a floating bar. On top of the frost there are two enhancements: a crisp light line just inside the edge, brighter toward a light direction that follows the pointer a little, and (Chromium only) a liquid rim: in a band about 10px wide at the edge the glass looks toward its centre, so whatever lies further in pools and stretches along the edge, slightly brighter, while the face stays a light, calm frost.
 
 ## When to use it
 
@@ -41,10 +41,11 @@ Save as `index.html`:
     --glass-border: rgba(255, 255, 255, 0.12);
     --glass-highlight: rgba(255, 255, 255, 0.20);
     --glass-highlight-soft: rgba(255, 255, 255, 0.08);
-    --glass-specular: linear-gradient(165deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.02) 34%, transparent 62%);
+    --glass-specular: linear-gradient(165deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 34%, transparent 62%);
+    --glass-outline: rgba(0, 0, 0, 0.45);
     --glass-blur-1: 8px;   --glass-bg-1: rgba(14, 14, 14, 0.62); --glass-shadow-1: 0 1px 0 rgba(255,255,255,.04);
-    --glass-blur-2: 18px;  --glass-bg-2: rgba(14, 14, 14, 0.52); --glass-shadow-2: 0 8px 28px rgba(0,0,0,.28);
-    --glass-blur-3: 24px;  --glass-bg-3: rgba(12, 12, 12, 0.44); --glass-shadow-3: 0 10px 36px rgba(0,0,0,.38);
+    --glass-blur-2: 8px;   --glass-bg-2: rgba(20, 20, 22, 0.68); --glass-shadow-2: 0 0 0 1px var(--glass-outline), 0 16px 36px rgba(0,0,0,.30), 0 26px 56px rgba(0,0,0,.22);
+    --glass-blur-3: 10px;  --glass-bg-3: rgba(18, 18, 20, 0.62); --glass-shadow-3: 0 0 0 1px var(--glass-outline), 0 12px 32px rgba(0,0,0,.36), 0 24px 56px rgba(0,0,0,.24);
   }
   body {
     margin: 0; min-height: 100vh; color: #fff; font: 15px/1.5 system-ui, sans-serif;
@@ -79,8 +80,8 @@ Save as `index.html`:
 
   /* Lighter blur and a more opaque tint on small or touch screens. */
   @media (pointer: coarse), (max-width: 640px) {
-    :root { --glass-blur-1: 6px; --glass-blur-2: 12px; --glass-blur-3: 16px;
-            --glass-bg-1: rgba(14,14,14,.72); --glass-bg-2: rgba(14,14,14,.66); --glass-bg-3: rgba(12,12,12,.60); }
+    :root { --glass-blur-1: 6px; --glass-blur-2: 8px; --glass-blur-3: 10px;
+            --glass-bg-1: rgba(14,14,14,.72); --glass-bg-2: rgba(20,20,22,.72); --glass-bg-3: rgba(18,18,20,.66); }
   }
   /* Reduced motion: cap blur at 8px. */
   @media (prefers-reduced-motion: reduce) {
@@ -101,38 +102,41 @@ Save as `index.html`:
   <div class="page">
     <header class="bar glass-3"><strong>Tier 3: floating bar</strong></header>
     <section class="card glass-1"><strong>Tier 1: surface</strong><p>Barely there. Use sparingly.</p></section>
-    <section class="card glass-2"><strong>Tier 2: card</strong><p>Blur 18px, saturate 140%, inner highlight.</p><button class="solid">Solid action</button></section>
+    <section class="card glass-2"><strong>Tier 2: card</strong><p>Blur 8px, saturate 140%, inner highlight.</p><button class="solid">Solid action</button></section>
     <section class="card glass-2"><strong>Another card</strong><p>Text must keep at least 4.5:1 contrast over the brightest part of the background.</p></section>
   </div>
 </body>
 </html>
 ```
 
-## Step 2: the refraction lens (Chromium, optional)
+## Step 2: the rim line and the liquid rim lens (Chromium, optional)
 
-Add this CSS, then the script before `</body>` in the file above. It draws a displacement map on a canvas at each card's own size and corner radius, wraps it in an SVG `feDisplacementMap` filter, and applies it with `backdrop-filter: url(#id) blur() saturate() brightness()`. The interior of the card is not displaced; only the outer bezel bends, so text stays crisp.
+Add this CSS, then the script before `</body>` in the file above. The CSS draws the light line inside the rim on every browser. The script (Chromium only) draws a displacement map on a canvas at each card's own size and corner radius, wraps it in an SVG filter and applies it with `backdrop-filter: url(#id) blur(1px) saturate(150%)`.
+
+How the map works: each point within the rim band looks toward the card's centre by up to 6.5% of the viewport per axis, and the pull falls off as `(1 - depth / (0.7 x half the short side))^12`, so it is strong in the outer few pixels and gone about 10px in. Content further in is pulled out to the edge, which is what reads as a thick liquid edge. The filter then lifts dim pixels with a gamma (0.72: dark textures behind the glass come up, black stays black) and brightens the bent band only, by `x(1 + 0.6k)` where k is the falloff, carried in the map's blue channel. A tint over the face keeps text readable.
 
 ```html
 <style>
   .glass-2, .glass-3 { position: relative; --glass-light: 160deg; }
-  /* specular rim over the border; the angle follows the pointer */
+  /* light line just inside the rim, brighter toward the light and its echo; the angle follows the pointer */
   .glass-2::after, .glass-3::after {
     content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(var(--glass-light), rgba(255,255,255,.38) 0%, rgba(255,255,255,.09) 28%, rgba(255,255,255,.02) 56%, rgba(255,255,255,.16) 100%);
+    background: linear-gradient(var(--glass-light), rgba(255,255,255,.42) 0%, rgba(255,255,255,.24) 38%, rgba(255,255,255,.24) 62%, rgba(255,255,255,.42) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .75;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .85;
   }
   .is-lensed {
-    -webkit-backdrop-filter: var(--lens) blur(8px) saturate(160%) brightness(1.12);
-            backdrop-filter: var(--lens) blur(8px) saturate(160%) brightness(1.12);
+    background: var(--glass-specular), rgba(20, 20, 22, 0.68);
+    -webkit-backdrop-filter: var(--lens) blur(1px) saturate(150%);
+            backdrop-filter: var(--lens) blur(1px) saturate(150%);
   }
-  @media (prefers-reduced-transparency: reduce) { .glass-2::after, .glass-3::after { display: none; } .is-lensed { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+  @media (prefers-reduced-transparency: reduce) { .glass-2::after, .glass-3::after { display: none; } .is-lensed { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card); } }
 </style>
 <script>
 (function () {
   var ok = /Chrome\/\d+/.test(navigator.userAgent) && !/Edge?\//.test(navigator.userAgent) &&
     !matchMedia("(pointer: coarse)").matches && !matchMedia("(prefers-reduced-transparency: reduce)").matches && innerWidth > 640;
-  var BEZEL = 30, SHIFT = 9, NS = "http://www.w3.org/2000/svg", n = 0;
+  var PULL = 0.065, BAND = 0.7, CURVE = 12, RIM_GAIN = 0.6, LIFT = 0.72, NS = "http://www.w3.org/2000/svg", n = 0;
   // pointer light (all browsers, fine pointers, not reduced motion)
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && matchMedia("(pointer: fine)").matches) {
     addEventListener("pointermove", function (e) {
@@ -142,24 +146,36 @@ Add this CSS, then the script before `</body>` in the file above. It draws a dis
   if (!ok) return;
   var svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", 0); svg.setAttribute("height", 0);
   svg.style.cssText = "position:absolute"; var defs = document.createElementNS(NS, "defs"); svg.appendChild(defs); document.body.appendChild(svg);
-  function map(w, h, r) {                       // red/green = inward normal * lens profile; 128 = no shift
-    var k = .5, W = Math.round(w * k), H = Math.round(h * k), c = document.createElement("canvas"); c.width = W; c.height = H;
-    var g = c.getContext("2d"), im = g.createImageData(W, H), d = im.data, hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy), bz = Math.min(BEZEL, Math.min(w, h) / 2);
-    for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
-      var px = (i + .5) / k - hx, py = (j + .5) / k - hy, qx = Math.abs(px) - (hx - rr), qy = Math.abs(py) - (hy - rr);
-      var ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy), depth = -(len + Math.min(Math.max(qx, qy), 0) - rr), nx = 0, ny = 0, m = 0;
-      if (depth < bz) { if (len > 0) { nx = ox / len; ny = oy / len; } else if (qx > qy) nx = 1; else ny = 1;
-        nx *= px < 0 ? 1 : -1; ny *= py < 0 ? 1 : -1; var u = 1 - Math.max(depth, 0) / bz; m = u * u; }
-      var o = (j * W + i) * 4; d[o] = 127.5 + 127.5 * m * nx; d[o + 1] = 127.5 + 127.5 * m * ny; d[o + 2] = 128; d[o + 3] = 255;
+  // red/green = shift toward the centre (128 = none, full range = S px); blue = rim weight k
+  function map(w, h, r) {
+    var px0 = Math.round(PULL * Math.min(innerWidth, 1600)), py0 = Math.round(PULL * Math.min(innerHeight, 1600)), S = Math.max(1, px0, py0);
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var g = c.getContext("2d"), im = g.createImageData(w, h), d = im.data, hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy), band = BAND * Math.min(hx, hy);
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var x = i + .5 - hx, y = j + .5 - hy, qx = Math.abs(x) - (hx - rr), qy = Math.abs(y) - (hy - rr);
+      var ox = Math.max(qx, 0), oy = Math.max(qy, 0), depth = -(Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rr), sx = 0, sy = 0, k = 0;
+      if (depth < band) {
+        k = Math.pow(1 - Math.max(depth, 0) / band, CURVE);
+        var e = Math.min(1, Math.max(0, (depth + .5) / 2)); k *= e * e * (3 - 2 * e);   // clean outermost 2px
+        var len = Math.hypot(x, y) || 1;
+        sx = Math.max(-.8 * Math.abs(x), Math.min(.8 * Math.abs(x), -x / len * k * px0));  // never past the centre
+        sy = Math.max(-.8 * Math.abs(y), Math.min(.8 * Math.abs(y), -y / len * k * py0));
+      }
+      var o = (j * w + i) * 4; d[o] = 127.5 + 127.5 * sx / S; d[o + 1] = 127.5 + 127.5 * sy / S; d[o + 2] = 255 * k; d[o + 3] = 255;
     }
-    g.putImageData(im, 0, 0); return c.toDataURL();
+    g.putImageData(im, 0, 0); return { uri: c.toDataURL(), S: S };
   }
   function lens(el) {
     var b = el.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height), id = "lens" + (++n);
+    var m = map(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0), fn = "";
+    ["R", "G", "B"].forEach(function (ch) { fn += '<feFunc' + ch + ' type="gamma" amplitude="1" exponent="' + LIFT + '" offset="0"/>'; });
     var f = document.createElementNS(NS, "filter"); f.id = id; f.setAttribute("filterUnits", "userSpaceOnUse");
     f.setAttribute("x", 0); f.setAttribute("y", 0); f.setAttribute("width", w); f.setAttribute("height", h); f.setAttribute("color-interpolation-filters", "sRGB");
-    f.innerHTML = '<feImage href="' + map(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0) + '" x="0" y="0" width="' + w + '" height="' + h +
-      '" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="' + SHIFT * 2 + '" xChannelSelector="R" yChannelSelector="G"/>';
+    f.innerHTML = '<feImage href="' + m.uri + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="map"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + 2 * m.S + '" xChannelSelector="R" yChannelSelector="G" result="bent"/>' +
+      '<feComponentTransfer in="bent" result="lift">' + fn + '</feComponentTransfer>' +
+      '<feColorMatrix in="map" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 ' + RIM_GAIN + ' 0 0" result="rim"/>' +
+      '<feComposite in="lift" in2="rim" operator="arithmetic" k1="1" k2="1" k3="0" k4="0"/>';
     defs.appendChild(f); el.style.setProperty("--lens", "url(#" + id + ")"); el.classList.add("is-lensed");
   }
   addEventListener("load", function () { document.querySelectorAll(".glass-2, .glass-3").forEach(lens); });
@@ -167,34 +183,37 @@ Add this CSS, then the script before `</body>` in the file above. It draws a dis
 </script>
 ```
 
-The site's own version is `public/glass.js`: it also caches filters per size, re-draws on resize, lenses only the 6 elements nearest the viewport, adds a faint red/green/blue split on the top bar, and steps down if the field renderer drops its quality.
+The site's own version is `public/glass.js`: it also caches filters per size, radius and viewport bucket, re-draws on resize, lenses only the 6 elements nearest the viewport, and steps down if the field renderer drops its quality.
 
-Keep the shift small: the sampled position is `edge distance + shift * profile`, and its slope must stay positive (`2 * SHIFT / BEZEL < 1`; the site uses 0.6) or the rim smears into a bright band.
+Why pull toward the centre: the displaced sample always lands inside the element, so the edge never reads transparent or wraps, and the pull can be large (tens of pixels) without artefacts. Why the steep falloff: the bend stays in the rim, so text on the face is never displaced. If your background is fine-grained (dots, noise), keep the lens blur at about 1px or the texture averages out and there is nothing to bend; over large shapes 3px reads well.
+
+Credit: this rim model follows the GlassCard of Liquid Glass UI by Bilal Abdullah Gürşen (https://github.com/bilalgursen/liquid-glass, MIT), which draws it in WebGL2. The code above is an independent SVG version.
 
 ## Parameters to tune
 
 | Token | Tier 1 | Tier 2 | Tier 3 |
 | --- | --- | --- | --- |
-| blur | 8px | 18px | 24px |
-| tint | `rgba(14,14,14,.62)` | `rgba(14,14,14,.52)` | `rgba(12,12,12,.44)` |
-| shadow | hairline | `0 8px 28px` | `0 10px 36px` |
-| coarse or small screen | 6px / .72 | 12px / .66 | 16px / .60 |
+| blur | 8px | 8px | 10px |
+| tint | `rgba(14,14,14,.62)` | `rgba(20,20,22,.68)` | `rgba(18,18,20,.62)` |
+| shadow | hairline | `0 16px 36px` + `0 26px 56px` | `0 12px 32px` + `0 24px 56px` |
+| coarse or small screen | 6px / .72 | 8px / .72 | 10px / .66 |
 
-Lens (Chromium, fine pointer): bezel 30px, max shift 9px, blur 8px (cards) or 10px (bar), saturate 160%, brightness 1.12, at most 6 elements at once.
+Lens (Chromium, fine pointer): pull 6.5% of the viewport per axis (viewport capped at 1600px), band 0.7 of half the short side, falloff exponent 12, gamma lift 0.72, rim brightening 0.6, blur 1px, saturate 150%, same tints as the frost, at most 6 elements at once. Rim line: .42 toward the light and its echo, .24 between, plus a 1px dark outline outside.
 
-All tiers use `saturate(140%)`, a 1px inner highlight (`inset 0 1px 0`) and the same specular gradient.
+All tiers use `saturate(140%)` for the frost, a 1px inner highlight (`inset 0 1px 0`) and the same specular gradient.
 
 ## Accessibility and reduced motion
 
 - Check contrast against the brightest part of whatever sits behind the glass, not the average. This site holds body text at 7:1 and small labels at 4.5:1 or better.
-- Measured on this site's dim field: body text 16:1, muted text 6.4:1, labels 4.8:1 at the 95th percentile of sampled pixels behind cards and the bar, with the lens on.
+- Measured on this site's dim field with the lens on (95th percentile of sampled pixels behind cards and the bar, at 1400, 1000 and 820px wide): body text 15:1 or better, muted text 5.9:1 or better, labels 5.2:1 or better. The field shows through the lens face, so the site lifts its label colour from `#8b8b94` to `#96969e` on lens glass; with the frost alone the original colour holds 5.0:1.
 - The lens is off for coarse pointers, small screens and reduced transparency, and on non-Chromium browsers. `prefers-reduced-transparency: reduce` falls back to a solid card. `prefers-reduced-motion: reduce` caps blur at 8px.
 
 ## Performance notes
 
-The lens adds a displacement pass per lensed element each time the backdrop changes. In software rendering (an upper bound) scrolling over the animated field measured about 100 ms per frame with 9 lensed elements against 83 ms for frost alone, which is why the site caps it at 6 and skips touch devices. `backdrop-filter` re-filters every frame the backdrop changes. Over an animated canvas, cost grows with glass area, blur radius and stacking. Keep blur moderate, never animate the blur itself, never stack glass on glass, and avoid full-screen glass.
+The lens adds a displacement pass, a gamma and a composite per lensed element each time the backdrop changes. In software rendering (an upper bound) scrolling over the animated field measured about 100 ms per frame with the lens on 5 elements against 83 ms for frost alone and 67 ms with no backdrop filter, which is why the site caps it at 6 and skips touch devices. Each map is drawn once per size (about 5 ms) and cached. `backdrop-filter` re-filters every frame the backdrop changes. Over an animated canvas, cost grows with glass area, blur radius and stacking. Keep blur moderate, never animate the blur itself, never stack glass on glass, and avoid full-screen glass.
 
 ## Source
 
 - Design system rules for this site: docs/design-system.md in the site repository
 - Stylesheet: https://x.tasteful.work/theme.css
+- Rim model: Liquid Glass UI by Bilal Abdullah Gürşen, https://github.com/bilalgursen/liquid-glass (MIT)

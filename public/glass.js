@@ -5,7 +5,9 @@
  * fine pointer and transparency allowed, the raised cards and the top bar in view
  * get a real lens: backdrop-filter: url(#filter), an SVG feDisplacementMap whose
  * displacement map is drawn here, procedurally, at the element's own size and corner
- * radius (no network, no image files). Everything else keeps the frost.
+ * radius (no network, no image files). The rim pulls the backdrop toward the centre in
+ * a thin band and brightens it a little; the face stays a light 3px frost. Everything
+ * else keeps the frost. Rim model after Liquid Glass UI (MIT), see README notices.
  *
  * It also sets --glass-light, the rim light direction, from the pointer (subtle).
  * Nothing here moves layout, and the page works without it.
@@ -52,9 +54,17 @@
 
   var SELECTOR = ".report-card, .liked-card, .taught, .empty-state, .glass-2, .topbar-inner, .glass-3";
   var MAX_LENSED = 6;       /* hard cap on lensed elements at once */
-  var BEZEL = 30;           /* px of edge that bends */
-  var SHIFT = 9;            /* max sample shift in px at the very edge; keeps SHIFT*2/BEZEL < 0.65 so the rim stays monotonic (no smear) */
-  var DISPERSION = 0.07;    /* channel scale spread; top bar only */
+  /* The rim model follows the radial card rim of Liquid Glass UI by Bilal Abdullah Gursen
+     (github.com/bilalgursen/liquid-glass, MIT): each point near the edge looks toward the
+     centre by a share of the viewport per axis, and the pull falls off as
+     (1 - depth / (BAND * half))^CURVE, so it stays in a thin band at the rim and pools
+     what lies further in along the edge. Reimplemented here as an SVG displacement map. */
+  var PULL = 0.065;         /* full pull at the very edge, share of the viewport per axis */
+  var BAND = 0.7;           /* how far in the falloff reaches, share of half the short side */
+  var CURVE = 12;           /* falloff exponent: higher keeps the bend tighter to the rim */
+  var RIM_GAIN = 0.6;       /* brightens the bent band only (x(1 + gain*k)); the face stays calm */
+  var LIFT = 0.72;          /* gamma on the field behind glass only: dim dots come up, black stays black */
+  var VIEW_CAP = 1600;      /* viewport size used for the pull is capped, so huge screens do not over-bend */
   var NS = "http://www.w3.org/2000/svg";
 
   var svg = document.createElementNS(NS, "svg");
@@ -69,50 +79,62 @@
   var lensedEls = new Map();/* element -> key */
   var seq = 0;
 
-  /* Displacement map: inside a rounded rect of w x h, radius r. Red/green carry the
-     inward unit normal scaled by a lens profile that is strongest at the edge and
-     eases to zero BEZEL px in. 128 = no shift. Drawn at half size and stretched. */
-  function drawMap(w, h, r) {
+  function pullPx() {
+    /* bucketed to 40px so small resizes reuse the cached maps */
+    var vw = Math.min(VIEW_CAP, Math.round(window.innerWidth / 40) * 40);
+    var vh = Math.min(VIEW_CAP, Math.round(window.innerHeight / 40) * 40);
+    return { x: Math.round(PULL * vw), y: Math.round(PULL * vh), key: vw + "v" + vh };
+  }
+
+  /* Displacement map for a rounded rect of w x h, radius r, at CSS px resolution.
+     R/G: the shift toward the centre (128 = none), normalised to S px.
+     B: the rim weight k (0..1), used to brighten the bent band. */
+  function drawMap(w, h, r, pull) {
     var t0 = performance.now();
-    var k = 0.5;
-    var W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k));
     var c = document.createElement("canvas");
-    c.width = W; c.height = H;
+    c.width = w; c.height = h;
     var g = c.getContext("2d");
-    var img = g.createImageData(W, H);
+    var img = g.createImageData(w, h);
     var d = img.data;
     var hx = w / 2, hy = h / 2;
     var rr = Math.min(r, hx, hy);
-    var bz = Math.min(BEZEL, Math.min(w, h) / 2);
-    for (var j = 0; j < H; j++) {
-      var py = (j + 0.5) / k - hy;
-      for (var i = 0; i < W; i++) {
-        var px = (i + 0.5) / k - hx;
+    var band = BAND * Math.min(hx, hy);
+    var S = Math.max(1, pull.x, pull.y);
+    for (var j = 0; j < h; j++) {
+      var py = j + 0.5 - hy;
+      for (var i = 0; i < w; i++) {
+        var px = i + 0.5 - hx;
         var qx = Math.abs(px) - (hx - rr);
         var qy = Math.abs(py) - (hy - rr);
         var ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-        var len = Math.sqrt(ox * ox + oy * oy);
-        var depth = -(len + Math.min(Math.max(qx, qy), 0) - rr); /* px inside the edge */
-        var nx = 0, ny = 0, m = 0;
-        if (depth < bz) {
-          if (len > 0) { nx = ox / len; ny = oy / len; }
-          else if (qx > qy) { nx = 1; } else { ny = 1; }
-          nx *= px < 0 ? 1 : -1;      /* inward = opposite the outward normal */
-          ny *= py < 0 ? 1 : -1;
-          var u = Math.max(0, 1 - Math.max(depth, 0) / bz);
-          m = u * u;                   /* convex lens: strongest at the rim, calm inside */
+        var sd = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) - rr; /* <0 inside */
+        var depth = -sd;
+        var o = (j * w + i) * 4;
+        var sx = 0, sy = 0, k = 0;
+        if (depth < band) {
+          var t = 1 - Math.max(depth, 0) / band;
+          k = Math.pow(t, CURVE);
+          /* fade in over the outermost 2px so the very edge stays clean */
+          var e = Math.min(1, Math.max(0, (depth + 0.5) / 2));
+          k *= e * e * (3 - 2 * e);
+          var len = Math.sqrt(px * px + py * py) || 1;
+          sx = -px / len * k * pull.x;
+          sy = -py / len * k * pull.y;
+          /* never look past the centre */
+          var mx = 0.8 * Math.abs(px), my = 0.8 * Math.abs(py);
+          if (sx > mx) sx = mx; else if (sx < -mx) sx = -mx;
+          if (sy > my) sy = my; else if (sy < -my) sy = -my;
         }
-        var o = (j * W + i) * 4;
-        d[o] = Math.round(127.5 + 127.5 * m * nx);
-        d[o + 1] = Math.round(127.5 + 127.5 * m * ny);
-        d[o + 2] = 128;
+        d[o] = Math.round(127.5 + 127.5 * sx / S);
+        d[o + 1] = Math.round(127.5 + 127.5 * sy / S);
+        d[o + 2] = Math.round(255 * k);
         d[o + 3] = 255;
       }
     }
     g.putImageData(img, 0, 0);
     state.maps++;
     state.mapMs = Math.round((performance.now() - t0) * 10) / 10;
-    return c.toDataURL("image/png");
+    return { uri: c.toDataURL("image/png"), S: S };
   }
 
   function el(name, attrs) {
@@ -121,26 +143,20 @@
     return n;
   }
 
-  function buildFilter(id, w, h, r, dispersed) {
+  function buildFilter(id, w, h, r, pull) {
     var f = el("filter", { id: id, x: "0", y: "0", width: String(w), height: String(h), filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" });
     var im = el("feImage", { x: "0", y: "0", width: String(w), height: String(h), preserveAspectRatio: "none", result: "map" });
-    var uri = drawMap(w, h, r);
-    im.setAttribute("href", uri);
-    im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", uri);
+    var m = drawMap(w, h, r, pull);
+    im.setAttribute("href", m.uri);
+    im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", m.uri);
     f.appendChild(im);
-    var S = SHIFT * 2;
-    if (!dispersed) {
-      f.appendChild(el("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: String(S), xChannelSelector: "R", yChannelSelector: "G" }));
-    } else {
-      /* red bends least, blue most: a thin colored fringe at the rim */
-      var ch = [["R", 1 - DISPERSION, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"], ["G", 1, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"], ["B", 1 + DISPERSION, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"]];
-      ch.forEach(function (c) {
-        f.appendChild(el("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: String(S * c[1]), xChannelSelector: "R", yChannelSelector: "G", result: "d" + c[0] }));
-        f.appendChild(el("feColorMatrix", { in: "d" + c[0], type: "matrix", values: c[2], result: "c" + c[0] }));
-      });
-      f.appendChild(el("feComposite", { in: "cR", in2: "cG", operator: "arithmetic", k1: "0", k2: "1", k3: "1", k4: "0", result: "rg" }));
-      f.appendChild(el("feComposite", { in: "rg", in2: "cB", operator: "arithmetic", k1: "0", k2: "1", k3: "1", k4: "0" }));
-    }
+    f.appendChild(el("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: String(2 * m.S), xChannelSelector: "R", yChannelSelector: "G", result: "bent" }));
+    var ct = el("feComponentTransfer", { in: "bent", result: "lift" });
+    ["feFuncR", "feFuncG", "feFuncB"].forEach(function (fn) { ct.appendChild(el(fn, { type: "gamma", amplitude: "1", exponent: String(LIFT), offset: "0" })); });
+    f.appendChild(ct);
+    /* rim weight as alpha (white, a = gain * k), then bent * (1 + a): only the band brightens */
+    f.appendChild(el("feColorMatrix", { in: "map", type: "matrix", values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 " + RIM_GAIN + " 0 0", result: "rim" }));
+    f.appendChild(el("feComposite", { in: "lift", in2: "rim", operator: "arithmetic", k1: "1", k2: "1", k3: "0", k4: "0" }));
     return f;
   }
 
@@ -150,12 +166,12 @@
     if (w < 80 || h < 40) return null;
     var radius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
     radius = Math.round(radius);
-    var dispersed = node.classList.contains("topbar-inner") || node.classList.contains("glass-3");
-    var key = w + "x" + h + "r" + radius + (dispersed ? "d" : "");
+    var pull = pullPx();
+    var key = w + "x" + h + "r" + radius + "p" + pull.key;
     var hit = cache.get(key);
     if (!hit) {
       var id = "dd-lens-" + (++seq);
-      var f = buildFilter(id, w, h, radius, dispersed);
+      var f = buildFilter(id, w, h, radius, pull);
       defs.appendChild(f);
       hit = { id: id, node: f };
       cache.set(key, hit);
