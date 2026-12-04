@@ -69,10 +69,12 @@ def piece_md(art: str) -> str:
     ul = re.search(r'<ul class="link-list">(.*?)</ul>', art, re.S)
     if ul:
         lines.append("Links:")
-        for li in re.findall(r"<li>(.*?)</li>", ul.group(1), re.S):
-            a = re.search(r'<a href="([^"]+)"[^>]*>(.*?)</a>', li, re.S)
+        for li in re.findall(r"<li[^>]*>(.*?)</li>", ul.group(1), re.S):
+            a = re.search(r'<a [^>]*?href="([^"]+)"[^>]*>(.*?)</a>', li, re.S)
+            title = re.search(r'<span class="lp-title">(.*?)</span>', a.group(2), re.S)   # a link preview row: the title span, not the image
             meta = re.search(r'<span class="link-meta">(.*?)</span>', li, re.S)
-            lines.append(f"- [{text(a.group(2))}]({abs_url(a.group(1))})" + (f" ({text(meta.group(1))})" if meta else ""))
+            label = title.group(1) if title else a.group(2)
+            lines.append(f"- [{text(label)}]({abs_url(a.group(1))})" + (f" ({text(meta.group(1))})" if meta else ""))
         lines.append("")
     return "\n".join(lines)
 
@@ -97,12 +99,12 @@ def report_twin(path: Path, rel: str) -> str:
     taught = re.search(r'<section class="taught".*?</section>', src, re.S)
     if taught:
         out += ["## From the hearts", ""] + [f"- {text(li)}" for li in re.findall(r"<li>(.*?)</li>", taught.group(0), re.S)] + [""]
-    for sec in re.finditer(r'<section id="([a-z]+)" class="block">(.*?)</section>', src, re.S):
+    for sec in re.finditer(r'<section id="([a-z]+)" class="block[^"]*">(.*?)</section>', src, re.S):
         sid, inner = sec.group(1), sec.group(2)
         heading = text(re.search(r"<h2>(.*?)</h2>", inner, re.S).group(1))
         out += [f"## {heading}", ""]
         if sid == "creators":
-            for a, label in re.findall(r'<a href="([^"]+)"[^>]*>(.*?)</a>', inner, re.S):
+            for a, label in re.findall(r'<a [^>]*?href="([^"]+)"[^>]*>(.*?)</a>', inner, re.S):
                 out.append(f"- [{text(label)}]({a})")
             out.append("")
             continue

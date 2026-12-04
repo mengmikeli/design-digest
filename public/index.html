@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
-  <link rel="stylesheet" href="/theme.css?v=20">
-  <script src="/halftone.js?v=20" defer></script>
-  <script src="/glass.js?v=20" defer></script>
-  <script src="/liquid.js?v=20" defer></script>
+  <script>try{if(document.referrer.indexOf(location.origin+"/")===0)document.documentElement.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="stylesheet" href="/theme.css?v=21">
+  <script src="/halftone.js?v=21" defer></script>
+  <script src="/glass.js?v=21" defer></script>
+  <script src="/liquid.js?v=21" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -503,6 +504,34 @@
         return out ? '<p class="piece-actions">' + out + "</p>" : "";
       }
 
+      /* Link previews (public /link-previews.json, built from the same cache as the report pages): a link with an
+         image is one rich row (thumbnail, title, meta); without one it stays a plain title-and-meta row. */
+      let previews = {};
+      const GENERIC_LABEL = /^(live\s+\w+|source|making[- ]of|tutorial|walkthrough video|youtube tutorial|demo and docs|plugins|how .* made)$/i;
+      function normUrl(u) {
+        u = String(u || "").trim();
+        return u.length > 1 && u.charAt(u.length - 1) === "/" && !/^https?:\/\/[^/]+\/$/.test(u) ? u.slice(0, -1) : u;
+      }
+      function linkItemHtml(link, piece) {
+        const href = link.href || "";
+        const label = link.label || href;
+        let meta = link.meta || "";
+        const pv = previews[normUrl(href)] || {};
+        const ext = ' target="_blank" rel="noopener noreferrer"';
+        if (pv.img) {
+          let title = label;
+          if (pv.title && GENERIC_LABEL.test(label.trim())) {
+            title = pv.title;
+            meta = [label, meta || pv.site || ""].filter(Boolean).join(" · ");
+          }
+          return '<li class="has-thumb"><a class="lp" href="' + escapeHtml(href) + '"' + ext + '><img class="lp-thumb" src="' + escapeHtml(pv.img) +
+            '" width="' + (pv.w || 480) + '" height="' + (pv.h || 300) + '" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">' +
+            escapeHtml(title) + "</span>" + (meta ? '<span class="link-meta">' + escapeHtml(meta) + "</span>" : "") + "</span></a></li>";
+        }
+        return '<li><a href="' + escapeHtml(href) + '"' + ext + ">" + escapeHtml(label) + "</a>" +
+          (meta ? '<span class="link-meta">' + escapeHtml(meta) + "</span>" : "") + "</li>";
+      }
+
       function renderLibraryCard(piece) {
         const on = liked.has(piece.code);
         const media = piece.media || (piece.thumb ? { src: piece.thumb, alt: piece.title || "", width: 640, height: 360, caption: "" } : null);
@@ -542,11 +571,7 @@
         if (actions || links.length) html += '<footer class="lib-foot">' + actions;
         if (links.length) {
           html += '<ul class="link-list">';
-          links.forEach(function (link) {
-            html += '<li><a href="' + escapeHtml(link.href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(link.label || link.href) + "</a>";
-            if (link.meta) html += '<span class="link-meta">' + escapeHtml(link.meta) + "</span>";
-            html += "</li>";
-          });
+          links.forEach(function (link) { html += linkItemHtml(link, piece); });
           html += "</ul>";
         }
         if (actions || links.length) html += "</footer>";
@@ -1019,6 +1044,10 @@
       }
 
       async function loadPieces() {
+        try {
+          const pr = await fetch("/link-previews.json?v=21");
+          if (pr.ok) previews = await pr.json();
+        } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
         if (!res.ok) throw new Error("load failed");
         const data = await res.json();

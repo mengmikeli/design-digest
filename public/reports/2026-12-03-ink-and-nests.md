@@ -35,9 +35,9 @@ The live demo renders every stage of the pipeline on its own, so you can step th
 
 Links:
 - [Building a Procedural & Organic Texture Shader](https://x.com/propagande_stud/status/2128449067361444030) (x.com · @propagande_stud · 3 Dec)
-- [Live demo](https://tympanus.net/Demos/InkShader/) (tympanus.net/Demos/InkShader)
-- [Tutorial](https://tympanus.net/codrops/2026/12/03/procedural-organic-texture/) (tympanus.net/codrops)
-- [Source](https://github.com/propagande-studio/Codrops-Ink-Shader) (github.com/propagande-studio/Codrops-Ink-Shader)
+- [Ink Shader | Codrops](https://tympanus.net/Demos/InkShader/) (Live demo · tympanus.net/Demos/InkShader)
+- [Building a Procedural & Organic Texture Shader with Three.js and TSL | Codrops](https://tympanus.net/codrops/2026/12/03/procedural-organic-texture/) (Tutorial · tympanus.net/codrops)
+- [GitHub - propagande-studio/Codrops-Ink-Shader](https://github.com/propagande-studio/Codrops-Ink-Shader) (Source · github.com/propagande-studio/Codrops-Ink-Shader)
 
 ## Mobile & Native
 
@@ -78,7 +78,7 @@ The same stand of trees has autumn and winter versions. The live sketch is on Gi
 Links:
 - [Codevember 2026 / 24 / Nest](https://x.com/akella/status/2128476776074768684) (x.com · @akella · 3 Dec)
 - [Live demo](https://akella.github.io/codevember-2026/24/) (akella.github.io/codevember-2026/24)
-- [Source](https://github.com/akella/codevember-2026) (github.com/akella/codevember-2026)
+- [GitHub - akella/codevember-2026](https://github.com/akella/codevember-2026) (Source · github.com/akella/codevember-2026)
 
 ## Creators this week
 

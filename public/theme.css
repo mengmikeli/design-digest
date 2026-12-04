@@ -893,8 +893,20 @@ section.lib-card {
 .lib-foot > .piece-actions { margin: var(--space-4) 0 0; }
 .lib-card .link-list { margin: var(--space-4) calc(var(--space-1) * -1) 0; border-radius: var(--lib-inner); }
 .lib-card .link-list li { border-radius: max(var(--space-1), calc(var(--lib-inner) - var(--well-inset))); }
-.lib-card.creators h3.theme-heading { margin: 0 0 var(--space-3); padding: 0 var(--space-1); }
-.lib-card.creators .link-list { margin-top: 0; }
+.lib-card.creators :is(h2, h3.theme-heading) {
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-1);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+.block > h2 + .lib-card { margin-top: var(--space-3); }
+.block > h2 { margin-bottom: var(--space-3); }
+.lib-card.creators .link-list { margin-top: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.lib-card.creators .link-list li { flex-direction: row; align-items: baseline; gap: var(--space-2); }
 #library-list > .lib-card:first-child { margin-top: var(--space-4); }
 .heart-row {
   display: flex;
@@ -931,6 +943,42 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
 .link-list a { border-bottom: none; font-size: var(--fs-md); font-weight: 500; text-decoration: none; }
 .link-list a:hover { color: var(--link-hover); text-decoration: underline; }
 .link-meta { font-family: var(--sans); font-size: var(--fs-xs); color: var(--dim); }
+/* Link previews: a link row with a thumbnail and the page or post title. The whole row is one link; the image
+   sits in a fixed 16:10 box (no layout shift), lazy-loaded; rows without an image stay title-and-meta. */
+.link-list li.has-thumb { padding: 0; }
+.link-list a.lp {
+  display: grid;
+  grid-template-columns: var(--lp-w, 144px) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.link-list a.lp:hover { text-decoration: none; }
+.lp-thumb {
+  display: block;
+  width: 100%;
+  height: auto;                              /* the height attribute is only the intrinsic ratio hint */
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: max(var(--space-1), calc(var(--well-row) - var(--space-3)));   /* concentric inside the row */
+  background: var(--well-hover);
+}
+.lp-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.lp-title {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--link);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.lp:hover .lp-title { color: var(--link-hover); text-decoration: underline; }
+.lp:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
 .link-list a:focus-visible, .liked-actions a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
 .weekly-editions { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
 .weekly-editions li { padding: var(--space-4) 0; }                     /* spacing, no rules */
@@ -1200,7 +1248,8 @@ a.report-card:hover::after,
 
 /* ==========================================================================
    5b. MOTION
-   Rules: motion only moves opacity and transform (no layout shift), uses the
+   The page title and description (masthead, h1, deck, the panel's h2, summary and filters) never move on
+   a tab switch: only the cards and rows of the incoming panel rise. Rules: motion only moves opacity and transform (no layout shift), uses the
    token durations and --ease-out, staggers at most 8 items, and is off for
    prefers-reduced-motion. A panel is never faded as a whole: an ancestor with
    opacity would cut the glass off from the field behind it.
@@ -1209,7 +1258,6 @@ a.report-card:hover::after,
   from { opacity: 0; transform: translateY(14px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
-.panel.is-entering > :is(h2, .summary, .toolbar, .show-status, .library-intro),
 .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
 .wrap > :is(.masthead, h1, .deck, .taught) {
   animation: dd-rise var(--dur-enter) var(--ease-spring) both;
@@ -1219,15 +1267,11 @@ a.report-card:hover::after,
 .wrap > h1 { --i: 1; }
 .wrap > .deck { --i: 2; }
 .wrap > .taught { --i: 3; }
-.panel.is-entering > h2 { --i: 0; }
-.panel.is-entering > .summary { --i: 1; }
-.panel.is-entering > .toolbar { --i: 2; }
-.panel.is-entering > .show-status { --i: 3; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(1) { --i: 3; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(2) { --i: 4; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(3) { --i: 5; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(4) { --i: 6; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(n+5) { --i: 7; }
+.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(1) { --i: 0; }
+.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(2) { --i: 1; }
+.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(3) { --i: 2; }
+.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(4) { --i: 3; }
+.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(n+5) { --i: 4; }
 
 /* Cards lift on the spring and settle past rest; a press sinks them quickly. */
 @media (hover: hover) and (pointer: fine) {
@@ -1250,15 +1294,16 @@ a.report-card:active { transform: translateY(0) scale(0.985); transition-duratio
 }
 
 /* During a tab view transition the cross-fade replaces the entrance animation. */
-.vt-tab .panel.is-entering > *,
+.vt-tab .panel.is-entering :is(h2, .summary, .toolbar, .show-status, .library-intro),
 .vt-tab .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
 
-/* Arriving by a view transition (brand link, a report, back): the cross-fade is the entrance.
-   Replaying the stagger on top of it is what read as a jump. Separate rule: an engine that does not
-   know :active-view-transition would otherwise drop a whole selector list. */
-:root:active-view-transition .wrap > :is(.masthead, h1, .deck, .taught),
-:root:active-view-transition .panel.is-entering > *,
-:root:active-view-transition .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
+/* Arriving from another page of the site (brand link, a report, back): the cross-fade is the entrance, so the
+   stagger is off for good. html.dd-soft is set by a one-line script in each page's head (same-origin referrer).
+   Not :active-view-transition: that matched only while the transition ran, so the entrance animation came
+   back when it ended and re-ran on top of a tab switch: the title and description bounced. */
+html.dd-soft .wrap > :is(.masthead, h1, .deck, .taught),
+html.dd-soft .panel.is-entering > *,
+html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
@@ -1306,6 +1351,7 @@ a.report-card:active { transform: translateY(0) scale(0.985); transition-duratio
   .tab-badge { margin-left: var(--space-1); padding: 0 var(--space-1); }
   h1 { font-size: 24px; }
   dl.props { grid-template-columns: 1fr; }
+  .link-list a.lp { --lp-w: 104px; gap: var(--space-3); }
   .liked-card { grid-template-columns: 1fr; }
   .mast-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
   .stat { min-width: 0; }
