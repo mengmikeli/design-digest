@@ -1,14 +1,14 @@
 ---
 title: Frosted "liquid glass" surfaces in three tiers (CSS only)
 slug: liquid-glass-surfaces
-summary: The glass material used on this site: frosted tiers (blur, tint, highlight), a crisp light line inside the rim, and an optional liquid rim lens (an SVG displacement map that pulls the background toward the centre at the edge), with fallbacks.
+summary: The glass material used on this site: frosted tiers (blur, tint, highlight), a crisp light line inside the rim, an optional liquid rim lens (an SVG displacement map that pulls the background toward the centre at the edge), and a liquid glass tab indicator that stretches, squashes and settles on a spring, with fallbacks.
 pieces: (site design system)
 sources: https://x.tasteful.work/theme.css
-credit: The rim model (radial pull toward the centre, its falloff constants, light 1.5x-saturated frost, line inside the rim) follows the GlassCard of Liquid Glass UI by Bilal Abdullah Gürşen, https://github.com/bilalgursen/liquid-glass (MIT). Reimplemented here as an SVG filter; no code copied.
+credit: The rim model (radial pull toward the centre, its falloff constants, light 1.5x-saturated frost, line inside the rim) follows the GlassCard of Liquid Glass UI by Bilal Abdullah Gürşen, https://github.com/bilalgursen/liquid-glass (MIT), and the tab indicator takes the idea of a glass lens that travels between options and swells while it moves from its tabs. Reimplemented here as an SVG filter and a two-edge spring; no code copied.
 requires: backdrop-filter for the frost (all current browsers). The refraction lens needs Chromium (backdrop-filter with an SVG url()); other browsers keep the frost.
 ---
 
-# Liquid glass surfaces: frost, rim and refraction lens
+# Liquid glass surfaces: frost, rim, refraction lens and tab indicator
 
 ## What it looks like
 
@@ -166,7 +166,7 @@ How the map works: each point within the rim band looks toward the card's centre
     g.putImageData(im, 0, 0); return { uri: c.toDataURL(), S: S };
   }
   function lens(el) {
-    var b = el.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height), id = "lens" + (++n);
+    var w = el.offsetWidth, h = el.offsetHeight, id = "lens" + (++n);   // layout size: a transform (a stretching pill) must not change the map
     var m = map(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0), fn = "";
     ["R", "G", "B"].forEach(function (ch) { fn += '<feFunc' + ch + ' type="gamma" amplitude="1" exponent="' + LIFT + '" offset="0"/>'; });
     var f = document.createElementNS(NS, "filter"); f.id = id; f.setAttribute("filterUnits", "userSpaceOnUse");
@@ -178,7 +178,7 @@ How the map works: each point within the rim band looks toward the card's centre
       '<feComposite in="lift" in2="rim" operator="arithmetic" k1="1" k2="1" k3="0" k4="0"/>';
     defs.appendChild(f); el.style.setProperty("--lens", "url(#" + id + ")"); el.classList.add("is-lensed");
   }
-  addEventListener("load", function () { document.querySelectorAll(".glass-2, .glass-3").forEach(lens); });
+  addEventListener("load", function () { document.querySelectorAll(".glass-2, .glass-3, .tab-pill").forEach(lens); });   // .tab-pill: see step 3
 })();
 </script>
 ```
@@ -188,6 +188,120 @@ The site's own version is `public/glass.js`: it also caches filters per size, ra
 Why pull toward the centre: the displaced sample always lands inside the element, so the edge never reads transparent or wraps, and the pull can be large (tens of pixels) without artefacts. Why the steep falloff: the bend stays in the rim, so text on the face is never displaced. If your background is fine-grained (dots, noise), keep the lens blur at about 1px or the texture averages out and there is nothing to bend; over large shapes 3px reads well.
 
 Credit: this rim model follows the GlassCard of Liquid Glass UI by Bilal Abdullah Gürşen (https://github.com/bilalgursen/liquid-glass, MIT), which draws it in WebGL2. The code above is an independent SVG version.
+
+## Step 3: a liquid glass tab indicator
+
+One glass pill sits behind the selected tab. On a switch it glides to the new tab as a liquid: its left and right edges are two separate springs, the edge in the direction of travel is stiff and leads, the other is softer and follows, so the pill stretches while it travels; when the leading edge arrives the pill squashes a little and settles with a soft overshoot. A press squishes it. Only `transform` moves (translate and scale), so there is no layout work, and the lens map is not redrawn per frame: it is built for the pill's resting size and the stretch scales it.
+
+Three rules make it work:
+
+1. **Do not put the bar's glass on the bar itself.** An element with `backdrop-filter` is a backdrop root, so a glass pill inside it can only see the bar, never the page behind. Put the bar's glass on a `::before` layer (`z-index: -1`) and the pill becomes a second glass over the first. This is the one place glass sits on glass.
+2. **The pill follows `aria-selected`.** One MutationObserver, so clicks, arrow keys, hash routes, back/forward and the first paint all take the same path. The first placement has no animation (the pill is `visibility: hidden` until it is placed).
+3. **Reduced motion: it jumps.** No stretch, no press.
+
+Add this to the file from step 1 and 2 (CSS in the `<style>`, markup in the `<body>`, the script after the step 2 script):
+
+```html
+<style>
+  :root { --glass-line: rgba(255,255,255,.42); --glass-line-far: rgba(255,255,255,.24); }
+  .tabbar { position: sticky; top: 8px; z-index: 10; display: flex; padding: 4px; margin-top: 8px; border-radius: 22px;
+    border: 1px solid var(--glass-border); --glass-light: 160deg;
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-3); }
+  /* the bar's glass lives on ::before so the pill, inside the bar, is not in a backdrop root */
+  .tabbar::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: var(--glass-specular), var(--glass-bg-3);
+    -webkit-backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate)); }
+  .tabs { position: relative; display: flex; flex: 1; }
+  .tab { position: relative; z-index: 1; flex: 1 1 0; min-height: 40px; padding: 0 16px; border: 0; border-radius: 18px; background: transparent;
+    color: #9a9aa2; font: 600 15px system-ui, sans-serif; cursor: pointer; transition: color .18s; }
+  .tab:hover { color: #fff; }
+  .tab[aria-selected="true"] { color: #fff; }
+  .tab:focus-visible { outline: 2px solid rgba(255,255,255,.78); outline-offset: -2px; }
+  .tab-pill { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; visibility: hidden; transform-origin: 0 50%; border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)), rgba(255,255,255,.02);
+    -webkit-backdrop-filter: blur(2px) saturate(150%) brightness(1.08); backdrop-filter: blur(2px) saturate(150%) brightness(1.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -8px 12px -10px rgba(0,0,0,.42), 0 0 0 1px var(--glass-outline), 0 6px 16px rgba(0,0,0,.34); }
+  .tab-pill.is-placed { visibility: visible; }
+  .tab-pill::after { content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none; opacity: .9;
+    background: linear-gradient(var(--glass-light), var(--glass-line) 0%, var(--glass-line-far) 38%, var(--glass-line-far) 62%, var(--glass-line) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .is-lensed.tab-pill { -webkit-backdrop-filter: var(--lens) blur(1px) saturate(150%) brightness(1.08); backdrop-filter: var(--lens) blur(1px) saturate(150%) brightness(1.08); }
+  @media (prefers-reduced-transparency: reduce) {
+    .tabbar::before { display: none; } .tabbar { background: var(--card); }
+    .tab-pill, .is-lensed.tab-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,.12); box-shadow: none; } .tab-pill::after { display: none; }
+  }
+</style>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" tabindex="0">Reports</button>
+    <button class="tab" role="tab" aria-selected="false" tabindex="-1">Library</button>
+    <button class="tab" role="tab" aria-selected="false" tabindex="-1">Liked</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  var tabs = document.querySelector('[role="tablist"]'), reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  var pill = document.createElement("span"); pill.className = "tab-pill"; pill.setAttribute("aria-hidden", "true"); tabs.insertBefore(pill, tabs.firstChild);
+  var ZL = 0.64, ZT = 0.82, WL = 4.6 / (ZL * 0.52), WT = WL * 0.6, MAXS = 1.55;   // leading edge: stiff; trailing: softer; settles in ~520ms
+  var L = { x: 0, v: 0 }, R = { x: 0, v: 0 }, Q = { x: 0, v: 0 }, P = { x: 0, v: 0 };   // edges, arrival squash, press
+  var g = { l: 0, r: 0 }, base = 1, dir = 1, raf = 0, last = 0, placed = false, arrived = true, press = 0, sel = null;
+  function spring(s, t, w, z, dt) {                    // analytic damped spring
+    var d = s.x - t, e, c, n;
+    if (z >= 0.9995) { var b = s.v + w * d; e = Math.exp(-w * dt); s.x = t + (d + b * dt) * e; s.v = (s.v - w * b * dt) * e; }
+    else { var wd = w * Math.sqrt(1 - z * z), zo = z * w, k = (s.v + zo * d) / wd; e = Math.exp(-zo * dt); c = Math.cos(wd * dt); n = Math.sin(wd * dt);
+      s.x = t + e * (d * c + k * n); s.v = e * ((k * wd - zo * d) * c - (zo * k + d * wd) * n); }
+  }
+  function paint() {
+    var w = Math.max(1, R.x - L.x), st = w / base, sx = st, sy = 1 - 0.22 * Math.max(0, st - 1);   // thins as it elongates
+    var q = Math.max(-1.2, Math.min(1.2, Q.x)); sx *= 1 + 0.05 * q; sy *= 1 - 0.10 * q;            // squash on arrival
+    var p = Math.max(-0.2, Math.min(1.2, P.x)); sx *= 1 - 0.035 * p; sy *= 1 - 0.09 * p;           // press
+    pill.style.transform = "translate3d(" + (L.x + w * 0.035 * p / 2).toFixed(2) + "px,0,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+  }
+  function measure(b) { g.l = b.offsetLeft; g.r = g.l + b.offsetWidth; pill.style.width = b.offsetWidth + "px"; pill.style.height = b.offsetHeight + "px"; pill.style.top = b.offsetTop + "px"; base = b.offsetWidth; }
+  function snap() { cancelAnimationFrame(raf); raf = 0; L.x = g.l; R.x = g.r; L.v = R.v = Q.x = Q.v = P.x = P.v = 0; paint(); pill.classList.add("is-placed"); placed = true; arrived = true; }
+  function frame(t) {
+    var dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
+    var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R, lg = dir > 0 ? g.r : g.l, tg = dir > 0 ? g.l : g.r, prev = Math.sign(lead.x - lg);
+    for (var i = 0, n = Math.ceil(dt / 0.008), h = dt / n; i < n; i++) { spring(lead, lg, WL, ZL, h); spring(trail, tg, WT, ZT, h); spring(Q, 0, 22, 0.34, h); spring(P, press, 4.6 / (0.7 * 0.16), 0.7, h); }
+    var v = Math.abs(lead.v), w = R.x - L.x; if (w > base * MAXS) { if (dir > 0) L.x += w - base * MAXS; else R.x -= w - base * MAXS; }
+    if (!arrived && prev && Math.sign(lead.x - lg) !== prev) { arrived = true; Q.v += Math.min(60, v / base * 10); }
+    paint();
+    if (Math.abs(L.x - g.l) < .05 && Math.abs(R.x - g.r) < .05 && Math.abs(L.v) + Math.abs(R.v) < 1 && Math.abs(Q.x) < .004 && Math.abs(Q.v) < .05 && Math.abs(P.x - press) < .004 && Math.abs(P.v) < .05) { L.x = g.l; R.x = g.r; Q.x = 0; P.x = press; paint(); raf = 0; return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function go(b) {
+    if (!b || b === sel) return; sel = b; measure(b);
+    if (!placed || reduce.matches) return snap();                              // first paint and reduced motion: no animation
+    dir = (g.l + g.r) / 2 >= (L.x + R.x) / 2 ? 1 : -1; arrived = false; run();
+  }
+  var cur = function () { return tabs.querySelector('[aria-selected="true"]'); };
+  new MutationObserver(function () { go(cur()); }).observe(tabs, { attributes: true, attributeFilter: ["aria-selected"], subtree: true });
+  tabs.addEventListener("click", function (e) {
+    var b = e.target.closest(".tab"); if (!b) return;
+    tabs.querySelectorAll(".tab").forEach(function (t) { var on = t === b; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });   // your own switching goes here
+  });
+  tabs.addEventListener("pointerdown", function (e) { if (!reduce.matches && placed && e.target.closest(".tab")) { press = 1; run(); } });
+  addEventListener("pointerup", function () { press = 0; if (placed && !reduce.matches) run(); });
+  tabs.addEventListener("keydown", function (e) {                              // arrows, Home, End
+    var all = [].slice.call(tabs.querySelectorAll(".tab")), i = all.indexOf(document.activeElement), k = e.key;
+    if (i < 0 || !/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return; e.preventDefault();
+    var j = k === "Home" ? 0 : k === "End" ? all.length - 1 : (i + (k === "ArrowRight" ? 1 : -1) + all.length) % all.length; all[j].focus(); all[j].click();
+  });
+  new ResizeObserver(function () { if (placed) { sel = null; var b = cur(); sel = b; measure(b); snap(); } }).observe(tabs);   // resize: jump
+  var b0 = cur(); if (b0) { sel = b0; measure(b0); snap(); }
+})();
+</script>
+```
+
+The site's own version is `public/tabs.js`: the same model, with the settle times read from the `--dur-tab` and `--dur-tab-press` tokens, the overshoot kept inside the bar, a click handler that starts the move before a view transition begins, and a hook (`window.__ddTabs`) the tests use to step the spring by hand.
+
+Lens notes: give the pill the step 2 treatment by leaving `.tab-pill` in the selector (the script above does). `glass.js` builds the map for the pill's resting size from its layout size (`offsetWidth`), so the stretch, squash and press transforms never ask for a new map, and a resize costs one small map (about 2 ms). The map is stretched with the pill, so the rim band is a little wider along the direction of travel while it moves, which reads as the glass thinning.
+
+Feel, by number: leading edge settles in `--dur-tab` (520ms) with a damping ratio of 0.64 (about 7% overshoot), trailing edge at 0.6x the stiffness with a ratio of 0.82, the pill is never more than 1.55x its width while it travels, loses 22% of its height per unit of stretch, squashes by up to 10% of its height on arrival and by 9% of its height (3.5% of its width) while pressed. Over an adjacent tab it stretches to about 1.4x; over two tabs it reaches the cap.
 
 ## Parameters to tune
 

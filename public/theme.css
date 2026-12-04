@@ -88,6 +88,8 @@
   --dur-enter: 360ms;                      /* entrance of headings and cards */
   --stagger: 45ms;                         /* delay step between entering cards */
   --dur-view: 180ms;                       /* page and tab cross-fade */
+  --dur-tab: 520ms;                        /* tab pill: time to settle after a switch (spring; tabs.js reads it) */
+  --dur-tab-press: 160ms;                  /* tab pill: press squish settle */
 
   /* -- Layout */
   --measure: 760px;                        /* content column */
@@ -393,6 +395,54 @@ footer .dd-auth { float: right; }
   font-size: var(--fs-sm);
 }
 .tab[aria-selected="true"] .tab-count { color: var(--dim); }
+
+/* -- Tab pill: the glass indicator behind the selected tab (tabs.js) -----------
+   One pill, moved with transform only. It is a second glass layer over the bar's
+   (the one exception to "no glass on glass"): the same rim line, tint and shadow,
+   and on Chromium the same lens (glass.js builds the map for its resting size; the
+   stretch while it travels scales that map, no map is redrawn per frame). */
+.tabs { position: relative; overflow: visible; }
+.tab-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+  visibility: hidden;                      /* until tabs.js has placed it: no animation on first paint */
+  transform-origin: 0 50%;
+  border-radius: calc(var(--radius-lg) - var(--bar-inset));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)), rgba(255, 255, 255, 0.02);
+  -webkit-backdrop-filter: blur(2px) saturate(150%) brightness(1.08);
+  backdrop-filter: blur(2px) saturate(150%) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -8px 12px -10px rgba(0, 0, 0, 0.42),
+    0 0 0 1px var(--glass-outline),
+    0 6px 16px rgba(0, 0, 0, 0.34);
+}
+.tab-pill.is-placed { visibility: visible; }
+.tab-pill::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(var(--glass-light), var(--glass-line) 0%, var(--glass-line-far) 38%, var(--glass-line-far) 62%, var(--glass-line) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.9;
+}
+.dd-lens .tab-pill.is-lensed {
+  -webkit-backdrop-filter: var(--lens) blur(1px) saturate(var(--glass-saturate-lens)) brightness(1.08);
+  backdrop-filter: var(--lens) blur(1px) saturate(var(--glass-saturate-lens)) brightness(1.08);
+}
+.tabs.has-pill .tab { z-index: 1; }
+.tabs.has-pill .tab[aria-selected="true"],
+.tabs.has-pill .tab[aria-selected="true"]:hover { background: transparent; }
+.tabs.has-pill .tab[aria-selected="true"] .tab-count { color: rgba(255, 255, 255, 0.86); }  /* on the pill: AA over the lifted field */
+.tabs.has-pill .tab:active { transform: none; }  /* the pill squishes instead */
 
 .subtabs {
   display: flex;
@@ -875,8 +925,7 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   backdrop-filter: blur(var(--glass-blur-2)) saturate(var(--glass-saturate));
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-2);
 }
-.glass-3,
-.topbar-inner {
+.glass-3 {
   --lens-blur: var(--glass-lens-blur-3);
   position: relative;
   background: var(--glass-specular), var(--glass-bg-3);
@@ -884,6 +933,27 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   -webkit-backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-3);
+}
+/* The top bar keeps its glass on a ::before layer, not on the bar itself: an element
+   with backdrop-filter is a backdrop root, so the tab pill inside it could only see
+   the bar, never the field. On a sibling layer the pill is a second glass over the first. */
+.topbar-inner {
+  --lens-blur: var(--glass-lens-blur-3);
+  position: relative;
+  background: transparent;
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-3);
+}
+.topbar-inner::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-specular), var(--glass-bg-3);
+  -webkit-backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
 }
 /* Rim: a crisp light line over the border, all the way round (brighter where the
    light hits and on its echo, the far corner), with a dark hairline outside it.
@@ -915,7 +985,7 @@ a.report-card:hover::after,
    The SVG map pulls the field toward the centre in a thin band at the rim and
    brightens that band; then a light 3px frost, 1.5x saturation, under a tint that
    keeps text AA. The face stays calm. */
-.dd-lens .is-lensed {
+.dd-lens .is-lensed:not(.topbar-inner):not(.tab-pill) {
   /* the field shows through the lens face, so dim text steps up one notch to hold AA */
   --text-dim: var(--text-dim-on-lens);
   --dim: var(--text-dim-on-lens);
@@ -927,10 +997,19 @@ a.report-card:hover::after,
     inset 0 -12px 18px -16px rgba(0, 0, 0, 0.45),
     var(--glass-shadow-2);
 }
-.dd-lens .glass-3.is-lensed,
-.dd-lens .topbar-inner.is-lensed {
+.dd-lens .glass-3.is-lensed {
   background: var(--glass-specular), var(--glass-lens-bg-3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -10px 14px -12px rgba(0, 0, 0, 0.4), var(--glass-shadow-3);
+}
+.dd-lens .topbar-inner.is-lensed {
+  --text-dim: var(--text-dim-on-lens);
+  --dim: var(--text-dim-on-lens);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -10px 14px -12px rgba(0, 0, 0, 0.4), var(--glass-shadow-3);
+}
+.dd-lens .topbar-inner.is-lensed::before {
+  background: var(--glass-specular), var(--glass-lens-bg-3);
+  -webkit-backdrop-filter: var(--lens) blur(var(--lens-blur)) saturate(var(--glass-saturate-lens)) brightness(var(--glass-lens-brightness));
+  backdrop-filter: var(--lens) blur(var(--lens-blur)) saturate(var(--glass-saturate-lens)) brightness(var(--glass-lens-brightness));
 }
 
 /* No glass on glass: a card inside a glass card is flat. */
@@ -971,6 +1050,9 @@ a.report-card:hover::after,
     box-shadow: none;
   }
   .glass-2::after, .report-card::after, .liked-card::after, .taught::after, .empty-state::after, .glass-3::after, .topbar-inner::after { display: none; }
+  .topbar-inner::before { display: none; }
+  .tab-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--accent-soft); box-shadow: none; }
+  .tab-pill::after { display: none; }
 }
 /* Reduced transparency: the same solid card, no specular, no rim, no shadow, no lens. */
 @media (prefers-reduced-transparency: reduce) {
@@ -984,6 +1066,9 @@ a.report-card:hover::after,
     box-shadow: none;
   }
   .glass-2::after, .report-card::after, .liked-card::after, .taught::after, .empty-state::after, .glass-3::after, .topbar-inner::after { display: none; }
+  .topbar-inner::before { display: none; }
+  .dd-lens .tab-pill, .tab-pill { background: var(--accent-soft); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .tab-pill::after { display: none; }
 }
 
 /* ==========================================================================

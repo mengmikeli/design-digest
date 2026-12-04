@@ -1,6 +1,6 @@
 # Design system
 
-Design Digest uses one hand-written stylesheet, `public/theme.css`, with no build step and no framework. Pages are static HTML plus four small scripts: `halftone.js` (the background field), `glass.js` (the refraction lens and rim light), `report.js` (hearts on report pages) and the inline script on the home page. Assets are cache-busted with a `?v=N` query; bump it in every page, `src/worker.js` and `scripts/scrub-public-copy.py` whenever any of them changes.
+Design Digest uses one hand-written stylesheet, `public/theme.css`, with no build step and no framework. Pages are static HTML plus five small scripts: `halftone.js` (the background field), `glass.js` (the refraction lens and rim light), `tabs.js` (the glass tab indicator, home page only), `report.js` (hearts on report pages) and the inline script on the home page. Assets are cache-busted with a `?v=N` query; bump it in every page, `src/worker.js` and `scripts/scrub-public-copy.py` whenever any of them changes.
 
 ## File map
 
@@ -57,6 +57,23 @@ Lens gating (`glass.js`): Chromium, `(pointer: fine)`, width over 640px, no `pre
 
 Measured (headless Chromium, software rendering, an upper bound): lens on, 100 ms median frame while scrolling the reports list with the field running; frost only, 83 ms; no backdrop filter, 67 ms. A map takes about 5 ms to draw (cached after). Text contrast at the 95th percentile of pixels behind cards and bar, lens on, at 1400 / 1000 / 820px wide: white 15:1 or better, muted 5.9:1 or better, dim on lens (`#96969e`) 5.2:1 or better (99th percentile 4.2:1, the darkest being badge and active-tab fills). Frost only: dim (`#8b8b94`) 5.0:1. Not measured on a real GPU or in Safari.
 
+### Tab indicator
+
+One glass pill (`.tab-pill`, made by `public/tabs.js`) sits behind the selected tab in the top bar. It is a second glass layer over the bar's: the same rim line, tint and shadow, and on Chromium the same lens through `glass.js` (outside the 6-element cap). To make that possible the bar's own glass moved to `.topbar-inner::before` (`z-index: -1`): an element with `backdrop-filter` is a backdrop root, so a pill inside it could only see the bar, never the field. This is the one exception to "no glass on glass".
+
+Motion, on a switch: the pill's left and right edges are separate springs. The edge in the direction of travel is stiff and leads, the other is softer and follows, so the pill stretches (capped at 1.55x its width, and thinner as it stretches: 22% of height per unit of stretch). When the leading edge first reaches its target the pill squashes (up to 10% of its height) and settles with a soft overshoot (damping 0.64, about 7%). The overshoot is held inside the bar's rim. A press squishes it (height -9%, width -3.5%) on a spring. Everything moves with `transform` only, so there is no layout work, and the lens map is built once for the pill's resting size (from `offsetWidth`, never the painted box): the stretch scales it, and a resize costs one small map (about 2 ms).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--dur-tab` | 520ms | Settle time of the leading edge; `tabs.js` derives the spring stiffness from it (trailing edge 0.6x). |
+| `--dur-tab-press` | 160ms | Settle time of the press squish. |
+
+Sync: the pill follows `aria-selected` through one MutationObserver, so clicks, arrow keys (roving tabindex; Left, Right, Home, End move focus and activate), hash routes, back and forward all take the same path. A click also starts the move immediately, ahead of the view transition's update callback, so the pill and the page cross-fade run together (the pill is part of the root snapshot, so the old pill fades while the live one travels). The first paint has no animation: the pill is `visibility: hidden` until placed. Resize, font load and zoom re-measure and jump.
+
+Fallbacks: not Chromium, a coarse pointer or width up to 640px gives the same pill with a 2px frost instead of the lens (the bar fits one row at 390px, tabs 44px tall). Reduced motion: the pill jumps, no stretch, no squash, no press. Reduced transparency or no `backdrop-filter`: a flat `--accent-soft` pill, no rim. Without JavaScript the selected tab keeps its flat `--accent-soft` fill. Selected tab count text is lifted to 86% white on the pill; labels on the pill measure white 7.7:1 and count text 5.6:1 at the 95th percentile with the lens on (13:1 and 9.4:1 with frost only), in a measurement of the label area at 1400 and 820px.
+
+The motion idea (a glass lens that travels between options and swells while it moves) comes from the tabs of Liquid Glass UI (MIT); the two-edge spring model is this site's own. The tested standalone version is step 3 of the liquid glass effects guide.
+
 Rules:
 
 - One glass layer over the field. Never put glass inside glass.
@@ -75,7 +92,7 @@ Rules:
 
 ## Motion
 
-Only opacity and transform move, so nothing shifts layout. Entrance (`dd-rise`, 8px, `--dur-enter`) staggers headings then up to 8 cards by `--stagger`, and runs on first load and on tab switch (class `.is-entering` on the panel, set by the home script), not when search results re-render. Hover lifts report cards 2px and brightens the rim; press scales controls to .97 to .995. Opening a report and going back use cross-document view transitions (`@view-transition { navigation: auto; }`), and switching tabs uses `document.startViewTransition` when available; both are a root cross-fade of `--dur-view`, so the glass keeps its backdrop in both snapshots. Without view transitions the entrance animation runs instead. Reduced motion removes all of it.
+Only opacity and transform move, so nothing shifts layout (the tab pill included). Entrance (`dd-rise`, 8px, `--dur-enter`) staggers headings then up to 8 cards by `--stagger`, and runs on first load and on tab switch (class `.is-entering` on the panel, set by the home script), not when search results re-render. Hover lifts report cards 2px and brightens the rim; press scales controls to .97 to .995. Opening a report and going back use cross-document view transitions (`@view-transition { navigation: auto; }`), and switching tabs uses `document.startViewTransition` when available; both are a root cross-fade of `--dur-view`, so the glass keeps its backdrop in both snapshots. Without view transitions the entrance animation runs instead. Reduced motion removes all of it.
 
 Focus: one 2px `--focus-ring` outline with a 2px offset (inset on tabs). Touch: controls are 44px high on coarse pointers.
 

@@ -9,6 +9,9 @@
  * a thin band and brightens it a little; the face stays a light 3px frost. Everything
  * else keeps the frost. Rim model after Liquid Glass UI (MIT), see README notices.
  *
+ * The tab indicator pill (.tab-pill, from tabs.js) gets a lens too, outside the cap: its
+ * map is built from its layout size, so the stretch while it travels reuses it.
+ *
  * It also sets --glass-light, the rim light direction, from the pointer (subtle).
  * Nothing here moves layout, and the page works without it.
  */
@@ -52,7 +55,7 @@
   if (mq("(pointer: coarse)")) { state.reason = "coarse-pointer"; return; }
   if (window.innerWidth <= 640) { state.reason = "small-screen"; return; }
 
-  var SELECTOR = ".report-card, .liked-card, .taught, .empty-state, .glass-2, .topbar-inner, .glass-3";
+  var SELECTOR = ".report-card, .liked-card, .taught, .empty-state, .glass-2, .topbar-inner, .glass-3, .tab-pill";
   var MAX_LENSED = 6;       /* hard cap on lensed elements at once */
   /* The rim model follows the radial card rim of Liquid Glass UI by Bilal Abdullah Gursen
      (github.com/bilalgursen/liquid-glass, MIT): each point near the edge looks toward the
@@ -161,9 +164,10 @@
   }
 
   function lensFor(node) {
-    var r = node.getBoundingClientRect();
-    var w = Math.round(r.width), h = Math.round(r.height);
-    if (w < 80 || h < 40) return null;
+    /* layout size, not the painted box: a transform (the tab pill stretching, a card
+       entering) must not change which map the element uses */
+    var w = node.offsetWidth, h = node.offsetHeight;
+    if (w < 60 || h < 28) return null;
     var radius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
     radius = Math.round(radius);
     var pull = pullPx();
@@ -215,8 +219,9 @@
     scheduled = false;
     if (!state.enabled) return;
     var vh = window.innerHeight, mid = vh / 2, margin = vh * 0.35;
-    var cand = [];
+    var cand = [], pills = [];
     document.querySelectorAll(SELECTOR).forEach(function (n) {
+      if (n.classList.contains("tab-pill")) { pills.push(n); return; }   /* the tab indicator: outside the cap */
       if (n.closest(".glass-2 .glass-2, .glass-2 .liked-card, .glass-2 .report-card")) return;
       var r = n.getBoundingClientRect();
       if (r.width === 0 || r.bottom < -margin || r.top > vh + margin) return;
@@ -225,6 +230,7 @@
     });
     cand.sort(function (a, b) { return a.d - b.d; });
     var keep = new Set(cand.slice(0, MAX_LENSED).map(function (c) { return c.n; }));
+    pills.forEach(function (n) { keep.add(n); });
     Array.from(lensedEls.keys()).forEach(function (n) { if (!keep.has(n)) release(n); });
     keep.forEach(apply);
     sweep();
