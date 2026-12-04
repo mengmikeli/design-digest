@@ -32,7 +32,7 @@
 
   /* The shared top bar. Its counts and New badge come from what the home page last showed
      (localStorage "dd-tabs"), so the bar reads the same on both pages; the liked count is
-     refreshed from /api/likes. A click on a tab, or the brand, leaves a one-shot note for the
+     refreshed from /api/likes. A click on a tab leaves a one-shot note for the
      home page ("dd-via-report"): it starts its pill on Reports and glides to the target, and a
      return to Reports puts the list back where you left it. Plain links, so modifier clicks,
      new tabs and no-JS all still work. */
@@ -48,7 +48,7 @@
     if (badge && st.badge != null) badge.hidden = !st.badge;
   }
   paintTabs(tabState());
-  document.querySelectorAll(".topbar a.brand, .topbar a.tab").forEach(function (a) {
+  document.querySelectorAll(".topbar a.tab").forEach(function (a) {
     a.addEventListener("click", function (ev) {
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       try { sessionStorage.setItem("dd-via-report", a.dataset.tab || "reports"); } catch (e) {}

@@ -11,7 +11,7 @@
  *      data-liquid-group="aria-pressed"    the filter rows (frosted pill, no lens)
  *    The pill follows the attribute (a MutationObserver), so clicks, keys, hash routes,
  *    back/forward, filter resets and the first paint all go through one path.
- * 2. Press. Standalone buttons and links (.heart, .pill-link, .load-more, .back, sign-in)
+ * 2. Press. Standalone buttons and links (.heart, .pill-link, .load-more, sign-in)
  *    squish on press and spring back past rest on release; with a mouse they also swell a
  *    little on hover, elastically. A heart that becomes liked pops.
  * 3. Container bounce. The top bar breathes about its centre as the tab pill sets off: it
@@ -297,7 +297,7 @@
   }
 
   /* ---- 2. press and hover on standalone controls -------------------------------------- */
-  var PRESS_SEL = ".heart, .pill-link, .load-more, .back, .dd-auth a.btn-primary";
+  var PRESS_SEL = ".heart, .pill-link, .load-more, .dd-auth a.btn-primary";
   var presses = new WeakMap();
   function Press(el) {
     var P = { x: 0, v: 0 }, H = { x: 0, v: 0 }, pt = 0, ht = 0;

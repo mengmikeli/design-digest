@@ -65,7 +65,7 @@
     el.className = "dd-auth";
     if (owner) {
       var out = "/auth/logout?return=" + encodeURIComponent(returnTo() || "/");
-      el.innerHTML = 'Signed in · <a href="' + out + '">Sign out</a>';
+      el.innerHTML = '<a href="' + out + '">Sign out</a>';
       var link = el.querySelector("a");
       if (link) {
         link.addEventListener("click", function () { clearKey(); });

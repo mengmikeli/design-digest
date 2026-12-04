@@ -100,13 +100,14 @@
   --bar-inset: var(--space-2);
   --pill-h: 32px;                          /* control height; 44px on coarse pointers */
   --focus-ring: rgba(255, 255, 255, 0.78);
-  --topbar-h: 53px;
+  --topbar-h: 53px;                        /* bar height; 54px on coarse pointers (44px tabs) */
+  --bar-reserve: calc(var(--space-2) + var(--topbar-h));   /* what the pinned bar covers at the top */
 
   /* -- Z-index scale */
   --z-base: 0;                             /* halftone field */
   --z-content: 1;                          /* page content */
   --z-float: 20;                           /* floating sign-in */
-  --z-chrome: 40;                          /* sticky top bar */
+  --z-chrome: 40;                          /* pinned top bar */
 
   /* -- Glass (see section 5) */
   --glass-saturate: 140%;
@@ -182,13 +183,14 @@
 html {
   margin: 0;
   padding: 0;
+  scroll-padding-top: calc(var(--bar-reserve) + var(--space-3));
   background: var(--bg);
   color: var(--ink);
   min-height: 100%;
 }
 body {
   margin: 0;
-  padding: 0;
+  padding: var(--bar-reserve) 0 0;
   background: transparent;
   color: var(--ink);
   font-family: var(--sans);
@@ -293,8 +295,7 @@ figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--d
   background: transparent;
 }
 .panel[hidden] { display: none !important; }
-/* A panel's own title sits one step below the page title, with room above it. */
-.panel > h2 { margin-top: var(--space-5); }
+.wrap > .masthead ~ .panel { margin-top: var(--space-5); }   /* home: the figures, then straight to the controls */
 .block { margin-top: var(--space-7); }
 .toolbar { display: flex; flex-direction: column; gap: var(--space-4); margin: 0 0 var(--space-4); }
 .filters {
@@ -307,7 +308,6 @@ figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--d
 .search-row { margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
 .more-row { margin: var(--space-2) 0 var(--space-5); }
 .sentinel { width: 1px; height: 1px; }
-.library-intro { margin: 0 0 var(--space-2); }
 footer {
   margin-top: var(--space-8);                /* whitespace, not a rule, ends the page */
   padding-top: var(--space-4);
@@ -323,51 +323,29 @@ footer .dd-auth { float: right; }
    ========================================================================== */
 
 /* -- Topbar (floating chrome; material in section 5) ---------------------- */
+/* Pinned: fixed to the viewport at the same spot on every page and at every scroll offset (it used to be
+   sticky, which sat 8px lower at the top than once scrolled). The body reserves its height, so nothing
+   starts under it, and anchors land clear of it (scroll-padding-top on html). No scroll handler. */
 .topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: var(--z-chrome);
+  pointer-events: none;                      /* the empty strip either side lets clicks through */
 }
+.topbar-inner { pointer-events: auto; }
 .topbar-inner {
   width: min(var(--measure), calc(100% - 48px));
   margin: var(--space-2) auto 0;
   padding: var(--bar-inset);
-  min-height: var(--topbar-h);
+  height: var(--topbar-h);                   /* one height on every page, so the pages are pixel-identical */
   display: flex;
   align-items: center;
   gap: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: rgba(0, 0, 0, 0.65);         /* overridden by tier 3 */
-}
-.brand {
-  flex: 0 0 auto;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: var(--fs-lg);
-  letter-spacing: -0.03em;
-  text-decoration: none;
-  white-space: nowrap;
-  padding: 0 calc(var(--space-4h) - var(--bar-inset));   /* text edge = the 20px card inset below */
-}
-.brand:hover { color: var(--ink); text-decoration: none; }
-.back {
-  font-family: var(--sans);
-  font-size: var(--fs-md);
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--dim);
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--pill-h);
-  margin-bottom: var(--space-4);
-  text-decoration: none;
-  transition: color var(--dur-fast) var(--ease);
-}
-.back:hover { color: var(--ink); text-decoration: none; }
-.topbar .back {
-  margin: 0 0 0 auto;
-  padding: 0 var(--space-3);
 }
 
 /* -- Tabs ------------------------------------------------------------------ */
@@ -387,6 +365,9 @@ footer .dd-auth { float: right; }
 .tab {
   appearance: none;
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
   flex: 1 1 0;
   min-height: var(--pill-h);
@@ -406,11 +387,23 @@ footer .dd-auth { float: right; }
   text-align: center;
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-base) var(--ease), transform var(--dur-fast) var(--ease);
 }
+/* Tab icons: 16px outline glyphs, currentColor, the weight of the heart icon; they follow the tab's colour. */
+.tab-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--space-2);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
 .tab:active { transform: scale(0.98); }
 .tab[aria-selected="true"], .tab[aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
 /* report pages: the same tabs as links (same box as the buttons, so the bar does not move between pages) */
-a.tab { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+a.tab { text-decoration: none; }
 a.tab:hover, a.tab:focus { text-decoration: none; }
 .tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .tab-badge {
@@ -582,15 +575,6 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
 }
 
 /* -- Filters (toggle chips) ------------------------------------------------- */
-.filter-label {
-  font-family: var(--sans);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  color: var(--dim);
-  margin-right: var(--space-1);
-  min-width: 3.4em;                        /* aligns the pill columns of stacked filter rows */
-}
-.search-row .filter-label { min-width: 0; }
 .filter {
   appearance: none;
   display: inline-flex;
@@ -1297,7 +1281,7 @@ a.report-card:active { transform: translateY(0) scale(0.985); transition-duratio
 }
 
 /* During a tab view transition the cross-fade replaces the entrance animation. */
-.vt-tab .panel.is-entering :is(h2, .summary, .toolbar, .show-status, .library-intro),
+.vt-tab .panel.is-entering :is(.summary, .toolbar, .show-status),
 .vt-tab .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
 
 /* Arriving from another page of the site (brand link, a report, back): the cross-fade is the entrance, so the
@@ -1348,7 +1332,6 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
 @media (max-width: 640px) {
   .wrap { width: calc(100% - 32px); padding-top: var(--space-4h); }
   .topbar-inner { width: calc(100% - 32px); gap: var(--space-1); }
-  .brand { font-size: var(--fs-base); padding-right: var(--space-1); }
   .tab { font-size: var(--fs-md); padding: var(--space-2) 2px; white-space: nowrap; }
   .tab-count { margin-left: 2px; font-size: var(--fs-xs); }
   .tab-badge { margin-left: var(--space-1); padding: 0 var(--space-1); }
@@ -1360,18 +1343,31 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
   .stat { min-width: 0; }
 }
 @media (max-width: 430px) {
-  .brand { padding-left: var(--space-3); }
   .tab-count { display: none; }   /* counts live in the page body; keeps the bar to one clean row */
   .tab-badge { display: none; }
+  .tab-icon { margin-right: 6px; }
 }
 /* Touch: 44px targets, a tighter bar inset so tabs fit. */
 @media (pointer: coarse) {
-  :root { --pill-h: 44px; --bar-inset: var(--space-1); }
+  :root { --pill-h: 44px; --bar-inset: var(--space-1); --topbar-h: 54px; }
   .search { min-height: 44px; }
-  .back, .filter, .load-more, .heart, .pill-link, .dd-auth a.btn-primary { min-height: var(--pill-h); }
+  .filter, .load-more, .heart, .pill-link, .dd-auth a.btn-primary { min-height: var(--pill-h); }
 }
 
 /* Returning to the Reports list from a report: the card you came from gets a brief, quiet ring. */
 .report-card.is-return { outline: 1px solid rgba(255, 255, 255, 0.32); outline-offset: 3px; transition: outline-color 1400ms var(--ease); }
 .report-card.is-return.is-return-fade { outline-color: rgba(255, 255, 255, 0); }
 @media (prefers-reduced-motion: reduce) { .report-card.is-return { transition: none; } }
+
+/* Visually hidden, still read by assistive tech: headings and labels whose text the page already shows elsewhere. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

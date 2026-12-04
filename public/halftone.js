@@ -385,7 +385,7 @@
     var pathData = new Float32Array(TRAIL * 3);
 
     var cssW = 1, cssH = 1, step = 0, quality = QUALITY[0];
-    /* Moving between pages of the site (brand link, a report, back) continues the field where it was
+    /* Moving between pages of the site (a tab, a report, back) continues the field where it was
        instead of restarting at the same phase: the time is kept for a few seconds in sessionStorage. */
     var resumed = P.startTime;
     try {

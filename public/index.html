@@ -6,25 +6,27 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=22">
-  <script src="/halftone.js?v=22" defer></script>
-  <script src="/glass.js?v=22" defer></script>
-  <script src="/liquid.js?v=22" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=23">
+  <script src="/halftone.js?v=23" defer></script>
+  <script src="/glass.js?v=23" defer></script>
+  <script src="/liquid.js?v=23" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/">Design Digest</a>
       <div class="tabs" role="tablist" aria-label="Sections" data-liquid-group="aria-selected">
         <button type="button" class="tab" role="tab" id="tab-reports" data-tab="reports" aria-controls="panel-reports" aria-selected="false">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
           <span class="tab-label">Reports</span>
           <span class="tab-badge" id="reports-badge" hidden>New</span>
         </button>
         <button type="button" class="tab" role="tab" id="tab-library" data-tab="library" aria-controls="panel-library" aria-selected="false">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
           <span class="tab-label">Library</span>
           <span class="tab-count" data-tab-count="library">0</span>
         </button>
         <button type="button" class="tab" role="tab" id="tab-liked" data-tab="liked" aria-controls="panel-liked" aria-selected="false">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
           <span class="tab-label">Liked</span>
           <span class="tab-count" data-tab-count="liked">0</span>
         </button>
@@ -33,10 +35,6 @@
   </header>
   <div class="wrap">
     <header class="masthead">
-      <div class="mast-top">
-        <span>Design craft</span>
-        <span>Collection</span>
-      </div>
       <div class="mast-stats">
         <div class="stat"><div class="stat-label">Library</div><div class="stat-value">60</div></div>
         <div class="stat"><div class="stat-label">Reports</div><div class="stat-value" id="reports-count">1</div></div>
@@ -48,22 +46,17 @@
       </div>
     </header>
 
-    <h1>Design Craft Collection</h1>
-    <p class="deck">Reports, the September–November library, and everything you’ve hearted, in one place.</p>
-
+    <h1 class="sr-only">Design Craft Collection</h1>
     <section id="panel-reports" class="panel" data-tab="reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
-      <h2>Reports</h2>
-      <p class="summary">Weekly editions and ad hoc reports, newest first.</p>
+      <h2 class="sr-only">Reports</h2>
       <div class="filters">
         <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Type">
-          <span class="filter-label">Type</span>
           <button type="button" class="filter" data-filter="type" data-value="all" aria-pressed="true">All</button>
           <button type="button" class="filter" data-filter="type" data-value="daily" aria-pressed="false">Daily</button>
           <button type="button" class="filter" data-filter="type" data-value="weekly" aria-pressed="false">Weekly</button>
           <button type="button" class="filter" data-filter="type" data-value="adhoc" aria-pressed="false">Ad hoc</button>
         </div>
         <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
-          <span class="filter-label">Section</span>
           <button type="button" class="filter" data-filter="section" data-value="all" aria-pressed="true">All</button>
           <button type="button" class="filter" data-filter="section" data-value="web" aria-pressed="false">Web</button>
           <button type="button" class="filter" data-filter="section" data-value="mobile" aria-pressed="false">Mobile</button>
@@ -74,16 +67,14 @@
     </section>
 
     <section id="panel-library" class="panel" data-tab="library" role="tabpanel" aria-labelledby="tab-library" hidden>
-      <h2>Library</h2>
-      <p class="summary">The original design craft collections: web, mobile and graphics. Search or filter to browse.</p>
+      <h2 class="sr-only">Library</h2>
       <div class="toolbar">
         <div class="search-row">
-          <label for="library-search" class="filter-label">Search</label>
-          <input id="library-search" class="search" type="search" placeholder="Title, creator, summary, tag, or code" autocomplete="off">
+          <label for="library-search" class="sr-only">Search</label>
+          <input id="library-search" class="search" type="search" placeholder="Search" autocomplete="off">
         </div>
         <div class="filters">
           <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
-            <span class="filter-label">Section</span>
             <button type="button" class="filter" data-library-filter="section" data-value="all" aria-pressed="true">All</button>
             <button type="button" class="filter" data-library-filter="section" data-value="web" aria-pressed="false">Web &amp; Front-End</button>
             <button type="button" class="filter" data-library-filter="section" data-value="mobile" aria-pressed="false">Mobile &amp; Native</button>
@@ -92,7 +83,6 @@
         </div>
       </div>
       <p class="show-status" id="library-status"></p>
-      <div id="library-intro" class="library-intro"></div>
       <div id="library-list"></div>
       <div class="more-row">
         <button type="button" id="library-more" class="load-more" hidden>Load more</button>
@@ -101,23 +91,20 @@
     </section>
 
     <section id="panel-liked" class="panel" data-tab="liked" role="tabpanel" aria-labelledby="tab-liked" hidden>
-      <h2>Liked</h2>
-      <p class="summary">Every hearted piece across the library and reports.</p>
+      <h2 class="sr-only">Liked</h2>
       <div class="toolbar">
         <div class="search-row">
-          <label for="liked-search" class="filter-label">Search</label>
-          <input id="liked-search" class="search" type="search" placeholder="Title, creator, tag, or code" autocomplete="off">
+          <label for="liked-search" class="sr-only">Search</label>
+          <input id="liked-search" class="search" type="search" placeholder="Search" autocomplete="off">
         </div>
         <div class="filters">
           <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
-            <span class="filter-label">Section</span>
             <button type="button" class="filter" data-liked-filter="section" data-value="all" aria-pressed="true">All</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="web" aria-pressed="false">Web</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="mobile" aria-pressed="false">Mobile</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
           </div>
           <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Sort">
-            <span class="filter-label">Sort</span>
             <button type="button" class="filter" data-liked-filter="sort" data-value="newest" aria-pressed="true">Newest</button>
             <button type="button" class="filter" data-liked-filter="sort" data-value="oldest" aria-pressed="false">Oldest</button>
             <button type="button" class="filter" data-liked-filter="sort" data-value="creator" aria-pressed="false">Creator</button>
@@ -132,7 +119,7 @@
       </div>
     </section>
 
-    <footer>Design Craft Collection</footer>
+    <footer></footer>
   </div>
   <script>
     (function () {
@@ -402,9 +389,7 @@
           const empty = document.createElement("div");
           empty.className = "empty-state";
           const p = document.createElement("p");
-          p.textContent = reports.length
-            ? "No reports match these filters."
-            : "No reports yet. Weekly editions land on Friday; ad hoc reports will show up here.";
+          p.textContent = reports.length ? "No matches." : "No reports yet.";
           empty.appendChild(p);
           root.appendChild(empty);
           return;
@@ -450,12 +435,6 @@
           }
           const chips = document.createElement("div");
           chips.className = "chips";
-          if (ed.topic) {
-            const topic = document.createElement("span");
-            topic.className = "chip";
-            topic.textContent = ed.topic;
-            chips.appendChild(topic);
-          }
           (ed.sections || []).forEach(function (sec) {
             const chip = document.createElement("span");
             chip.className = "chip";
@@ -656,28 +635,10 @@
           a.rel = "noopener noreferrer";
           a.textContent = c.label || ("@" + (c.handle || ""));
           li.appendChild(a);
-          const meta = document.createElement("span");
-          meta.className = "link-meta";
-          meta.textContent = "x.com";
-          li.appendChild(meta);
           ul.appendChild(li);
         });
         section.appendChild(ul);
         list.appendChild(section);
-      }
-
-      function setLibraryIntro() {
-        const intro = document.getElementById("library-intro");
-        if (!intro) return;
-        intro.textContent = "";
-        if (libraryQuery || currentLib === "all") return;
-        const meta = volumeMeta(currentLib);
-        if (meta.summary) {
-          const p = document.createElement("p");
-          p.className = "summary";
-          p.textContent = meta.summary;
-          intro.appendChild(p);
-        }
       }
 
       function updateLibraryStatus() {
@@ -686,9 +647,8 @@
         const n = Math.min(libraryShown, libraryMatches.length);
         const m = libraryMatches.length;
         if (el) {
-          if (!m && libraryQuery) el.textContent = "No pieces match that search.";
-          else if (!m) el.textContent = "No pieces in this part of the library yet.";
-          else el.textContent = "Showing " + n + " of " + m + (libraryQuery ? (" for “" + libraryQuery + "”") : "");
+          el.textContent = m && libraryQuery ? n + " of " + m : "";
+          el.hidden = !el.textContent;
         }
         if (more) more.hidden = n >= m;
       }
@@ -731,7 +691,6 @@
           if (reset !== false) libraryShown = Math.min(PAGE, Math.max(libraryShown, PAGE));
           if (reset) libraryShown = PAGE;
           resetLibraryList();
-          setLibraryIntro();
         }
         appendLibraryPage();
         const emptyExisting = document.getElementById("library-empty");
@@ -742,9 +701,7 @@
           empty.className = "empty-state";
           empty.id = "library-empty";
           const p = document.createElement("p");
-          p.textContent = libraryQuery
-            ? "No library pieces match that search. Try another word, or switch to All."
-            : "No pieces in this part of the library yet.";
+          p.textContent = libraryQuery ? "No matches." : "Nothing here yet.";
           empty.appendChild(p);
           if (list) list.appendChild(empty);
         }
@@ -853,9 +810,8 @@
         const n = Math.min(likedShown, likedMatches.length);
         const m = likedMatches.length;
         if (el) {
-          if (!liked.size) el.textContent = "No liked pieces yet.";
-          else if (!m && (likeQuery || likedSection !== "all")) el.textContent = "No liked pieces match these filters.";
-          else el.textContent = "Showing " + n + " of " + m;
+          el.textContent = m && (likeQuery || likedSection !== "all") ? n + " of " + m : "";
+          el.hidden = !el.textContent;
         }
         if (more) more.hidden = !m || n >= m;
       }
@@ -880,9 +836,7 @@
           const empty = document.createElement("div");
           empty.className = "empty-state";
           const p = document.createElement("p");
-          p.textContent = !liked.size
-            ? "No liked pieces yet. Heart something in the library or a report, and it will show up here."
-            : "No liked pieces match these filters.";
+          p.textContent = !liked.size ? "Nothing liked yet." : "No matches.";
           empty.appendChild(p);
           root.appendChild(empty);
         }
@@ -1056,7 +1010,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=22");
+          const pr = await fetch("/link-previews.json?v=23");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
@@ -1133,23 +1087,6 @@
           else if (tab === "liked") showView(parseHash("#liked"), true);
           else showView(parseHash("#" + tab), true);
         });
-      });
-      /* The brand link is the "home" tab: from here it never reloads. It takes the same path as clicking
-         the Reports tab (the pill glides, the view transition cross-fades, the hash is updated in place),
-         then eases the page back to the top; already on Reports it only scrolls. Modifier, middle and
-         right clicks keep the browser's own behaviour (open in a new tab). */
-      const brand = document.querySelector("a.brand");
-      if (brand) brand.addEventListener("click", function (ev) {
-        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-        ev.preventDefault();
-        const behavior = reduceMotion.matches ? "auto" : "smooth";
-        if (currentMain !== "reports") {
-          const tab = document.getElementById("tab-reports");
-          if (tab) tab.click(); else showView(parseHash("#reports"), true);
-        } else if (location.hash !== "#reports") {
-          writeHash();
-        }
-        window.scrollTo({ top: 0, left: 0, behavior: behavior });
       });
       document.querySelectorAll("[data-library-filter]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -1242,7 +1179,7 @@
         showView(parseHash(), false);
       });
 
-      /* Coming back from a report (its tabs or brand leave "dd-via-report"; the browser's Back
+      /* Coming back from a report (its tabs leave "dd-via-report"; the browser's Back
          arrives as a back_forward navigation): the pill starts on Reports, where the report page
          had it, and glides to the target; a return to the Reports list puts the filters, the
          scroll position and a brief ring on the card you opened back. A report card click

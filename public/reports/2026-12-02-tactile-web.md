@@ -2,7 +2,7 @@
 
 Markdown twin of https://x.tasteful.work/reports/2026-12-02-tactile-web.html
 
-Design craft · Ad hoc · 2 Dec 2026
+Ad hoc · 2 Dec 2026
 
 A topical cut of playable web craft from about 11 Nov through 2 Dec 2026. Eight new pieces, not already in the collection, mostly sites and demos you can hover, scroll, drag, or fly. Two New direction picks test the same tactile idea in a SwiftUI sheet and a Codevember sketch.
 

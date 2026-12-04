@@ -2,7 +2,7 @@
 
 Markdown twin of https://x.tasteful.work/reports/2026-12-03-ink-and-nests.html
 
-Design craft · Ad hoc · 3 Dec 2026
+Ad hoc · 3 Dec 2026
 
 Three new pieces from 3 Dec, after this morning's daily. An ink shader that breathes, a forest that fits in 362 KB, and a journal whose handwriting you can remix.
 

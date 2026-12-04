@@ -50,7 +50,7 @@ def scrub_text(text: str) -> str:
     text = text.replace("Local ledger edition", "Design Craft Collection")
     text = text.replace(" The mobile seeds were quiet.", "")
     text = text.replace(", to prove the pipeline end to end.", ".")
-    text = text.replace(TEST_KICKER, "Design craft · Mid-week")
+    text = text.replace(TEST_KICKER, "Mid-week")
     text = text.replace(TEST_EDITION, "Mid-week edition")
     text = text.replace(TEST_TOPIC, "Design craft mid-week")
     text = text.replace(TAUGHT_H2, "From the hearts")
@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 22  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 23  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
@@ -102,27 +102,12 @@ def scrub_html_file(path: Path) -> bool:
     next_ = ensure_assets(scrub_text(raw), is_report=path.name != "index.html")
     # index.html specific chrome
     if path.name == "index.html":
-        next_ = next_.replace(
-            '        <span>Design craft</span>\n        \n',
-            '        <span>Design craft</span>\n        <span>Collection</span>\n',
-        )
-        # if timezone span already removed, ensure Collection label exists
-        if 'class="mast-top"' in next_ and "Collection" not in next_[next_.find('class="mast-top"'):next_.find('class="mast-top"')+400]:
-            next_ = next_.replace(
-                '        <span>Design craft</span>\n      </div>',
-                '        <span>Design craft</span>\n        <span>Collection</span>\n      </div>',
-            )
         next_ = re.sub(
             r'<p class="local-note">Heart what you love\. Likes save instantly to the local ledger on this machine\.</p>\s*',
             "",
             next_,
         )
-        next_ = next_.replace(
-            "<footer>Local ledger edition · hearts write to ledger.json</footer>",
-            "<footer>Design Craft Collection</footer>",
-        )
-        # leftover empty footer after generic scrub
-        next_ = re.sub(r"<footer>\s*</footer>", "<footer>Design Craft Collection</footer>", next_)
+        next_ = next_.replace("<footer>Local ledger edition · hearts write to ledger.json</footer>", "<footer></footer>")
         # optimistic like timestamp: keep date only
         next_ = re.sub(
             r"piece\.liked_at \|\| new Date\(\)\.toISOString\(\)(?!\.slice)",
