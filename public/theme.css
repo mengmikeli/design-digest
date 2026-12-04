@@ -421,15 +421,6 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
   line-height: 1.4;
 }
 .tab-badge[hidden] { display: none; }
-.tab-count {
-  display: inline-block;
-  margin-left: var(--space-1);
-  color: var(--dim);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-sm);
-}
-.tab[aria-selected="true"] .tab-count, .tab[aria-current="page"] .tab-count { color: var(--dim); }
 
 /* -- Liquid pills (liquid.js): one pill behind the selected option of a group ----
    [data-liquid-group] marks a group. The filter rows get this frosted pill (no lens:
@@ -502,7 +493,6 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
 .tabs.has-pill .tab { z-index: 1; }
 .tabs.has-pill .tab:is([aria-selected="true"], [aria-current="page"]),
 .tabs.has-pill .tab:is([aria-selected="true"], [aria-current="page"]):hover { background: transparent; }
-.tabs.has-pill .tab:is([aria-selected="true"], [aria-current="page"]) .tab-count { color: rgba(255, 255, 255, 0.86); }  /* on the pill: AA over the lifted field */
 .tabs.has-pill .tab:active { transform: none; }  /* the pill squishes instead */
 
 .subtabs {
@@ -534,7 +524,6 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
 .subtab[aria-selected="true"],
 .subtab[aria-pressed="true"] { color: var(--text); background: var(--accent-soft); }
 .subtab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-.subtab .tab-count { font-weight: 400; }
 
 /* -- Chips, badges, tags ---------------------------------------------------- */
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1333,7 +1322,6 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
   .wrap { width: calc(100% - 32px); padding-top: var(--space-4h); }
   .topbar-inner { width: calc(100% - 32px); gap: var(--space-1); }
   .tab { font-size: var(--fs-md); padding: var(--space-2) 2px; white-space: nowrap; }
-  .tab-count { margin-left: 2px; font-size: var(--fs-xs); }
   .tab-badge { margin-left: var(--space-1); padding: 0 var(--space-1); }
   h1 { font-size: 24px; }
   dl.props { grid-template-columns: 1fr; }
@@ -1343,7 +1331,6 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
   .stat { min-width: 0; }
 }
 @media (max-width: 430px) {
-  .tab-count { display: none; }   /* counts live in the page body; keeps the bar to one clean row */
   .tab-badge { display: none; }
   .tab-icon { margin-right: 6px; }
 }

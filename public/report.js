@@ -30,9 +30,8 @@
     timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
   }
 
-  /* The shared top bar. Its counts and New badge come from what the home page last showed
-     (localStorage "dd-tabs"), so the bar reads the same on both pages; the liked count is
-     refreshed from /api/likes. A click on a tab leaves a one-shot note for the
+  /* The shared top bar. Its New badge comes from what the home page last showed
+     (localStorage "dd-tabs"), so the bar reads the same on both pages. A click on a tab leaves a one-shot note for the
      home page ("dd-via-report"): it starts its pill on Reports and glides to the target, and a
      return to Reports puts the list back where you left it. Plain links, so modifier clicks,
      new tabs and no-JS all still work. */
@@ -40,10 +39,6 @@
     try { return JSON.parse(localStorage.getItem("dd-tabs") || "null") || {}; } catch (e) { return {}; }
   }
   function paintTabs(st) {
-    ["library", "liked"].forEach(function (k) {
-      const el = document.querySelector('.topbar [data-tab-count="' + k + '"]');
-      if (el && st[k] != null) el.textContent = String(st[k]);
-    });
     const badge = document.querySelector('.topbar [data-tab-badge="reports"]');
     if (badge && st.badge != null) badge.hidden = !st.badge;
   }
@@ -62,8 +57,6 @@
     const savedCodes = Array.isArray(data.liked) ? data.liked : [];
     liked = new Set(savedCodes.filter(function (c) { return codes.indexOf(c) !== -1; }));
     render();
-    const st = tabState();
-    if (st.liked == null) { st.liked = savedCodes.length; st.library = savedCodes.length; paintTabs(st); }
   }
 
   async function setLike(btn, next) {
