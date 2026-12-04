@@ -1,5 +1,46 @@
 [
   {
+    "date": "2026-12-04",
+    "title": "A pop-up book you can pull",
+    "type": "daily",
+    "topic": "Daily design craft, 3–4 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics"
+    ],
+    "file": "2026-12-04.html",
+    "count": 7,
+    "note": "Seven new pieces: a Little Prince pop-up book in the browser, torph text transitions, water through a halftone screen, a journal's window light, a three.js street racer on a phone, a raymarched ice cube, and FORCE cloth."
+  },
+  {
+    "date": "2026-12-03",
+    "title": "Ink, a forest, and a handwriting",
+    "type": "adhoc",
+    "topic": "Design craft, 3 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics"
+    ],
+    "file": "2026-12-03-ink-and-nests.html",
+    "count": 3,
+    "note": "Three new pieces from 3 Dec, after this morning's daily: a procedural ink shader you can step through, a 362 KB seasonal forest, and a journal app that lets you remix a handwriting."
+  },
+  {
+    "date": "2026-12-03",
+    "title": "A city painted in the rain",
+    "type": "daily",
+    "topic": "Daily design craft, 2–3 Dec 2026",
+    "sections": [
+      "web",
+      "graphics"
+    ],
+    "file": "2026-12-03.html",
+    "count": 5,
+    "note": "Five new pieces from the last 24 hours: a scroll-through painted city, squishy WebGPU type, a compact flood-carved canyon, a glass Codevember study, and an ASCII medusa."
+  },
+  {
     "date": "2026-12-02",
     "title": "Tactile web craft",
     "type": "adhoc",

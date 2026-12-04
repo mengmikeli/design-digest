@@ -2,7 +2,7 @@
 
 Markdown twin of https://x.tasteful.work/reports/2026-12-02-tactile-web.html
 
-Design craft · Ad hoc · 2026-12-02
+Design craft · Ad hoc · 2 Dec 2026
 
 A topical cut of playable web craft from about 11 Nov through 2 Dec 2026. Eight new pieces, not already in the collection, mostly sites and demos you can hover, scroll, drag, or fly. Two New direction picks test the same tactile idea in a SwiftUI sheet and a Codevember sketch.
 
@@ -27,6 +27,8 @@ A topical cut of playable web craft from about 11 Nov through 2 Dec 2026. Eight 
 - **Engagement:** 49 likes · 22 bookmarks · 5 reposts
 - **Format:** Video + live demo
 
+- **Repo:** https://github.com/codrops/GooeyStickyMenu
+
 Codrops published a new demo: a liquid menu that sticks to the pictures and words it crosses as you scroll, pulling threads that stretch and snap, in jelly, honey, aloe and caramel.
 
 It is made with WebGL and GSAP. The live demo is at tympanus.net/Demos/GooeyStickyMenu/.
@@ -43,6 +45,8 @@ Links:
 - **Date:** 12 Nov 2026
 - **Engagement:** 31 likes · 25 bookmarks · 2 reposts
 - **Format:** Video + live demo
+
+- **Repo:** https://github.com/codrops/InlineHoverReveals
 
 Another Codrops demo collects playful ways to reveal a picture or a note when you hover a word in a paragraph, made with GSAP and, in a few sections, WebGL.
 
@@ -150,6 +154,8 @@ Links:
 - **Date:** 27 Nov 2026
 - **Engagement:** 1 like · 0 bookmarks · 0 reposts
 - **Format:** Video + live demo
+
+- **Repo:** https://github.com/ttillberg/codevember-2026
 
 From the same Codrops experiments batch: a rigged hummingbird with iridescent feathers. Press F and it flies off, then comes back to its branch.
 
