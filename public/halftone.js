@@ -385,7 +385,14 @@
     var pathData = new Float32Array(TRAIL * 3);
 
     var cssW = 1, cssH = 1, step = 0, quality = QUALITY[0];
-    var raf = 0, last = 0, due = 0, time = P.startTime;
+    /* Moving between pages of the site (brand link, a report, back) continues the field where it was
+       instead of restarting at the same phase: the time is kept for a few seconds in sessionStorage. */
+    var resumed = P.startTime;
+    try {
+      var saved = JSON.parse(window.sessionStorage.getItem("dd-field") || "null");
+      if (saved && typeof saved.t === "number" && Date.now() - saved.at < 8000) resumed = saved.t;
+    } catch (e) {}
+    var raf = 0, last = 0, due = 0, time = resumed;
     var age = 0, judged = 0, judgedFrames = 0, lost = false, avgInterval = 0, lastRenderEnd = 0;
     var reduced = prefersReduced();
     var small = isSmall();
@@ -604,6 +611,9 @@
     window.addEventListener("resize", function () { applyMode(); }, { passive: true });
     window.addEventListener("orientationchange", function () { applyMode(); }, { passive: true });
     window.addEventListener("pageshow", onVisibility, { passive: true });
+    window.addEventListener("pagehide", function () {
+      try { window.sessionStorage.setItem("dd-field", JSON.stringify({ t: time, at: Date.now() })); } catch (e) {}
+    });
     if (window.matchMedia) {
       try {
         var mq = window.matchMedia("(prefers-reduced-motion: reduce)");

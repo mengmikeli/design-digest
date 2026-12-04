@@ -131,6 +131,7 @@
   /* tier 2: raised cards (frost: every browser; the lens swaps in --glass-lens-*) */
   --glass-blur-2: 8px;
   --glass-bg-2: rgba(20, 20, 22, 0.68);
+  --glass-bg-tint: rgba(18, 18, 20, 0.80);   /* tier 2 tint without blur (library cards) */
   --glass-shadow-2: 0 0 0 1px var(--glass-outline), 0 16px 36px rgba(0, 0, 0, 0.30), 0 26px 56px rgba(0, 0, 0, 0.22);
   /* tier 3: floating chrome (top bar) */
   --glass-blur-3: 10px;
@@ -163,9 +164,9 @@
   figure, figure :is(img, video, iframe),
   .topbar-inner, .topbar-inner::before, .topbar-inner::after,
   .tab, .tab-pill, .tab-pill::after,
-  .masthead, .report-card, .liked-card, .taught, .empty-state,
-  .report-card::after, .liked-card::after, .taught::after, .empty-state::after, .glass-2::after, .glass-3::after,
-  .liked-thumb, .skeleton, .mast-stats, .link-list, .link-list li, .taught ul, .taught li,
+  .masthead, .report-card, .liked-card, .lib-card, .taught, .empty-state,
+  .report-card::after, .liked-card::after, .lib-card::after, .taught::after, .empty-state::after, .glass-2::after, .glass-3::after,
+  .liked-thumb, .skeleton, .mast-stats, .link-list, .link-list li, .lib-card figure img, .lib-card figure video, .lib-card figure iframe, .taught ul, .taught li,
   .dd-auth a:not(.btn-primary):focus-visible, .link-list a:focus-visible, .liked-actions a:focus-visible,
   .glass-1, .glass-2, .glass-3 { corner-shape: var(--corner); }
 }
@@ -863,6 +864,38 @@ article.piece {
   margin: var(--space-7) 0 0;                /* pieces are separated by space, not a rule */
   padding: var(--space-4) 0 var(--space-2);
 }
+
+/* -- Library card: one container per piece (tier 2 frost + rim, no lens: the 6-lens budget is untouched) --
+   Header (title, then code and heart), media, body (facts, summary), foot (actions, links in a well).
+   Space and tint do the separating; no rules. Inner radii are concentric: card radius minus --lib-inset. */
+article.piece.lib-card,
+section.lib-card {
+  --lib-inset: var(--space-4);
+  --lib-inner: max(var(--radius-xs), calc(var(--radius-card) - var(--lib-inset)));
+  position: relative;
+  margin: 0 0 var(--space-4);
+  padding: var(--lib-inset) var(--lib-inset) var(--space-4h);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  transition: border-color var(--dur-base) var(--ease);
+}
+.lib-card:hover { border-color: var(--line-hover); }
+.lib-head { padding: var(--space-1) var(--space-1) 0; }
+.lib-card h3 { font-size: var(--fs-lg); line-height: 1.3; margin: 0 0 var(--space-2); }
+.lib-card .heart-row { margin: 0 0 var(--space-4); }
+.lib-card figure { margin: 0 0 var(--space-4); border-radius: var(--lib-inner); }
+.lib-card figure :is(img, video, iframe) { border-radius: var(--lib-inner); }
+.lib-body { padding: 0 var(--space-1); }
+.lib-card dl.props { margin: 0 0 var(--space-4); }
+.lib-card .lib-body > p:last-child { margin-bottom: 0; }
+.lib-foot { margin: 0; padding: 0 var(--space-1); }
+.lib-foot > .piece-actions { margin: var(--space-4) 0 0; }
+.lib-card .link-list { margin: var(--space-4) calc(var(--space-1) * -1) 0; border-radius: var(--lib-inner); }
+.lib-card .link-list li { border-radius: max(var(--space-1), calc(var(--lib-inner) - var(--well-inset))); }
+.lib-card.creators h3.theme-heading { margin: 0 0 var(--space-3); padding: 0 var(--space-1); }
+.lib-card.creators .link-list { margin-top: 0; }
+#library-list > .lib-card:first-child { margin-top: var(--space-4); }
 .heart-row {
   display: flex;
   flex-wrap: wrap;
@@ -994,6 +1027,7 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
 .glass-2,
 .report-card,
 .liked-card,
+.lib-card,
 .taught,
 .empty-state {
   --lens-blur: var(--glass-lens-blur-2);
@@ -1040,6 +1074,7 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
 .glass-2::after,
 .report-card::after,
 .liked-card::after,
+.lib-card::after,
 .taught::after,
 .empty-state::after,
 .glass-3::after,
@@ -1091,6 +1126,19 @@ a.report-card:hover::after,
   backdrop-filter: var(--lens) blur(var(--lens-blur)) saturate(var(--glass-saturate-lens)) brightness(var(--glass-lens-brightness));
 }
 
+/* Library cards are tier 2 in look (tint, specular, a light top edge, a rim line) but are cheap surfaces: no
+   backdrop blur, no masked rim layer, one small shadow. A list of 24+ cards with big images under frost, the masked
+   rim and the two-layer shadow roughly doubled scroll frame time in a software-rendered test, so the glass
+   effects stay with the few big surfaces and the cards get a denser tint instead of blur. */
+.lib-card {
+  background: var(--glass-specular), var(--glass-bg-tint);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 var(--glass-highlight-soft), 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.lib-card::after { display: none; }
+.lib-card:hover { border-color: var(--border-hover); }
 /* No glass on glass: a card inside a glass card is flat. */
 .glass-1 .glass-2, .glass-2 .glass-2, .glass-3 .glass-2,
 .glass-2 .liked-card, .glass-2 .report-card {
@@ -1124,11 +1172,11 @@ a.report-card:hover::after,
 /* No backdrop-filter support: the solid card, no rim, no shadow. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-1, .glass-2, .glass-3,
-  .masthead, .report-card, .liked-card, .taught, .empty-state, .topbar-inner {
+  .masthead, .report-card, .liked-card, .lib-card, .taught, .empty-state, .topbar-inner {
     background: var(--card);
     box-shadow: none;
   }
-  .glass-2::after, .report-card::after, .liked-card::after, .taught::after, .empty-state::after, .glass-3::after, .topbar-inner::after { display: none; }
+  .glass-2::after, .report-card::after, .liked-card::after, .lib-card::after, .taught::after, .empty-state::after, .glass-3::after, .topbar-inner::after { display: none; }
   .topbar-inner::before { display: none; }
   .tab-pill, .lq-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--accent-soft); box-shadow: none; }
   .tab-pill::after { display: none; }
@@ -1136,7 +1184,7 @@ a.report-card:hover::after,
 /* Reduced transparency: the same solid card, no specular, no rim, no shadow, no lens. */
 @media (prefers-reduced-transparency: reduce) {
   .glass-1, .glass-2, .glass-3,
-  .masthead, .report-card, .liked-card, .taught, .empty-state, .topbar-inner,
+  .masthead, .report-card, .liked-card, .lib-card, .taught, .empty-state, .topbar-inner,
   .dd-lens .is-lensed {
     background: var(--card);
     border-color: var(--line);
@@ -1144,7 +1192,7 @@ a.report-card:hover::after,
     backdrop-filter: none;
     box-shadow: none;
   }
-  .glass-2::after, .report-card::after, .liked-card::after, .taught::after, .empty-state::after, .glass-3::after, .topbar-inner::after { display: none; }
+  .glass-2::after, .report-card::after, .liked-card::after, .lib-card::after, .taught::after, .empty-state::after, .glass-3::after, .topbar-inner::after { display: none; }
   .topbar-inner::before { display: none; }
   .dd-lens .tab-pill, .tab-pill, .lq-pill { background: var(--accent-soft); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   .tab-pill::after { display: none; }
@@ -1204,6 +1252,13 @@ a.report-card:active { transform: translateY(0) scale(0.985); transition-duratio
 /* During a tab view transition the cross-fade replaces the entrance animation. */
 .vt-tab .panel.is-entering > *,
 .vt-tab .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
+
+/* Arriving by a view transition (brand link, a report, back): the cross-fade is the entrance.
+   Replaying the stagger on top of it is what read as a jump. Separate rule: an engine that does not
+   know :active-view-transition would otherwise drop a whole selector list. */
+:root:active-view-transition .wrap > :is(.masthead, h1, .deck, .taught),
+:root:active-view-transition .panel.is-entering > *,
+:root:active-view-transition .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
-  <link rel="stylesheet" href="/theme.css?v=19">
-  <script src="/halftone.js?v=19" defer></script>
-  <script src="/glass.js?v=19" defer></script>
-  <script src="/liquid.js?v=19" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=20">
+  <script src="/halftone.js?v=20" defer></script>
+  <script src="/glass.js?v=20" defer></script>
+  <script src="/liquid.js?v=20" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -508,17 +508,19 @@
         const media = piece.media || (piece.thumb ? { src: piece.thumb, alt: piece.title || "", width: 640, height: 360, caption: "" } : null);
         const title = piece.title || piece.heading || piece.code;
         const nd = piece.new_direction ? ' <span class="nd-tag">New direction</span>' : "";
-        let html = '<article id="' + escapeHtml(String(piece.code).toLowerCase()) + '" class="piece" data-code="' + escapeHtml(piece.code) + '">';
-        html += "<h3>" + escapeHtml(title) + nd + "</h3>";
+        let html = '<article id="' + escapeHtml(String(piece.code).toLowerCase()) + '" class="piece lib-card" data-code="' + escapeHtml(piece.code) + '">';
+        html += '<header class="lib-head"><h3>' + escapeHtml(title) + nd + "</h3>";
         html += '<div class="heart-row"><span class="code">' + escapeHtml(piece.code) + "</span>";
+        if (VOLUME_LABELS[piece.volume]) html += '<span class="chip">' + escapeHtml(VOLUME_LABELS[piece.volume]) + "</span>";
         html += heartButtonHtml(piece.code, on);
-        html += '<span class="save-msg" hidden></span></div>';
+        html += '<span class="save-msg" hidden></span></div></header>';
         if (media && media.src) {
           const w = media.width || 640, h = media.height || 360;
           html += "<figure><img data-src=\"" + escapeHtml(media.src) + "\" alt=\"" + escapeHtml(media.alt || title) + "\" width=\"" + w + "\" height=\"" + h + "\" style=\"aspect-ratio: " + w + " / " + h + ";\" loading=\"lazy\" decoding=\"async\">";
           if (media.caption) html += "<figcaption>" + escapeHtml(media.caption) + "</figcaption>";
           html += "</figure>";
         }
+        html += '<div class="lib-body">';
         const props = piece.props || {};
         const keys = ["author", "date", "engagement", "format"].filter(function (k) { return props[k]; });
         Object.keys(props).forEach(function (k) {
@@ -531,11 +533,13 @@
           });
           html += "</dl>";
         }
-        html += pieceActionsHtml(piece);
         (piece.summary || []).forEach(function (para) {
           html += "<p>" + escapeHtml(para) + "</p>";
         });
+        html += "</div>";
         const links = piece.links || [];
+        const actions = pieceActionsHtml(piece);
+        if (actions || links.length) html += '<footer class="lib-foot">' + actions;
         if (links.length) {
           html += '<ul class="link-list">';
           links.forEach(function (link) {
@@ -545,6 +549,7 @@
           });
           html += "</ul>";
         }
+        if (actions || links.length) html += "</footer>";
         html += "</article>";
         return html;
       }
@@ -600,7 +605,7 @@
         });
         if (!items.length) return;
         const section = document.createElement("section");
-        section.className = "creators";
+        section.className = "creators lib-card";
         section.id = "library-creators";
         const h = document.createElement("h3");
         h.className = "theme-heading";
@@ -1087,6 +1092,23 @@
           else if (tab === "liked") showView(parseHash("#liked"), true);
           else showView(parseHash("#" + tab), true);
         });
+      });
+      /* The brand link is the "home" tab: from here it never reloads. It takes the same path as clicking
+         the Reports tab (the pill glides, the view transition cross-fades, the hash is updated in place),
+         then eases the page back to the top; already on Reports it only scrolls. Modifier, middle and
+         right clicks keep the browser's own behaviour (open in a new tab). */
+      const brand = document.querySelector("a.brand");
+      if (brand) brand.addEventListener("click", function (ev) {
+        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        const behavior = reduceMotion.matches ? "auto" : "smooth";
+        if (currentMain !== "reports") {
+          const tab = document.getElementById("tab-reports");
+          if (tab) tab.click(); else showView(parseHash("#reports"), true);
+        } else if (location.hash !== "#reports") {
+          writeHash();
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: behavior });
       });
       document.querySelectorAll("[data-library-filter]").forEach(function (btn) {
         btn.addEventListener("click", function () {

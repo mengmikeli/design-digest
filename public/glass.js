@@ -217,8 +217,16 @@
   }
 
   /* ---- which elements get the lens: those near the viewport, nearest first ---- */
-  var scheduled = false;
-  function schedule() {
+  var scheduled = false, fastQueued = false;
+  function schedule(fast) {
+    /* new cards arriving (a tab or page opening): lens them before the next paint, so nothing shows as
+       frost for a moment and then swaps. Scroll and resize stay on idle time: no map-building hitch mid-scroll. */
+    if (fast === true && state.enabled) {
+      if (fastQueued) return;
+      fastQueued = true;
+      requestAnimationFrame(function () { fastQueued = false; refresh(); });
+      return;
+    }
     if (scheduled || !state.enabled) return;
     scheduled = true;
     (window.requestIdleCallback || function (f) { return setTimeout(f, 60); })(refresh);
@@ -257,10 +265,13 @@
       });
       new MutationObserver(function () {
         document.querySelectorAll(SELECTOR).forEach(function (n) { if (!n.__ddRO) { n.__ddRO = true; ro.observe(n); } });
-        schedule();
+        schedule(true);
       }).observe(document.body, { childList: true, subtree: true });
       document.querySelectorAll(SELECTOR).forEach(function (n) { n.__ddRO = true; ro.observe(n); });
     }
+    /* the first pass runs now, not on idle: arriving on a page the cards are lensed before the first
+       frame is shown, so the view transition does not reveal a frost-to-lens swap afterwards */
+    refresh();
     schedule();
   }
   function disable(reason) {
