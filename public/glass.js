@@ -9,8 +9,9 @@
  * a thin band and brightens it a little; the face stays a light 3px frost. Everything
  * else keeps the frost. Rim model after Liquid Glass UI (MIT), see README notices.
  *
- * The tab indicator pill (.tab-pill, from tabs.js) gets a lens too, outside the cap: its
- * map is built from its layout size, so the stretch while it travels reuses it.
+ * The tab indicator pill (.tab-pill, from liquid.js) gets a lens too, inside the cap and
+ * right after the bar: its map is built from its layout size, so the stretch while it
+ * travels reuses it. The filter pills (.lq-pill) stay frosted: the cap is the budget.
  *
  * It also sets --glass-light, the rim light direction, from the pointer (subtle).
  * Nothing here moves layout, and the page works without it.
@@ -219,18 +220,16 @@
     scheduled = false;
     if (!state.enabled) return;
     var vh = window.innerHeight, mid = vh / 2, margin = vh * 0.35;
-    var cand = [], pills = [];
+    var cand = [];
     document.querySelectorAll(SELECTOR).forEach(function (n) {
-      if (n.classList.contains("tab-pill")) { pills.push(n); return; }   /* the tab indicator: outside the cap */
       if (n.closest(".glass-2 .glass-2, .glass-2 .liked-card, .glass-2 .report-card")) return;
       var r = n.getBoundingClientRect();
       if (r.width === 0 || r.bottom < -margin || r.top > vh + margin) return;
-      var top = n.classList.contains("topbar-inner") ? -1e6 : 0;
+      var top = n.classList.contains("topbar-inner") ? -2e6 : n.classList.contains("tab-pill") ? -1e6 : 0;
       cand.push({ n: n, d: top + Math.abs((r.top + r.bottom) / 2 - mid) });
     });
     cand.sort(function (a, b) { return a.d - b.d; });
     var keep = new Set(cand.slice(0, MAX_LENSED).map(function (c) { return c.n; }));
-    pills.forEach(function (n) { keep.add(n); });
     Array.from(lensedEls.keys()).forEach(function (n) { if (!keep.has(n)) release(n); });
     keep.forEach(apply);
     sweep();

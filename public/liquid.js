@@ -1,0 +1,379 @@
+/*
+ * Liquid motion: the selection pills, the press squish on buttons, and the top bar's bounce.
+ *
+ * 1. Liquid groups. Any set of sibling options with a selected state gets one pill behind
+ *    the selected option, moved as a liquid: its two edges are separate springs, the edge in
+ *    the direction of travel is stiff and leads, the other is softer and follows, so the pill
+ *    stretches while it travels; when the leading edge arrives it squashes and settles with a
+ *    soft overshoot. A press squishes it. A group is declared in the markup:
+ *      data-liquid-group="aria-selected"   the top bar tabs (glass pill, lensed on Chromium)
+ *      data-liquid-group="aria-pressed"    the filter rows (frosted pill, no lens)
+ *    The pill follows the attribute (a MutationObserver), so clicks, keys, hash routes,
+ *    back/forward, filter resets and the first paint all go through one path.
+ * 2. Press. Standalone buttons and links (.heart, .pill-link, .load-more, .back, sign-in)
+ *    squish on press and spring back past rest on release; with a mouse they also swell a
+ *    little on hover, elastically. A heart that becomes liked pops.
+ * 3. Container bounce. The top bar leans toward the tab pill as it sets off (stretching on
+ *    that side), springs back past rest, and takes a small vertical squash when the pill lands.
+ *
+ * Only transform moves (translate + scale): no layout work, no new lens map per frame
+ * (glass.js builds maps from layout size). Reduced motion: pills jump, nothing bounces.
+ *
+ * The spring model is written for this site. The idea of a glass lens that travels between
+ * options and swells while it moves comes from the tabs of Liquid Glass UI by Bilal Abdullah
+ * Gursen (github.com/bilalgursen/liquid-glass, MIT); no code is copied.
+ */
+(function () {
+  "use strict";
+  if (window.__ddLiquid) return;
+
+  var root = document.documentElement;
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var fine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : { matches: true };
+  var api = { groups: [], hold: false, running: false, presses: 0, bounces: 0 };
+  window.__ddLiquid = api;
+  root.classList.add("dd-liquid");
+
+  /* ---- tunables ------------------------------------------------------------------ */
+  var LEAD_ZETA = 0.64;       /* pill leading edge: stiff, one soft overshoot */
+  var TRAIL_ZETA = 0.82;      /* pill trailing edge: soft, follows */
+  var TRAIL_RATIO = 0.6;      /* trailing stiffness as a share of the leading one */
+  var MAX_STRETCH = 1.55;     /* the pill never gets wider than this x its resting width */
+  var STRETCH_THIN = 0.22;    /* height lost per unit of stretch */
+  var SQUASH_Q = 10;          /* arrival impulse: squash velocity per (arrival px/s / pill width) */
+  var PRESS_X = 0.035, PRESS_Y = 0.09;            /* pill press squish */
+
+  var BTN_PRESS_X = 0.04, BTN_PRESS_Y = 0.10;     /* button press squish (x, y share) */
+  var BTN_HOVER = 0.03;                           /* button hover swell */
+  var BTN_RELEASE_ZETA = 0.36;                    /* release springs past rest: about 30% back */
+  var HEART_POP = 22;                             /* a new like: outward kick, press units/s */
+
+  var BAR_OMEGA = 15, BAR_ZETA = 0.4;             /* top bar lean spring: ~30% overshoot, ~0.75s */
+  var BAR_KICK = 16;                              /* lean velocity at a full-width tab jump */
+  var BAR_SHIFT = 4;                              /* px of lean at b = 1 */
+  var BAR_STRETCH = 0.016, BAR_THIN = 0.03;       /* bar scale at b = 1: 1.6% wider, 3% flatter */
+  var BAR_LAND = 0.45, BAR_SQUASH_Y = 0.03;       /* landing squash: share of the pill's, and its depth */
+
+  function tokenMs(name, fallback) {
+    var v = parseFloat(getComputedStyle(root).getPropertyValue(name));
+    return v > 0 ? v : fallback;
+  }
+  var cfg;
+  function readTokens() {
+    var T = tokenMs("--dur-tab", 520) / 1000;
+    var TP = tokenMs("--dur-tab-press", 160) / 1000;
+    var wl = 4.6 / (LEAD_ZETA * T);
+    cfg = { wl: wl, wt: wl * TRAIL_RATIO, wq: 22, zq: 0.34, wp: 4.6 / (0.7 * TP), zp: 0.7 };
+  }
+  readTokens();
+
+  /* analytic damped spring; s = {x, v} */
+  function spring(s, target, omega, zeta, dt) {
+    var d = s.x - target, e, c, n;
+    if (zeta >= 0.9995) {
+      var b = s.v + omega * d;
+      e = Math.exp(-omega * dt);
+      s.x = target + (d + b * dt) * e;
+      s.v = (s.v - omega * b * dt) * e;
+    } else {
+      var wd = omega * Math.sqrt(1 - zeta * zeta), zo = zeta * omega;
+      var k = (s.v + zo * d) / wd;
+      e = Math.exp(-zo * dt); c = Math.cos(wd * dt); n = Math.sin(wd * dt);
+      s.x = target + e * (d * c + k * n);
+      s.v = e * ((k * wd - zo * d) * c - (zo * k + d * wd) * n);
+    }
+  }
+  function still(s, target, eps) { return Math.abs(s.x - target) < eps && Math.abs(s.v) < eps * 12; }
+
+  /* ---- one frame loop for everything that moves ------------------------------------ */
+  var active = new Set(), raf = 0, last = 0;
+  function step(dt) {
+    var steps = Math.ceil(dt / 0.008), h = dt / steps;
+    active.forEach(function (a) { if (a.step(dt, steps, h)) active["delete"](a); });
+    api.running = active.size > 0;
+    return !api.running;
+  }
+  function frame(t) {
+    var dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
+    if (api.hold) { raf = requestAnimationFrame(frame); return; }   /* tests step it by hand */
+    if (step(dt)) { raf = 0; return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function wake(a) {
+    active.add(a); api.running = true;
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  api.advance = function (dt) { return step(dt); };
+
+  /* ---- 3. container bounce (the top bar) ------------------------------------------ */
+  function Bounce(el) {
+    var B = { x: 0, v: 0 }, S = { x: 0, v: 0 };
+    var self = { el: el, peak: 0 };
+    function paint() {
+      var b = Math.max(-1.3, Math.min(1.3, B.x)), s = Math.max(-1, Math.min(1.5, S.x)), a = Math.abs(b);
+      if (a < 0.0005 && Math.abs(s) < 0.0005) { el.style.transform = ""; el.style.transformOrigin = ""; return; }
+      var sx = (1 + BAR_STRETCH * a) * (1 + 0.3 * BAR_SQUASH_Y * s);
+      var sy = (1 - BAR_THIN * a) * (1 - BAR_SQUASH_Y * s);
+      /* stretch toward the pill: the far side is the anchor */
+      el.style.transformOrigin = (b >= 0 ? "0%" : "100%") + " 50%";
+      el.style.transform = "translate3d(" + (BAR_SHIFT * b).toFixed(2) + "px,0,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      if (a > self.peak) self.peak = a;
+    }
+    self.step = function (dt, steps, h) {
+      for (var i = 0; i < steps; i++) { spring(B, 0, BAR_OMEGA, BAR_ZETA, h); spring(S, 0, 20, 0.4, h); }
+      var rest = still(B, 0, 0.002) && still(S, 0, 0.002);
+      if (rest) { B.x = B.v = S.x = S.v = 0; }
+      paint();
+      return rest;
+    };
+    self.kick = function (dir, share) {
+      if (reduce.matches) return;
+      B.v += dir * BAR_KICK * Math.max(0.35, Math.min(1, share)); api.bounces++; wake(self);
+    };
+    self.land = function (q) { if (reduce.matches) return; S.v += BAR_LAND * q; wake(self); };
+    self.reset = function () { B.x = B.v = S.x = S.v = 0; paint(); active["delete"](self); };
+    return self;
+  }
+
+  /* ---- 1. liquid groups -------------------------------------------------------------- */
+  function Group(box) {
+    var attr = box.getAttribute("data-liquid-group") || "aria-pressed";
+    var isTabs = attr === "aria-selected";
+    var itemSel = isTabs ? '[role="tab"]' : "button";
+    var pill = document.createElement("span");
+    pill.className = isTabs ? "tab-pill lq-pill" : "lq-pill";
+    pill.setAttribute("aria-hidden", "true");
+    box.insertBefore(pill, box.firstChild);
+    box.classList.add("has-pill");
+    var bar = isTabs && box.closest(".topbar-inner") ? Bounce(box.closest(".topbar-inner")) : null;
+
+    var st = { box: box, attr: attr, moves: 0, frames: 0, snaps: 0, peakStretch: 1, peakSquash: 0, target: "", bar: bar };
+    var L = { x: 0, v: 0 }, R = { x: 0, v: 0 }, Y = { x: 0, v: 0 }, Q = { x: 0, v: 0 }, P = { x: 0, v: 0 };
+    var pressTarget = 0, goal = { l: 0, r: 0, w: 0, h: 0, top: 0 }, baseW = 0, baseH = 0;
+    var dir = 1, placed = false, arrived = true, selected = null, boxW = 0, slackL = 4, slackR = 4;
+
+    function items() { return Array.prototype.filter.call(box.querySelectorAll(itemSel), function (b) { return b.parentNode === box; }); }
+    function current() { return items().filter(function (b) { return b.getAttribute(attr) === "true"; })[0] || null; }
+    function measure(btn) {
+      boxW = box.clientWidth;
+      slackR = isTabs ? Math.max(0, (parseFloat(getComputedStyle(box.parentNode).paddingRight) || 0) - 2) : 4;
+      goal.l = btn.offsetLeft; goal.w = btn.offsetWidth; goal.r = goal.l + goal.w;
+      goal.h = btn.offsetHeight; goal.top = btn.offsetTop;
+    }
+    function sizePill() {
+      pill.style.width = goal.w + "px"; pill.style.height = goal.h + "px";
+      baseW = goal.w; baseH = goal.h;
+    }
+    function paint() {
+      /* options can differ in width: stretch is measured against the wider of the two ends */
+      var w = Math.max(1, R.x - L.x), stretch = w / Math.max(baseW, goal.w, 1);
+      var sx = w / baseW, sy = 1 - STRETCH_THIN * Math.max(0, stretch - 1);
+      var q = Math.max(-1.2, Math.min(1.2, Q.x));
+      sx *= 1 + 0.05 * q; sy *= 1 - 0.10 * q;
+      var p = Math.max(-0.2, Math.min(1.2, P.x));
+      sx *= 1 - PRESS_X * p; sy *= 1 - PRESS_Y * p;
+      var cx = L.x + (w - w * (1 - PRESS_X * p)) / 2;
+      /* the squash widens it too: keep the right edge inside the rim as well */
+      var maxR = boxW + slackR;
+      if (cx + baseW * sx > maxR && maxR > cx) sx = (maxR - cx) / baseW;
+      pill.style.transform = "translate3d(" + cx.toFixed(2) + "px," + Y.x.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      if (stretch > st.peakStretch) st.peakStretch = stretch;
+      if (q > st.peakSquash) st.peakSquash = q;
+    }
+    function snap() {
+      active["delete"](st);
+      L.x = goal.l; R.x = goal.r; Y.x = goal.top; L.v = R.v = Y.v = Q.x = Q.v = P.x = P.v = 0; pressTarget = 0;
+      sizePill(); paint();
+      if (bar) bar.reset();
+      if (goal.w > 0) { pill.classList.add("is-placed"); placed = true; } else { pill.classList.remove("is-placed"); placed = false; }
+      arrived = true; st.snaps++;
+    }
+    st.step = function (dt, steps, h) {
+      st.frames++;
+      var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R;
+      var lg = dir > 0 ? goal.r : goal.l, tg = dir > 0 ? goal.l : goal.r;
+      var prevSide = Math.sign(lead.x - lg);
+      for (var i = 0; i < steps; i++) {
+        spring(lead, lg, cfg.wl, LEAD_ZETA, h);
+        spring(trail, tg, cfg.wt, TRAIL_ZETA, h);
+        spring(Y, goal.top, cfg.wl, 0.8, h);
+        spring(Q, 0, cfg.wq, cfg.zq, h);
+        spring(P, pressTarget, cfg.wp, cfg.zp, h);
+      }
+      var vLead = Math.abs(lead.v);
+      if (L.x < -slackL) { L.x = -slackL; if (L.v < 0) L.v = 0; }
+      if (R.x > boxW + slackR) { R.x = boxW + slackR; if (R.v > 0) R.v = 0; }
+      var maxW = Math.max(baseW, goal.w) * MAX_STRETCH, w = R.x - L.x;
+      if (w > maxW) { var ex = w - maxW; if (dir > 0) L.x += ex; else R.x -= ex; }
+      var side = Math.sign(lead.x - lg);
+      if (!arrived && prevSide !== 0 && side !== prevSide) {
+        arrived = true;
+        var q = Math.min(60, vLead / Math.max(1, baseW) * SQUASH_Q);
+        Q.v += q;
+        if (bar) bar.land(q / 10);
+      }
+      paint();
+      var rest = Math.abs(L.x - goal.l) < 0.05 && Math.abs(R.x - goal.r) < 0.05 && Math.abs(L.v) < 0.5 && Math.abs(R.v) < 0.5 &&
+        Math.abs(Y.x - goal.top) < 0.05 && Math.abs(Y.v) < 0.5 &&
+        still(Q, 0, 0.004) && still(P, pressTarget, 0.004);
+      if (rest) {
+        L.x = goal.l; R.x = goal.r; Y.x = goal.top; Q.x = 0; P.x = pressTarget;
+        if (Math.abs(goal.w - baseW) > 0.5 || Math.abs(goal.h - baseH) > 0.5) sizePill();
+        paint();
+      }
+      return rest;
+    };
+    function moveTo(btn) {
+      if (!btn) { selected = null; pill.classList.remove("is-placed"); placed = false; return; }
+      selected = btn; st.target = btn.getAttribute("data-tab") || btn.textContent.trim();
+      measure(btn);
+      if (!placed || reduce.matches || document.visibilityState === "hidden" || goal.w === 0) { snap(); return; }
+      var toC = (goal.l + goal.r) / 2, fromC = (L.x + R.x) / 2;
+      if (Math.abs(toC - fromC) < 0.5 && Math.abs(goal.w - (R.x - L.x)) < 0.5 && Math.abs(goal.top - Y.x) < 0.5) return;
+      dir = toC >= fromC ? 1 : -1;
+      arrived = false; st.moves++;
+      if (bar) bar.kick(dir, Math.abs(toC - fromC) / Math.max(1, boxW * 0.5));
+      wake(st);
+    }
+    st.moveTo = moveTo;
+    st.sync = function () { var b = current(); if (b !== selected) moveTo(b); };
+    st.remeasure = function () { var b = current(); selected = b; if (!b) { moveTo(null); return; } measure(b); snap(); };
+
+    new MutationObserver(function () { st.sync(); })
+      .observe(box, { attributes: true, attributeFilter: [attr], subtree: true });
+
+    /* tabs: start on the click itself, ahead of the view transition's callback */
+    if (isTabs) box.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(itemSel);
+      if (b && b.parentNode === box) moveTo(b);
+    }, true);
+
+    function release() { if (pressTarget) { pressTarget = 0; if (!reduce.matches && placed) wake(st); } }
+    box.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest && e.target.closest(itemSel);
+      if (reduce.matches || !placed || !b || b.parentNode !== box) return;
+      pressTarget = 1; wake(st);
+    });
+    window.addEventListener("pointerup", release, { passive: true });
+    window.addEventListener("pointercancel", release, { passive: true });
+    box.addEventListener("dragstart", release);
+
+    /* tabs keyboard: roving focus with arrows, Home and End (activation follows focus) */
+    if (isTabs) box.addEventListener("keydown", function (e) {
+      var k = e.key;
+      if (k !== "ArrowRight" && k !== "ArrowLeft" && k !== "Home" && k !== "End") return;
+      var list = items(), i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      var n = k === "Home" ? 0 : k === "End" ? list.length - 1 : (i + (k === "ArrowRight" ? 1 : -1) + list.length) % list.length;
+      e.preventDefault(); list[n].focus(); list[n].click();
+    });
+
+    /* resize, fonts, zoom, a hidden panel becoming visible: re-measure and jump */
+    if (window.ResizeObserver) new ResizeObserver(function () { st.remeasure(); }).observe(box);
+    return st;
+  }
+
+  /* ---- 2. press and hover on standalone controls -------------------------------------- */
+  var PRESS_SEL = ".heart, .pill-link, .load-more, .back, .dd-auth a.btn-primary";
+  var presses = new WeakMap();
+  function Press(el) {
+    var P = { x: 0, v: 0 }, H = { x: 0, v: 0 }, pt = 0, ht = 0;
+    var self = { el: el };
+    el.classList.add("lq-press");
+    function paint() {
+      var p = Math.max(-0.5, Math.min(1.2, P.x)), h = Math.max(-0.5, Math.min(1.5, H.x));
+      if (Math.abs(p) < 0.0005 && Math.abs(h) < 0.0005) { el.style.transform = ""; return; }
+      var s = 1 + BTN_HOVER * h;
+      el.style.transform = "scale(" + (s * (1 - BTN_PRESS_X * p)).toFixed(4) + "," + (s * (1 - BTN_PRESS_Y * p)).toFixed(4) + ")";
+    }
+    self.step = function (dt, steps, h) {
+      for (var i = 0; i < steps; i++) {
+        spring(P, pt, pt ? cfg.wp : 26, pt ? cfg.zp : BTN_RELEASE_ZETA, h);
+        spring(H, ht, 16, 0.42, h);
+      }
+      var rest = still(P, pt, 0.002) && still(H, ht, 0.002);
+      if (rest) { P.x = pt; P.v = 0; H.x = ht; H.v = 0; }
+      paint();
+      return rest;
+    };
+    self.press = function (on) { if (pt === on) return; pt = on; if (on) api.presses++; wake(self); };
+    self.hover = function (on) { if (ht === on) return; ht = on; wake(self); };
+    self.pop = function () { P.v -= HEART_POP; wake(self); };
+    return self;
+  }
+  function pressFor(target) {
+    if (reduce.matches || !target || !target.closest) return null;
+    var el = target.closest(PRESS_SEL);
+    if (!el || el.disabled) return null;
+    var p = presses.get(el);
+    if (!p) { p = Press(el); presses.set(el, p); }
+    return p;
+  }
+  var down = null;
+  function up() { if (down) { down.press(0); down = null; } }
+  document.addEventListener("pointerdown", function (e) {
+    if (e.button > 0) return;
+    var p = pressFor(e.target); if (p) { down = p; p.press(1); }
+  }, { passive: true });
+  window.addEventListener("pointerup", up, { passive: true });
+  window.addEventListener("pointercancel", up, { passive: true });
+  document.addEventListener("dragstart", up);
+  /* keyboard gets the same squish: Space and Enter on buttons, Enter on links */
+  document.addEventListener("keydown", function (e) {
+    if (e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+    var p = pressFor(e.target);
+    if (!p || p.el !== e.target || (e.key === " " && p.el.tagName === "A")) return;
+    down = p; p.press(1);
+    if (p.el.tagName === "A" || e.key === "Enter") setTimeout(up, 90);
+  });
+  document.addEventListener("keyup", function (e) { if (e.key === " ") up(); });
+  document.addEventListener("pointerover", function (e) {
+    if (e.pointerType !== "mouse" || !fine.matches) return;
+    var p = pressFor(e.target);
+    if (p && !(e.relatedTarget && p.el.contains(e.relatedTarget))) p.hover(1);
+  }, { passive: true });
+  document.addEventListener("pointerout", function (e) {
+    if (!e.target.closest) return;
+    var el = e.target.closest(PRESS_SEL), p = el && presses.get(el);
+    if (p && !(e.relatedTarget && el.contains(e.relatedTarget))) p.hover(0);
+  }, { passive: true });
+  /* a heart turning liked pops outward */
+  new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      var el = m.target;
+      if (!el.classList || !el.classList.contains("heart")) return;
+      var was = (m.oldValue || "").split(/\s+/).indexOf("is-liked") >= 0;
+      if (!was && el.classList.contains("is-liked")) { var p = pressFor(el); if (p && !document.hidden) p.pop(); }
+    });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true });
+
+  /* ---- start --------------------------------------------------------------------------- */
+  function init() {
+    document.querySelectorAll("[data-liquid-group]").forEach(function (box) {
+      if (box.__ddLiquid) return;
+      box.__ddLiquid = true;
+      var g = Group(box);
+      api.groups.push(g);
+      g.remeasure();
+    });
+    var tabs = api.groups.filter(function (g) { return g.attr === "aria-selected"; })[0];
+    if (tabs) {
+      /* the v15 test hooks */
+      window.__ddTabs = tabs;
+      tabs.advance = api.advance;
+      Object.defineProperty(tabs, "hold", { get: function () { return api.hold; }, set: function (v) { api.hold = v; } });
+      Object.defineProperty(tabs, "running", { get: function () { return active.has(tabs); } });
+    }
+  }
+  function remeasureAll() { api.groups.forEach(function (g) { g.remeasure(); }); }
+  window.addEventListener("resize", remeasureAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasureAll, function () {});
+  if (reduce.addEventListener) reduce.addEventListener("change", function () {
+    if (!reduce.matches) return;
+    remeasureAll();
+    active.forEach(function (a) { if (a.el) { a.el.style.transform = ""; a.el.style.transformOrigin = ""; } });
+    active.clear();
+  });
+  api.remeasure = remeasureAll;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

@@ -1,6 +1,6 @@
 # Design system
 
-Design Digest uses one hand-written stylesheet, `public/theme.css`, with no build step and no framework. Pages are static HTML plus five small scripts: `halftone.js` (the background field), `glass.js` (the refraction lens and rim light), `tabs.js` (the glass tab indicator, home page only), `report.js` (hearts on report pages) and the inline script on the home page. Assets are cache-busted with a `?v=N` query; bump it in every page, `src/worker.js` and `scripts/scrub-public-copy.py` whenever any of them changes.
+Design Digest uses one hand-written stylesheet, `public/theme.css`, with no build step and no framework. Pages are static HTML plus five small scripts: `halftone.js` (the background field), `glass.js` (the refraction lens and rim light), `liquid.js` (liquid motion: the selection pills, button press squish and the top bar bounce; every page), `report.js` (hearts on report pages) and the inline script on the home page. Assets are cache-busted with a `?v=N` query; bump it in every page, `src/worker.js` and `scripts/scrub-public-copy.py` whenever any of them changes.
 
 ## File map
 
@@ -27,7 +27,7 @@ Design Digest uses one hand-written stylesheet, `public/theme.css`, with no buil
 | Space | `--space-1..8` = 4, 8, 12, 16, 24, 32, 48, 64 px; `--space-4h` 20px is the card inset |
 | Radius | `--radius-xs 8`, `-sm 12`, `-md 16`, `-lg 22`, `-card 20`, `-pill 999`. Concentric rule: inner radius = outer radius minus inset (liked-card thumbnail = 20 - 12 = 8; tab = bar 22 - bar inset). |
 | Type | `--fs-2xs..2xl` = 11, 12, 13, 14, 15, 17, 20, 28 px |
-| Motion | `--ease`, `--ease-out`, `--dur-fast 120ms`, `--dur-base 180ms`, `--dur-enter 360ms`, `--stagger 45ms`, `--dur-view 180ms` |
+| Motion | `--ease`, `--ease-out`, `--ease-spring` (6% overshoot), `--dur-fast 120ms`, `--dur-base 180ms`, `--dur-spring 560ms`, `--dur-enter 520ms`, `--stagger 45ms`, `--dur-view 180ms`, `--dur-tab 520ms`, `--dur-tab-press 160ms` |
 | Layout and controls | `--measure 760px`, `--measure-text 72ch`, `--pill-h 32px` (44px on coarse pointers), `--bar-inset`, `--focus-ring` (2px focus outline) |
 | Z-index | `--z-base 0` field, `--z-content 1`, `--z-float 20`, `--z-chrome 40` |
 
@@ -59,20 +59,20 @@ Measured (headless Chromium, software rendering, an upper bound): lens on, 100 m
 
 ### Tab indicator
 
-One glass pill (`.tab-pill`, made by `public/tabs.js`) sits behind the selected tab in the top bar. It is a second glass layer over the bar's: the same rim line, tint and shadow, and on Chromium the same lens through `glass.js` (outside the 6-element cap). To make that possible the bar's own glass moved to `.topbar-inner::before` (`z-index: -1`): an element with `backdrop-filter` is a backdrop root, so a pill inside it could only see the bar, never the field. This is the one exception to "no glass on glass".
+One glass pill (`.tab-pill`, made by `public/liquid.js`) sits behind the selected tab in the top bar. It is a second glass layer over the bar's: the same rim line, tint and shadow, and on Chromium the same lens through `glass.js` (inside the 6-element cap, right after the bar). To make that possible the bar's own glass moved to `.topbar-inner::before` (`z-index: -1`): an element with `backdrop-filter` is a backdrop root, so a pill inside it could only see the bar, never the field. This is the one exception to "no glass on glass".
 
 Motion, on a switch: the pill's left and right edges are separate springs. The edge in the direction of travel is stiff and leads, the other is softer and follows, so the pill stretches (capped at 1.55x its width, and thinner as it stretches: 22% of height per unit of stretch). When the leading edge first reaches its target the pill squashes (up to 10% of its height) and settles with a soft overshoot (damping 0.64, about 7%). The overshoot is held inside the bar's rim. A press squishes it (height -9%, width -3.5%) on a spring. Everything moves with `transform` only, so there is no layout work, and the lens map is built once for the pill's resting size (from `offsetWidth`, never the painted box): the stretch scales it, and a resize costs one small map (about 2 ms).
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--dur-tab` | 520ms | Settle time of the leading edge; `tabs.js` derives the spring stiffness from it (trailing edge 0.6x). |
-| `--dur-tab-press` | 160ms | Settle time of the press squish. |
+| `--dur-tab` | 520ms | Settle time of the leading edge; `liquid.js` derives the spring stiffness from it (trailing edge 0.6x). Every liquid pill uses it. |
+| `--dur-tab-press` | 160ms | Settle time of the press squish (pills and buttons). |
 
 Sync: the pill follows `aria-selected` through one MutationObserver, so clicks, arrow keys (roving tabindex; Left, Right, Home, End move focus and activate), hash routes, back and forward all take the same path. A click also starts the move immediately, ahead of the view transition's update callback, so the pill and the page cross-fade run together (the pill is part of the root snapshot, so the old pill fades while the live one travels). The first paint has no animation: the pill is `visibility: hidden` until placed. Resize, font load and zoom re-measure and jump.
 
 Fallbacks: not Chromium, a coarse pointer or width up to 640px gives the same pill with a 2px frost instead of the lens (the bar fits one row at 390px, tabs 44px tall). Reduced motion: the pill jumps, no stretch, no squash, no press. Reduced transparency or no `backdrop-filter`: a flat `--accent-soft` pill, no rim. Without JavaScript the selected tab keeps its flat `--accent-soft` fill. Selected tab count text is lifted to 86% white on the pill; labels on the pill measure white 7.7:1 and count text 5.6:1 at the 95th percentile with the lens on (13:1 and 9.4:1 with frost only), in a measurement of the label area at 1400 and 820px.
 
-The motion idea (a glass lens that travels between options and swells while it moves) comes from the tabs of Liquid Glass UI (MIT); the two-edge spring model is this site's own. The tested standalone version is step 3 of the liquid glass effects guide.
+The motion idea (a glass lens that travels between options and swells while it moves) comes from the tabs of Liquid Glass UI (MIT); the two-edge spring model is this site's own. Tested standalone versions are steps 3 (tab indicator) and 4 (liquid groups, press, container bounce) of the liquid glass effects guide.
 
 Rules:
 
@@ -92,7 +92,24 @@ Rules:
 
 ## Motion
 
-Only opacity and transform move, so nothing shifts layout (the tab pill included). Entrance (`dd-rise`, 8px, `--dur-enter`) staggers headings then up to 8 cards by `--stagger`, and runs on first load and on tab switch (class `.is-entering` on the panel, set by the home script), not when search results re-render. Hover lifts report cards 2px and brightens the rim; press scales controls to .97 to .995. Opening a report and going back use cross-document view transitions (`@view-transition { navigation: auto; }`), and switching tabs uses `document.startViewTransition` when available; both are a root cross-fade of `--dur-view`, so the glass keeps its backdrop in both snapshots. Without view transitions the entrance animation runs instead. Reduced motion removes all of it.
+Only opacity and transform move, so nothing shifts layout. The moving parts are springs: `liquid.js` steps analytic damped springs in one frame loop, and CSS uses `--ease-spring`, a damped spring (damping ratio 0.66, about 6% overshoot) sampled into `linear()` (older engines get `--ease-out`). Tasteful, not jelly: every overshoot is a few percent.
+
+**Liquid groups.** Any set of sibling options with a selected state is marked `data-liquid-group` with the attribute it follows, and gets one pill behind the selected option that travels as a liquid (the two-edge spring of the tab indicator above: stretches up to 1.55x the wider end, squashes on arrival, a press squishes it; it also moves vertically when a row wraps):
+
+| Group | Attribute | Pill |
+| --- | --- | --- |
+| Top bar tabs (Reports, Library, Liked) | `aria-selected` | `.tab-pill`, glass, lensed on Chromium |
+| Reports Type and Section, Library Section, Liked Section and Sort filter rows | `aria-pressed` | `.lq-pill`, frost only (2px blur, `--accent-soft` tint): the lens budget stays at 6 |
+
+The pill follows the attribute through a MutationObserver, so clicks, keys, filter resets and the first paint take one path. A row inside a hidden panel is placed when the panel appears (a ResizeObserver re-measures it). The selected filter keeps its text colour; its own fill and border give way to the pill.
+
+**Press.** Hearts (home and report pages), Repo and guide links (`.pill-link`), Load more, Back and the sign-in pill squish on press (96% wide, 90% high, settles in `--dur-tab-press`) and spring back past rest on release (stiffness 26/s, damping 0.36: about a 2% overshoot), from the pointer or from Enter and Space. With a mouse (`hover: hover` and `pointer: fine`) they swell 3% on hover, elastically (damping 0.42). A heart that becomes liked pops outward. Their CSS transitions skip `transform` (class `.lq-press`) so the spring owns it.
+
+**Container bounce.** The top bar (`.topbar-inner`) leans toward the tab pill as it sets off: a spring (stiffness 15/s, damping 0.4, so it swings back about 30% and settles in about 0.75s) kicked at 16/s for a jump across half the bar or more (35% minimum), drawn as 4px of lean and up to 1.6% wider and 3% flatter, anchored on the far side so it stretches toward the pill. When the pill's leading edge lands the bar takes a small vertical squash (up to 3%). Cards lift 3px on hover on the spring (`--dur-spring` 560ms) and sink to 98.5% on press; entrance (`dd-rise`: up 14px from 97% scale, `--dur-enter` 520ms on `--ease-spring`) staggers headings then up to 8 cards by `--stagger`, and runs on first load and on tab switch (class `.is-entering` on the panel), not when search results re-render.
+
+Opening a report and going back use cross-document view transitions (`@view-transition { navigation: auto; }`), and switching tabs uses `document.startViewTransition` when available; both are a root cross-fade of `--dur-view`, so the glass keeps its backdrop in both snapshots. The tab pill starts moving on the click, ahead of the transition's callback. Without view transitions the entrance animation runs instead.
+
+Reduced motion removes all of it: pills jump, nothing squishes, bounces, lifts or rises. Coarse pointers keep the pills and press squish (no hover swell). `window.__ddLiquid` exposes the springs for tests (`hold`, `advance(dt)`); `window.__ddTabs` is the tab group.
 
 Focus: one 2px `--focus-ring` outline with a 2px offset (inset on tabs). Touch: controls are 44px high on coarse pointers.
 

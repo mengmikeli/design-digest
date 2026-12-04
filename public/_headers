@@ -20,7 +20,7 @@
   Cache-Control: public, max-age=3600
 /glass.js
   Cache-Control: public, max-age=3600
-/tabs.js
+/liquid.js
   Cache-Control: public, max-age=3600
 /llms.txt
   Content-Type: text/plain; charset=utf-8

@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
-  <link rel="stylesheet" href="/theme.css?v=15">
-  <script src="/halftone.js?v=15" defer></script>
-  <script src="/glass.js?v=15" defer></script>
-  <script src="/tabs.js?v=15" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=16">
+  <script src="/halftone.js?v=16" defer></script>
+  <script src="/glass.js?v=16" defer></script>
+  <script src="/liquid.js?v=16" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/">Design Digest</a>
-      <div class="tabs" role="tablist" aria-label="Sections">
+      <div class="tabs" role="tablist" aria-label="Sections" data-liquid-group="aria-selected">
         <button type="button" class="tab" role="tab" id="tab-reports" data-tab="reports" aria-controls="panel-reports" aria-selected="false">
           <span class="tab-label">Reports</span>
           <span class="tab-badge" id="reports-badge" hidden>New</span>
@@ -55,14 +55,14 @@
       <h2>Reports</h2>
       <p class="summary">Weekly editions and ad hoc reports, newest first.</p>
       <div class="filters">
-        <div class="filter-group" role="group" aria-label="Type">
+        <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Type">
           <span class="filter-label">Type</span>
           <button type="button" class="filter" data-filter="type" data-value="all" aria-pressed="true">All</button>
           <button type="button" class="filter" data-filter="type" data-value="daily" aria-pressed="false">Daily</button>
           <button type="button" class="filter" data-filter="type" data-value="weekly" aria-pressed="false">Weekly</button>
           <button type="button" class="filter" data-filter="type" data-value="adhoc" aria-pressed="false">Ad hoc</button>
         </div>
-        <div class="filter-group" role="group" aria-label="Section">
+        <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
           <span class="filter-label">Section</span>
           <button type="button" class="filter" data-filter="section" data-value="all" aria-pressed="true">All</button>
           <button type="button" class="filter" data-filter="section" data-value="web" aria-pressed="false">Web</button>
@@ -82,7 +82,7 @@
           <input id="library-search" class="search" type="search" placeholder="Title, creator, summary, tag, or code" autocomplete="off">
         </div>
         <div class="filters">
-          <div class="filter-group" role="group" aria-label="Section">
+          <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
             <span class="filter-label">Section</span>
             <button type="button" class="filter" data-library-filter="section" data-value="all" aria-pressed="true">All</button>
             <button type="button" class="filter" data-library-filter="section" data-value="web" aria-pressed="false">Web &amp; Front-End</button>
@@ -109,14 +109,14 @@
           <input id="liked-search" class="search" type="search" placeholder="Title, creator, tag, or code" autocomplete="off">
         </div>
         <div class="filters">
-          <div class="filter-group" role="group" aria-label="Section">
+          <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
             <span class="filter-label">Section</span>
             <button type="button" class="filter" data-liked-filter="section" data-value="all" aria-pressed="true">All</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="web" aria-pressed="false">Web</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="mobile" aria-pressed="false">Mobile</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
           </div>
-          <div class="filter-group" role="group" aria-label="Sort">
+          <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Sort">
             <span class="filter-label">Sort</span>
             <button type="button" class="filter" data-liked-filter="sort" data-value="newest" aria-pressed="true">Newest</button>
             <button type="button" class="filter" data-liked-filter="sort" data-value="oldest" aria-pressed="false">Oldest</button>

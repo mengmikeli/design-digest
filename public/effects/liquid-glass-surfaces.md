@@ -1,14 +1,14 @@
 ---
 title: Frosted "liquid glass" surfaces in three tiers (CSS only)
 slug: liquid-glass-surfaces
-summary: The glass material used on this site: frosted tiers (blur, tint, highlight), a crisp light line inside the rim, an optional liquid rim lens (an SVG displacement map that pulls the background toward the centre at the edge), and a liquid glass tab indicator that stretches, squashes and settles on a spring, with fallbacks.
+summary: The glass material used on this site: frosted tiers (blur, tint, highlight), a crisp light line inside the rim, an optional liquid rim lens (an SVG displacement map that pulls the background toward the centre at the edge), a liquid glass tab indicator that stretches, squashes and settles on a spring, and the same liquid motion on filter rows, buttons, cards and the bar that holds the tabs, with fallbacks.
 pieces: (site design system)
 sources: https://x.tasteful.work/theme.css
 credit: The rim model (radial pull toward the centre, its falloff constants, light 1.5x-saturated frost, line inside the rim) follows the GlassCard of Liquid Glass UI by Bilal Abdullah Gürşen, https://github.com/bilalgursen/liquid-glass (MIT), and the tab indicator takes the idea of a glass lens that travels between options and swells while it moves from its tabs. Reimplemented here as an SVG filter and a two-edge spring; no code copied.
 requires: backdrop-filter for the frost (all current browsers). The refraction lens needs Chromium (backdrop-filter with an SVG url()); other browsers keep the frost.
 ---
 
-# Liquid glass surfaces: frost, rim, refraction lens and tab indicator
+# Liquid glass surfaces: frost, rim, refraction lens, tab indicator and liquid motion
 
 ## What it looks like
 
@@ -297,11 +297,171 @@ Add this to the file from step 1 and 2 (CSS in the `<style>`, markup in the `<bo
 </script>
 ```
 
-The site's own version is `public/tabs.js`: the same model, with the settle times read from the `--dur-tab` and `--dur-tab-press` tokens, the overshoot kept inside the bar, a click handler that starts the move before a view transition begins, and a hook (`window.__ddTabs`) the tests use to step the spring by hand.
+The site's own version is in `public/liquid.js` (step 4): the same model, with the settle times read from the `--dur-tab` and `--dur-tab-press` tokens, the overshoot kept inside the bar, a click handler that starts the move before a view transition begins, and a hook (`window.__ddTabs`) the tests use to step the spring by hand.
 
 Lens notes: give the pill the step 2 treatment by leaving `.tab-pill` in the selector (the script above does). `glass.js` builds the map for the pill's resting size from its layout size (`offsetWidth`), so the stretch, squash and press transforms never ask for a new map, and a resize costs one small map (about 2 ms). The map is stretched with the pill, so the rim band is a little wider along the direction of travel while it moves, which reads as the glass thinning.
 
 Feel, by number: leading edge settles in `--dur-tab` (520ms) with a damping ratio of 0.64 (about 7% overshoot), trailing edge at 0.6x the stiffness with a ratio of 0.82, the pill is never more than 1.55x its width while it travels, loses 22% of its height per unit of stretch, squashes by up to 10% of its height on arrival and by 9% of its height (3.5% of its width) while pressed. Over an adjacent tab it stretches to about 1.4x; over two tabs it reaches the cap.
+
+## Step 4: liquid groups, button press and a bouncy container
+
+The same liquid, used more widely. Any row of options with a selected state (a filter row, a segmented control) gets one pill that travels between options the way the tab pill does. Standalone buttons squish when pressed and spring back a little past rest when released, and swell slightly under a mouse. The bar that holds the tabs leans toward the pill as it sets off, stretching on that side, then swings back past rest and settles. Cards lift on a spring.
+
+Four rules keep it tasteful:
+
+1. **Everything moves with `transform`.** No layout work, no layout shift, and glass maps (step 2) are never redrawn: they come from layout size.
+2. **Small numbers.** The bar stretches at most about 1.6% of its width and 3% of its height and leans 4px; buttons squish to 96% x 90% and overshoot about 2% on release; cards overshoot about 6%.
+3. **The selected state is the attribute.** The group pill follows `aria-pressed`, so code that resets a filter moves the pill too. Keyboard users get the same squish on Enter and Space.
+4. **Reduced motion: nothing bounces.** Pills jump, buttons and the bar stay still, cards do not lift.
+
+Filter pills stay frosted (no lens): keep the lens for the few large surfaces (step 2 caps it at 6). Add this to the file from steps 1 to 3 (CSS in the `<style>`, markup in the `<body>`, the script after the step 3 script):
+
+```html
+<style>
+  .seg { position: relative; display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 8px; }
+  .seg button, .press { min-height: 32px; padding: 0 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 999px; background: transparent;
+    color: #9a9aa2; font: 500 14px system-ui, sans-serif; cursor: pointer; transition: color .12s, border-color .12s; }
+  .seg button { position: relative; z-index: 1; }
+  .seg button[aria-pressed="true"] { color: #fff; border-color: transparent; }
+  .press { color: #e4e4e7; font-weight: 600; }
+  .seg button:focus-visible, .press:focus-visible { outline: 2px solid rgba(255,255,255,.78); outline-offset: 2px; }
+  .lq-pill { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; visibility: hidden; transform-origin: 0 50%; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0)), rgba(255,255,255,.10);
+    -webkit-backdrop-filter: blur(2px) saturate(140%); backdrop-filter: blur(2px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 1px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.28); }
+  .lq-pill.is-placed { visibility: visible; }
+  /* cards: a spring easing with about 6% overshoot, sampled into linear(); older engines get ease-out */
+  :root { --ease-spring: cubic-bezier(.22, 1, .36, 1); }
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root { --ease-spring: linear(0, 0.0202, 0.0732, 0.149, 0.2393, 0.3369, 0.4365, 0.5335, 0.6251, 0.7088, 0.7835, 0.8484, 0.9034, 0.9488, 0.9851, 1.0132, 1.034, 1.0484, 1.0575, 1.0621, 1.0633, 1.0617, 1.0581, 1.0532, 1.0474, 1.0412, 1.0349, 1.0288, 1.023, 1.0178, 1.0131, 1.0091, 1.0057, 1.0029, 1.0007, 0.999, 1); }
+  }
+  .card.glass-2 { transition: transform .56s var(--ease-spring); }
+  @media (hover: hover) and (pointer: fine) { .card.glass-2:hover { transform: translateY(-3px); } }
+  .card.glass-2:active { transform: scale(.985); transition-duration: .12s; }
+  @media (prefers-reduced-motion: reduce) { .card.glass-2:hover, .card.glass-2:active { transform: none; } }
+</style>
+
+<div class="seg" role="group" aria-label="Type" data-liquid-group>
+  <button type="button" aria-pressed="true">All</button>
+  <button type="button" aria-pressed="false">Daily</button>
+  <button type="button" aria-pressed="false">Weekly</button>
+  <button type="button" aria-pressed="false">Ad hoc</button>
+</div>
+<button class="press" type="button">Load more</button>
+
+<script>
+(function () {
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)"), fine = matchMedia("(hover: hover) and (pointer: fine)");
+  function spring(s, t, w, z, dt) {                    // analytic damped spring (as in step 3)
+    var d = s.x - t, wd = w * Math.sqrt(1 - z * z), zo = z * w, k = (s.v + zo * d) / wd, e = Math.exp(-zo * dt), c = Math.cos(wd * dt), n = Math.sin(wd * dt);
+    s.x = t + e * (d * c + k * n); s.v = e * ((k * wd - zo * d) * c - (zo * k + d * wd) * n);
+  }
+  function still(s, t, eps) { return Math.abs(s.x - t) < eps && Math.abs(s.v) < eps * 12; }
+  var live = new Set(), raf = 0, last = 0;             // one frame loop for everything that moves
+  function frame(t) {
+    var dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
+    var n = Math.ceil(dt / 0.008), h = dt / n;
+    live.forEach(function (a) { if (a.step(n, h)) live.delete(a); });
+    raf = live.size ? requestAnimationFrame(frame) : 0;
+  }
+  function wake(a) { live.add(a); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+  // 1. a liquid group: one pill behind the option with aria-pressed="true"
+  function group(box) {
+    var pill = document.createElement("span"); pill.className = "lq-pill"; pill.setAttribute("aria-hidden", "true"); box.insertBefore(pill, box.firstChild);
+    var WL = 4.6 / (0.64 * 0.52), L = { x: 0, v: 0 }, R = { x: 0, v: 0 }, Y = { x: 0, v: 0 }, Q = { x: 0, v: 0 }, P = { x: 0, v: 0 };
+    var g = { l: 0, r: 0, w: 0, top: 0 }, base = 1, dir = 1, placed = false, arrived = true, press = 0, sel = null, a = {};
+    var cur = function () { return box.querySelector('button[aria-pressed="true"]'); };
+    function measure(b) { g.l = b.offsetLeft; g.w = b.offsetWidth; g.r = g.l + g.w; g.top = b.offsetTop; }
+    function size() { pill.style.width = g.w + "px"; pill.style.height = sel.offsetHeight + "px"; base = g.w; }
+    function paint() {
+      var w = Math.max(1, R.x - L.x), st = w / Math.max(base, g.w), sx = w / base, sy = 1 - 0.22 * Math.max(0, st - 1);   // widths differ: stretch vs the wider end
+      var q = Math.max(-1.2, Math.min(1.2, Q.x)), p = Math.max(-0.2, Math.min(1.2, P.x));
+      sx *= (1 + 0.05 * q) * (1 - 0.035 * p); sy *= (1 - 0.10 * q) * (1 - 0.09 * p);
+      pill.style.transform = "translate3d(" + (L.x + w * 0.035 * p / 2).toFixed(2) + "px," + Y.x.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+    }
+    function snap() { live.delete(a); L.x = g.l; R.x = g.r; Y.x = g.top; L.v = R.v = Y.v = Q.x = Q.v = P.x = P.v = 0; size(); paint(); placed = g.w > 0; pill.classList.toggle("is-placed", placed); arrived = true; }
+    a.step = function (n, h) {
+      var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R, lg = dir > 0 ? g.r : g.l, tg = dir > 0 ? g.l : g.r, prev = Math.sign(lead.x - lg);
+      for (var i = 0; i < n; i++) { spring(lead, lg, WL, 0.64, h); spring(trail, tg, WL * 0.6, 0.82, h); spring(Y, g.top, WL, 0.8, h); spring(Q, 0, 22, 0.34, h); spring(P, press, 4.6 / (0.7 * 0.16), 0.7, h); }
+      var v = Math.abs(lead.v), w = R.x - L.x, max = Math.max(base, g.w) * 1.55;
+      if (w > max) { if (dir > 0) L.x += w - max; else R.x -= w - max; }
+      if (!arrived && prev && Math.sign(lead.x - lg) !== prev) { arrived = true; Q.v += Math.min(60, v / base * 10); }
+      paint();
+      var rest = Math.abs(L.x - g.l) < .05 && Math.abs(R.x - g.r) < .05 && Math.abs(L.v) + Math.abs(R.v) < 1 && Math.abs(Y.x - g.top) < .05 && still(Q, 0, .004) && still(P, press, .004);
+      if (rest) { L.x = g.l; R.x = g.r; Y.x = g.top; Q.x = 0; P.x = press; size(); paint(); }
+      return rest;
+    };
+    function go(b) {
+      if (!b || b === sel) return; sel = b; measure(b);
+      if (!placed || reduce.matches) return snap();
+      dir = (g.l + g.r) / 2 >= (L.x + R.x) / 2 ? 1 : -1; arrived = false; wake(a);
+    }
+    new MutationObserver(function () { go(cur()); }).observe(box, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
+    box.addEventListener("click", function (e) {                                  // your own filtering goes here
+      var b = e.target.closest("button"); if (!b) return;
+      box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    });
+    box.addEventListener("pointerdown", function (e) { if (!reduce.matches && placed && e.target.closest("button")) { press = 1; wake(a); } });
+    addEventListener("pointerup", function () { if (press) { press = 0; wake(a); } });
+    new ResizeObserver(function () { var b = cur(); if (b) { sel = b; measure(b); snap(); } }).observe(box);   // resize, or a hidden row shown: jump
+    sel = cur(); if (sel) { measure(sel); snap(); }
+  }
+  document.querySelectorAll("[data-liquid-group]").forEach(group);
+
+  // 2. press squish, spring release and an elastic hover for standalone buttons
+  var presses = new WeakMap(), down = null;
+  function presser(el) {
+    var P = { x: 0, v: 0 }, H = { x: 0, v: 0 }, a = { el: el, p: 0, h: 0 };
+    a.step = function (n, h) {
+      for (var i = 0; i < n; i++) { spring(P, a.p, a.p ? 41 : 26, a.p ? 0.7 : 0.36, h); spring(H, a.h, 16, 0.42, h); }   // release: zeta .36 springs past rest
+      var rest = still(P, a.p, .002) && still(H, a.h, .002), s = 1 + 0.03 * H.x;
+      el.style.transform = rest && !a.p && !a.h ? "" : "scale(" + (s * (1 - 0.04 * P.x)).toFixed(4) + "," + (s * (1 - 0.10 * P.x)).toFixed(4) + ")";
+      return rest;
+    };
+    a.set = function (k, v) { if (a[k] !== v) { a[k] = v; wake(a); } };
+    return a;
+  }
+  function find(t) {
+    var el = !reduce.matches && t.closest && t.closest(".press"); if (!el) return null;
+    if (!presses.has(el)) presses.set(el, presser(el)); return presses.get(el);
+  }
+  document.addEventListener("pointerdown", function (e) { var a = find(e.target); if (a) { down = a; a.set("p", 1); } });
+  addEventListener("pointerup", function () { if (down) { down.set("p", 0); down = null; } });
+  addEventListener("pointercancel", function () { if (down) { down.set("p", 0); down = null; } });
+  document.addEventListener("keydown", function (e) {                          // the same squish from the keyboard
+    var a = (e.key === "Enter" || e.key === " ") && !e.repeat && find(e.target); if (!a) return;
+    a.set("p", 1); setTimeout(function () { a.set("p", 0); }, 90);
+  });
+  document.addEventListener("pointerover", function (e) { var a = e.pointerType === "mouse" && fine.matches && find(e.target); if (a) a.set("h", 1); });
+  document.addEventListener("pointerout", function (e) { var a = e.target.closest && presses.get(e.target.closest(".press")); if (a && !(e.relatedTarget && a.el.contains(e.relatedTarget))) a.set("h", 0); });
+
+  // 3. the bar leans toward the tab pill as it sets off, swings back past rest and settles
+  var bar = document.querySelector(".tabbar"), tabs = bar && bar.querySelector('[role="tablist"]');
+  if (tabs) {
+    var B = { x: 0, v: 0 }, S = { x: 0, v: 0 }, b = {};
+    b.step = function (n, h) {
+      for (var i = 0; i < n; i++) { spring(B, 0, 15, 0.4, h); spring(S, 0, 20, 0.4, h); }
+      var rest = still(B, 0, .002) && still(S, 0, .002), x = B.x, ax = Math.abs(x);
+      bar.style.transformOrigin = (x >= 0 ? "0%" : "100%") + " 50%";             // the far side anchors: it stretches toward the pill
+      bar.style.transform = rest ? "" : "translate3d(" + (4 * x).toFixed(2) + "px,0,0) scale(" + ((1 + 0.016 * ax) * (1 + 0.009 * S.x)).toFixed(4) + "," + ((1 - 0.03 * ax) * (1 - 0.03 * S.x)).toFixed(4) + ")";
+      return rest;
+    };
+    tabs.addEventListener("click", function (e) {
+      var to = e.target.closest('[role="tab"]'), from = tabs.querySelector('[aria-selected="true"]');
+      if (!to || !from || to === from || reduce.matches) return;
+      var d = to.offsetLeft - from.offsetLeft, share = Math.min(1, Math.max(0.35, Math.abs(d) / (tabs.clientWidth / 2)));
+      B.v += Math.sign(d) * 16 * share; wake(b);
+      setTimeout(function () { S.v += 0.8; wake(b); }, 160);                     // a small squash about when the pill lands
+    }, true);
+  }
+})();
+</script>
+```
+
+The site's own version is `public/liquid.js`: one module for the tab pill (lensed, step 3), every filter row (marked `data-liquid-group="aria-pressed"`), the press on hearts, Repo and guide links, Load more, Back and the sign-in pill, and the top bar's lean, which it drives from the tab pill's own motion (the landing squash fires when the pill's leading edge actually arrives). Cards use the CSS above, and their entrance (rise 14px from 97% scale) uses the same spring easing.
+
+Feel, by number: bar lean spring stiffness 15/s with a damping ratio of 0.4 (about 30% swing back, settles in about 0.75s), a kick of 16/s at a jump across half the bar or more (35% minimum), 4px of lean, 1.6% wider and 3% flatter at full lean; landing squash 3% of its height. Buttons: press settles in 160ms (ratio 0.7), release springs back at 26/s with a ratio of 0.36, hover swells 3% (ratio 0.42). Cards: spring easing with a 0.66 damping ratio, 6% overshoot, over 560ms.
 
 ## Parameters to tune
 
@@ -321,6 +481,7 @@ All tiers use `saturate(140%)` for the frost, a 1px inner highlight (`inset 0 1p
 - Check contrast against the brightest part of whatever sits behind the glass, not the average. This site holds body text at 7:1 and small labels at 4.5:1 or better.
 - Measured on this site's dim field with the lens on (95th percentile of sampled pixels behind cards and the bar, at 1400, 1000 and 820px wide): body text 15:1 or better, muted text 5.9:1 or better, labels 5.2:1 or better. The field shows through the lens face, so the site lifts its label colour from `#8b8b94` to `#96969e` on lens glass; with the frost alone the original colour holds 5.0:1.
 - The lens is off for coarse pointers, small screens and reduced transparency, and on non-Chromium browsers. `prefers-reduced-transparency: reduce` falls back to a solid card. `prefers-reduced-motion: reduce` caps blur at 8px.
+- Motion (steps 3 and 4) is transform only, so it never shifts layout or moves focus rings out of place; keyboard users get the same press squish; `prefers-reduced-motion: reduce` turns every spring off (pills jump, nothing bounces or lifts).
 
 ## Performance notes
 
