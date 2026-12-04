@@ -4,24 +4,112 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tactile web craft · Design Craft, 2026-12-02</title>
-  <link rel="alternate" type="text/markdown" href="/reports/2026-12-02-tactile-web.md">
+  <style>
+    :root {
+      --bg: #000000;
+      --ink: #ffffff;
+      --dim: #8a8a8a;
+      --line: #262626;
+      --card: #0a0a0a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--sans); font-size: 16px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+    a:hover { border-bottom-color: var(--ink); }
+    .wrap { width: min(760px, calc(100% - 48px)); margin: 0 auto; padding: 36px 0 96px; }
+    .back {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em;
+      color: var(--dim); border-bottom: none; display: inline-block; margin-bottom: 20px;
+    }
+    .back:hover { color: var(--ink); }
+    .masthead {
+      background: #000; color: #fff; border: 1px solid var(--line);
+      border-radius: 16px; padding: 20px 24px; font-family: var(--mono);
+    }
+    .mast-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      font-size: 12px; line-height: 1.35; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--dim);
+    }
+    .mast-rule { height: 1px; background: var(--line); margin: 16px 0; }
+    .mast-stats { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+    .stat { min-width: 110px; }
+    .stat-label { font-size: 11px; color: var(--dim); letter-spacing: 0.06em; text-transform: uppercase; }
+    .stat-value { font-size: 15px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    h1 { font-size: 28px; font-weight: 560; letter-spacing: -0.03em; line-height: 1.2; margin: 28px 0 10px; }
+    h2 { font-size: 22px; font-weight: 560; letter-spacing: -0.02em; margin: 0 0 12px; }
+    h3 { font-size: 19px; font-weight: 560; letter-spacing: -0.02em; line-height: 1.3; margin: 0 0 12px; }
+    p { margin: 0 0 14px; }
+    .deck { color: #d4d4d4; }
+    .taught {
+      margin: 28px 0 8px; padding: 20px 22px;
+      border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+    }
+    .taught h2 { font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+    .taught ul { margin: 0; padding: 0; list-style: none; }
+    .taught li { padding: 10px 0; border-top: 1px solid var(--line); color: #d4d4d4; }
+    .taught li:first-child { border-top: 0; padding-top: 0; }
+    .block { margin-top: 48px; }
+    article.piece { margin: 36px 0 0; padding: 24px 0 8px; border-top: 1px solid var(--line); }
+    .heart-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+    .code { font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: 0.04em; }
+    .heart {
+      display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 10px;
+      background: transparent; border: 1px solid var(--line); border-radius: 8px;
+      color: var(--ink); cursor: pointer; font-family: var(--mono); font-size: 12px; line-height: 1.3;
+    }
+    .heart:hover { border-color: #525252; }
+    .heart:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+    .heart.is-liked { border-color: var(--ink); }
+    .heart.is-liked .heart-icon path { fill: var(--ink); }
+    .save-msg { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.04em; opacity: 0; transition: opacity 160ms ease; }
+    .save-msg.show { opacity: 1; }
+    .save-msg.error { color: #d4d4d4; }
+    .nd-tag {
+      display: inline-block; margin-left: 8px; padding: 2px 8px;
+      border: 1px solid var(--line); border-radius: 999px;
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--dim); font-weight: 500; vertical-align: middle;
+    }
+    figure { margin: 0 0 18px; }
+    figure img { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+    figure img:not([src]) { visibility: hidden; }
+    figcaption { margin-top: 8px; font-size: 13px; color: var(--dim); }
+    dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 0 0 18px; }
+    dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); margin: 0 0 4px; }
+    dd { margin: 0; font-size: 14px; }
+    .link-list { list-style: none; padding: 0; margin: 16px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .link-list li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-top: 1px solid var(--line); }
+    .link-list li:first-child { border-top: 0; }
+    .link-list a { border-bottom: none; font-size: 14px; }
+    .link-list a:hover { color: #d4d4d4; }
+    .link-meta { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+    footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.04em; }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 32px); padding-top: 24px; }
+      h1 { font-size: 24px; }
+      dl.props { grid-template-columns: 1fr; }
+    }
+    </style>
   <link rel="stylesheet" href="/theme.css?v=13">
   <script src="/halftone.js?v=13" defer></script>
-  <script src="/report.js?v=13" defer></script>
   <script src="/glass.js?v=13" defer></script>
+  <script src="/report.js?v=13" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="/">Design Digest</a>
-      <a class="back" href="/#reports">Back to all</a>
-    </div>
-  </header>
   <div class="wrap">
+    <a class="back" href="/#reports">Back to all</a>
     <header class="masthead">
       <div class="mast-top">
         <span>Design craft · Ad hoc</span>
-        <span>2 Dec 2026</span>
+        <span>2026-12-02</span>
       </div>
       <div class="mast-rule"></div>
       <div class="mast-stats">
@@ -68,7 +156,6 @@
           <div><dt>Engagement</dt><dd>49 likes · 22 bookmarks · 5 reposts</dd></div>
           <div><dt>Format</dt><dd>Video + live demo</dd></div>
         </dl>
-        <p class="piece-actions"><a class="pill-link" href="https://github.com/codrops/GooeyStickyMenu" target="_blank" rel="noopener noreferrer">Repo</a></p>
         <p>Codrops published a new demo: a liquid menu that sticks to the pictures and words it crosses as you scroll, pulling threads that stretch and snap, in jelly, honey, aloe and caramel.</p>
         <p>It is made with WebGL and GSAP. The live demo is at tympanus.net/Demos/GooeyStickyMenu/.</p>
         <ul class="link-list">
@@ -98,7 +185,6 @@
           <div><dt>Engagement</dt><dd>31 likes · 25 bookmarks · 2 reposts</dd></div>
           <div><dt>Format</dt><dd>Video + live demo</dd></div>
         </dl>
-        <p class="piece-actions"><a class="pill-link" href="https://github.com/codrops/InlineHoverReveals" target="_blank" rel="noopener noreferrer">Repo</a></p>
         <p>Another Codrops demo collects playful ways to reveal a picture or a note when you hover a word in a paragraph, made with GSAP and, in a few sections, WebGL.</p>
         <p>The live set is at tympanus.net/Demos/InlineHoverReveals/.</p>
         <ul class="link-list">
@@ -282,7 +368,6 @@
           <div><dt>Engagement</dt><dd>1 like · 0 bookmarks · 0 reposts</dd></div>
           <div><dt>Format</dt><dd>Video + live demo</dd></div>
         </dl>
-        <p class="piece-actions"><a class="pill-link" href="https://github.com/ttillberg/codevember-2026" target="_blank" rel="noopener noreferrer">Repo</a></p>
         <p>From the same Codrops experiments batch: a rigged hummingbird with iridescent feathers. Press F and it flies off, then comes back to its branch.</p>
         <p>Theo Tillberg (@theo_t) made it for Codevember; the live sketch is at ttillberg.github.io/codevember-2026/12/. New direction: a compact, press-to-play organic loop, in the same family as the bird-trail and Escher hearts.</p>
         <ul class="link-list">
@@ -306,5 +391,78 @@
 
     <footer>Tactile web craft · 2026-12-02</footer>
   </div>
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll("button.heart[data-code]"));
+      const codes = buttons.map(function (b) { return b.dataset.code; });
+      const total = codes.length;
+      let liked = new Set();
+      const timers = new Map();
+
+      function render() {
+        const n = codes.filter(function (c) { return liked.has(c); }).length;
+        document.getElementById("liked-count").textContent = n + " / " + total;
+        buttons.forEach(function (btn) {
+          const on = liked.has(btn.dataset.code);
+          btn.classList.toggle("is-liked", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
+          btn.querySelector(".heart-label").textContent = on ? "Hearted" : "Heart";
+        });
+      }
+
+      function flash(btn, text, isError) {
+        const row = btn.closest(".heart-row");
+        const msg = row.querySelector(".save-msg");
+        msg.hidden = false;
+        msg.textContent = text;
+        msg.classList.toggle("error", !!isError);
+        msg.classList.add("show");
+        const prev = timers.get(btn);
+        if (prev) window.clearTimeout(prev);
+        timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
+      }
+
+      async function loadLikes() {
+        const res = await fetch("/api/likes", { cache: "no-store" });
+        if (!res.ok) throw new Error("load failed");
+        const data = await res.json();
+        const fromLedger = Array.isArray(data.liked) ? data.liked : [];
+        liked = new Set(fromLedger.filter(function (c) { return codes.indexOf(c) !== -1; }));
+        render();
+      }
+
+      async function setLike(btn, next) {
+        const code = btn.dataset.code;
+        const prev = liked.has(code);
+        if (next) liked.add(code); else liked.delete(code);
+        render();
+        try {
+          const res = await fetch("/api/like", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: code, liked: next })
+          });
+          if (!res.ok) throw new Error("save failed");
+          flash(btn, "Saved", false);
+        } catch (err) {
+          if (prev) liked.add(code); else liked.delete(code);
+          render();
+          flash(btn, "Couldn't save", true);
+        }
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setLike(btn, !liked.has(btn.dataset.code));
+        });
+      });
+      document.querySelectorAll("img[data-src]").forEach(function (img) {
+        img.src = img.dataset.src;
+      });
+      render();
+      loadLikes().catch(function () {});
+    })();
+    </script>
 </body>
 </html>
