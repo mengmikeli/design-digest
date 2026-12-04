@@ -13,8 +13,9 @@
  * 2. Press. Standalone buttons and links (.heart, .pill-link, .load-more, .back, sign-in)
  *    squish on press and spring back past rest on release; with a mouse they also swell a
  *    little on hover, elastically. A heart that becomes liked pops.
- * 3. Container bounce. The top bar leans toward the tab pill as it sets off (stretching on
- *    that side), springs back past rest, and takes a small vertical squash when the pill lands.
+ * 3. Container bounce. The top bar breathes about its centre as the tab pill sets off: it
+ *    expands a little (wider, slightly flatter), contracts past rest and settles, then takes a
+ *    small symmetric squash when the pill lands. Scale only, no shift.
  *
  * Only transform moves (translate + scale): no layout work, no new lens map per frame
  * (glass.js builds maps from layout size). Reduced motion: pills jump, nothing bounces.
@@ -48,11 +49,10 @@
   var BTN_RELEASE_ZETA = 0.36;                    /* release springs past rest: about 30% back */
   var HEART_POP = 22;                             /* a new like: outward kick, press units/s */
 
-  var BAR_OMEGA = 15, BAR_ZETA = 0.4;             /* top bar lean spring: ~30% overshoot, ~0.75s */
-  var BAR_KICK = 16;                              /* lean velocity at a full-width tab jump */
-  var BAR_SHIFT = 4;                              /* px of lean at b = 1 */
-  var BAR_STRETCH = 0.016, BAR_THIN = 0.03;       /* bar scale at b = 1: 1.6% wider, 3% flatter */
-  var BAR_LAND = 0.45, BAR_SQUASH_Y = 0.03;       /* landing squash: share of the pill's, and its depth */
+  var BAR_OMEGA = 15, BAR_ZETA = 0.4;             /* top bar breathing spring: expands, contracts past rest (~30%), settles in ~0.75s */
+  var BAR_KICK = 24;                              /* expand velocity at a full-width tab jump (peak e = ~1) */
+  var BAR_STRETCH = 0.018, BAR_THIN = 0.025;      /* bar scale at e = 1: 1.8% wider, 2.5% flatter; past rest it is narrower and taller */
+  var BAR_LAND = 0.45, BAR_SQUASH_Y = 0.03;       /* landing squash: share of the pill's, and its depth (symmetric too) */
 
   function tokenMs(name, fallback) {
     var v = parseFloat(getComputedStyle(root).getPropertyValue(name));
@@ -107,17 +107,18 @@
 
   /* ---- 3. container bounce (the top bar) ------------------------------------------ */
   function Bounce(el) {
+    /* symmetric: scale about the centre only, no shift. e > 0 is expanded (wider, flatter),
+       e < 0 is the contraction past rest (narrower, taller). */
     var B = { x: 0, v: 0 }, S = { x: 0, v: 0 };
-    var self = { el: el, peak: 0 };
+    var self = { el: el, peak: 0, trough: 0 };
     function paint() {
-      var b = Math.max(-1.3, Math.min(1.3, B.x)), s = Math.max(-1, Math.min(1.5, S.x)), a = Math.abs(b);
-      if (a < 0.0005 && Math.abs(s) < 0.0005) { el.style.transform = ""; el.style.transformOrigin = ""; return; }
-      var sx = (1 + BAR_STRETCH * a) * (1 + 0.3 * BAR_SQUASH_Y * s);
-      var sy = (1 - BAR_THIN * a) * (1 - BAR_SQUASH_Y * s);
-      /* stretch toward the pill: the far side is the anchor */
-      el.style.transformOrigin = (b >= 0 ? "0%" : "100%") + " 50%";
-      el.style.transform = "translate3d(" + (BAR_SHIFT * b).toFixed(2) + "px,0,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
-      if (a > self.peak) self.peak = a;
+      var e = Math.max(-1.3, Math.min(1.3, B.x)), s = Math.max(-1, Math.min(1.5, S.x));
+      if (Math.abs(e) < 0.0005 && Math.abs(s) < 0.0005) { el.style.transform = ""; el.style.willChange = ""; return; }
+      var sx = (1 + BAR_STRETCH * e) * (1 + 0.3 * BAR_SQUASH_Y * s);
+      var sy = (1 - BAR_THIN * e) * (1 - BAR_SQUASH_Y * s);
+      el.style.transform = "scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      if (e > self.peak) self.peak = e;
+      if (e < self.trough) self.trough = e;
     }
     self.step = function (dt, steps, h) {
       for (var i = 0; i < steps; i++) { spring(B, 0, BAR_OMEGA, BAR_ZETA, h); spring(S, 0, 20, 0.4, h); }
@@ -126,11 +127,12 @@
       paint();
       return rest;
     };
-    self.kick = function (dir, share) {
+    self.kick = function (share) {
       if (reduce.matches) return;
-      B.v += dir * BAR_KICK * Math.max(0.35, Math.min(1, share)); api.bounces++; wake(self);
+      B.v += BAR_KICK * Math.max(0.35, Math.min(1, share)); api.bounces++;
+      el.style.willChange = "transform"; wake(self);
     };
-    self.land = function (q) { if (reduce.matches) return; S.v += BAR_LAND * q; wake(self); };
+    self.land = function (q) { if (reduce.matches) return; S.v += BAR_LAND * q; el.style.willChange = "transform"; wake(self); };
     self.reset = function () { B.x = B.v = S.x = S.v = 0; paint(); active["delete"](self); };
     return self;
   }
@@ -152,6 +154,8 @@
     var pressTarget = 0, goal = { l: 0, r: 0, w: 0, h: 0, top: 0 }, baseW = 0, baseH = 0;
     var dir = 1, placed = false, arrived = true, selected = null, boxW = 0, slackL = 4, slackR = 4;
 
+    /* will-change only while it moves: a promoted layer for a pill at rest is memory for nothing */
+    function lift() { pill.style.willChange = "transform"; }
     function items() { return Array.prototype.filter.call(box.querySelectorAll(itemSel), function (b) { return b.parentNode === box; }); }
     function current() { return items().filter(function (b) { return b.getAttribute(attr) === "true"; })[0] || null; }
     function measure(btn) {
@@ -220,6 +224,7 @@
         L.x = goal.l; R.x = goal.r; Y.x = goal.top; Q.x = 0; P.x = pressTarget;
         if (Math.abs(goal.w - baseW) > 0.5 || Math.abs(goal.h - baseH) > 0.5) sizePill();
         paint();
+        pill.style.willChange = "";
       }
       return rest;
     };
@@ -232,8 +237,8 @@
       if (Math.abs(toC - fromC) < 0.5 && Math.abs(goal.w - (R.x - L.x)) < 0.5 && Math.abs(goal.top - Y.x) < 0.5) return;
       dir = toC >= fromC ? 1 : -1;
       arrived = false; st.moves++;
-      if (bar) bar.kick(dir, Math.abs(toC - fromC) / Math.max(1, boxW * 0.5));
-      wake(st);
+      if (bar) bar.kick(Math.abs(toC - fromC) / Math.max(1, boxW * 0.5));
+      lift(); wake(st);
     }
     st.moveTo = moveTo;
     st.sync = function () { var b = current(); if (b !== selected) moveTo(b); };
@@ -248,11 +253,11 @@
       if (b && b.parentNode === box) moveTo(b);
     }, true);
 
-    function release() { if (pressTarget) { pressTarget = 0; if (!reduce.matches && placed) wake(st); } }
+    function release() { if (pressTarget) { pressTarget = 0; if (!reduce.matches && placed) lift(); wake(st); } }
     box.addEventListener("pointerdown", function (e) {
       var b = e.target.closest && e.target.closest(itemSel);
       if (reduce.matches || !placed || !b || b.parentNode !== box) return;
-      pressTarget = 1; wake(st);
+      pressTarget = 1; lift(); wake(st);
     });
     window.addEventListener("pointerup", release, { passive: true });
     window.addEventListener("pointercancel", release, { passive: true });
@@ -292,13 +297,13 @@
         spring(H, ht, 16, 0.42, h);
       }
       var rest = still(P, pt, 0.002) && still(H, ht, 0.002);
-      if (rest) { P.x = pt; P.v = 0; H.x = ht; H.v = 0; }
+      if (rest) { P.x = pt; P.v = 0; H.x = ht; H.v = 0; el.style.willChange = ""; }
       paint();
       return rest;
     };
-    self.press = function (on) { if (pt === on) return; pt = on; if (on) api.presses++; wake(self); };
-    self.hover = function (on) { if (ht === on) return; ht = on; wake(self); };
-    self.pop = function () { P.v -= HEART_POP; wake(self); };
+    self.press = function (on) { if (pt === on) return; pt = on; if (on) api.presses++; el.style.willChange = "transform"; wake(self); };
+    self.hover = function (on) { if (ht === on) return; ht = on; el.style.willChange = "transform"; wake(self); };
+    self.pop = function () { P.v -= HEART_POP; el.style.willChange = "transform"; wake(self); };
     return self;
   }
   function pressFor(target) {

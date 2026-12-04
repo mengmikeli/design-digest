@@ -97,7 +97,7 @@
     var t0 = performance.now();
     var c = document.createElement("canvas");
     c.width = w; c.height = h;
-    var g = c.getContext("2d");
+    var g = c.getContext("2d", { willReadFrequently: true });   /* CPU-backed: no GPU readback in toDataURL */
     var img = g.createImageData(w, h);
     var d = img.data;
     var hx = w / 2, hy = h / 2;

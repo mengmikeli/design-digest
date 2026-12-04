@@ -150,7 +150,7 @@ How the map works: each point within the rim band looks toward the card's centre
   function map(w, h, r) {
     var px0 = Math.round(PULL * Math.min(innerWidth, 1600)), py0 = Math.round(PULL * Math.min(innerHeight, 1600)), S = Math.max(1, px0, py0);
     var c = document.createElement("canvas"); c.width = w; c.height = h;
-    var g = c.getContext("2d"), im = g.createImageData(w, h), d = im.data, hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy), band = BAND * Math.min(hx, hy);
+    var g = c.getContext("2d", { willReadFrequently: true }), im = g.createImageData(w, h), d = im.data, hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy), band = BAND * Math.min(hx, hy);
     for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
       var x = i + .5 - hx, y = j + .5 - hy, qx = Math.abs(x) - (hx - rr), qy = Math.abs(y) - (hy - rr);
       var ox = Math.max(qx, 0), oy = Math.max(qy, 0), depth = -(Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rr), sx = 0, sy = 0, k = 0;
@@ -305,12 +305,12 @@ Feel, by number: leading edge settles in `--dur-tab` (520ms) with a damping rati
 
 ## Step 4: liquid groups, button press and a bouncy container
 
-The same liquid, used more widely. Any row of options with a selected state (a filter row, a segmented control) gets one pill that travels between options the way the tab pill does. Standalone buttons squish when pressed and spring back a little past rest when released, and swell slightly under a mouse. The bar that holds the tabs leans toward the pill as it sets off, stretching on that side, then swings back past rest and settles. Cards lift on a spring.
+The same liquid, used more widely. Any row of options with a selected state (a filter row, a segmented control) gets one pill that travels between options the way the tab pill does. Standalone buttons squish when pressed and spring back a little past rest when released, and swell slightly under a mouse. The bar that holds the tabs breathes about its centre as the pill sets off: it expands a little, contracts past rest and settles, the same on both sides. Cards lift on a spring.
 
 Four rules keep it tasteful:
 
 1. **Everything moves with `transform`.** No layout work, no layout shift, and glass maps (step 2) are never redrawn: they come from layout size.
-2. **Small numbers.** The bar stretches at most about 1.6% of its width and 3% of its height and leans 4px; buttons squish to 96% x 90% and overshoot about 2% on release; cards overshoot about 6%.
+2. **Small numbers.** The bar expands at most about 1.8% of its width and flattens 2.5%, with no shift left or right; buttons squish to 96% x 90% and overshoot about 2% on release; cards overshoot about 6%.
 3. **The selected state is the attribute.** The group pill follows `aria-pressed`, so code that resets a filter moves the pill too. Keyboard users get the same squish on Enter and Space.
 4. **Reduced motion: nothing bounces.** Pills jump, buttons and the bar stay still, cards do not lift.
 
@@ -436,22 +436,22 @@ Filter pills stay frosted (no lens): keep the lens for the few large surfaces (s
   document.addEventListener("pointerover", function (e) { var a = e.pointerType === "mouse" && fine.matches && find(e.target); if (a) a.set("h", 1); });
   document.addEventListener("pointerout", function (e) { var a = e.target.closest && presses.get(e.target.closest(".press")); if (a && !(e.relatedTarget && a.el.contains(e.relatedTarget))) a.set("h", 0); });
 
-  // 3. the bar leans toward the tab pill as it sets off, swings back past rest and settles
+  // 3. the bar breathes about its centre as the tab pill sets off: expands, contracts past rest, settles (scale only, no shift)
   var bar = document.querySelector(".tabbar"), tabs = bar && bar.querySelector('[role="tablist"]');
   if (tabs) {
     var B = { x: 0, v: 0 }, S = { x: 0, v: 0 }, b = {};
     b.step = function (n, h) {
       for (var i = 0; i < n; i++) { spring(B, 0, 15, 0.4, h); spring(S, 0, 20, 0.4, h); }
-      var rest = still(B, 0, .002) && still(S, 0, .002), x = B.x, ax = Math.abs(x);
-      bar.style.transformOrigin = (x >= 0 ? "0%" : "100%") + " 50%";             // the far side anchors: it stretches toward the pill
-      bar.style.transform = rest ? "" : "translate3d(" + (4 * x).toFixed(2) + "px,0,0) scale(" + ((1 + 0.016 * ax) * (1 + 0.009 * S.x)).toFixed(4) + "," + ((1 - 0.03 * ax) * (1 - 0.03 * S.x)).toFixed(4) + ")";
+      var rest = still(B, 0, .002) && still(S, 0, .002), e = B.x;                // e > 0 expanded (wider, flatter), e < 0 contracted past rest
+      bar.style.transform = rest ? "" : "scale(" + ((1 + 0.018 * e) * (1 + 0.009 * S.x)).toFixed(4) + "," + ((1 - 0.025 * e) * (1 - 0.03 * S.x)).toFixed(4) + ")";   // centre origin: symmetric
+      bar.style.willChange = rest ? "" : "transform";                           // only while it moves
       return rest;
     };
     tabs.addEventListener("click", function (e) {
       var to = e.target.closest('[role="tab"]'), from = tabs.querySelector('[aria-selected="true"]');
       if (!to || !from || to === from || reduce.matches) return;
       var d = to.offsetLeft - from.offsetLeft, share = Math.min(1, Math.max(0.35, Math.abs(d) / (tabs.clientWidth / 2)));
-      B.v += Math.sign(d) * 16 * share; wake(b);
+      B.v += 24 * share; wake(b);
       setTimeout(function () { S.v += 0.8; wake(b); }, 160);                     // a small squash about when the pill lands
     }, true);
   }
@@ -459,9 +459,9 @@ Filter pills stay frosted (no lens): keep the lens for the few large surfaces (s
 </script>
 ```
 
-The site's own version is `public/liquid.js`: one module for the tab pill (lensed, step 3), every filter row (marked `data-liquid-group="aria-pressed"`), the press on hearts, Repo and guide links, Load more, Back and the sign-in pill, and the top bar's lean, which it drives from the tab pill's own motion (the landing squash fires when the pill's leading edge actually arrives). Cards use the CSS above, and their entrance (rise 14px from 97% scale) uses the same spring easing.
+The site's own version is `public/liquid.js`: one module for the tab pill (lensed, step 3), every filter row (marked `data-liquid-group="aria-pressed"`), the press on hearts, Repo and guide links, Load more, Back and the sign-in pill, and the top bar's breathing, which it drives from the tab pill's own motion (the landing squash fires when the pill's leading edge actually arrives). Cards use the CSS above, and their entrance (rise 14px from 97% scale) uses the same spring easing.
 
-Feel, by number: bar lean spring stiffness 15/s with a damping ratio of 0.4 (about 30% swing back, settles in about 0.75s), a kick of 16/s at a jump across half the bar or more (35% minimum), 4px of lean, 1.6% wider and 3% flatter at full lean; landing squash 3% of its height. Buttons: press settles in 160ms (ratio 0.7), release springs back at 26/s with a ratio of 0.36, hover swells 3% (ratio 0.42). Cards: spring easing with a 0.66 damping ratio, 6% overshoot, over 560ms.
+Feel, by number: bar spring stiffness 15/s with a damping ratio of 0.4 (about 30% swing back past rest, settles in about 0.75s), a kick of 24/s at a jump across half the bar or more (35% minimum), centre origin, 1.8% wider and 2.5% flatter at the peak of the expansion and the same amounts the other way at the contraction; landing squash 3% of its height, also symmetric. Buttons: press settles in 160ms (ratio 0.7), release springs back at 26/s with a ratio of 0.36, hover swells 3% (ratio 0.42). Cards: spring easing with a 0.66 damping ratio, 6% overshoot, over 560ms.
 
 ## Parameters to tune
 
