@@ -774,10 +774,10 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=21">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=21" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=21" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=21" defer></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=22">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=22" defer></script>');
+  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=22" defer></script>');
+  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=22" defer></script>');
   if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");
@@ -785,7 +785,9 @@ async function injectOwnerScript(res) {
     else if (next.includes("<HEAD>")) next = next.replace("<HEAD>", "<HEAD>\n  " + block);
   }
   const headers = new Headers(res.headers);
-  headers.set("Cache-Control", "no-store");
+  /* no-cache, not no-store: always revalidated, but the page can use the back/forward cache, so the
+     browser's Back from a report returns to the list instantly, exactly where it was */
+  headers.set("Cache-Control", "no-cache");
   headers.delete("content-length");
   return new Response(next, { status: res.status, headers });
 }

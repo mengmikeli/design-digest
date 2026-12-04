@@ -408,7 +408,10 @@ footer .dd-auth { float: right; }
 }
 .tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
 .tab:active { transform: scale(0.98); }
-.tab[aria-selected="true"] { color: var(--ink); background: var(--accent-soft); }
+.tab[aria-selected="true"], .tab[aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
+/* report pages: the same tabs as links (same box as the buttons, so the bar does not move between pages) */
+a.tab { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+a.tab:hover, a.tab:focus { text-decoration: none; }
 .tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .tab-badge {
   display: inline-block;
@@ -433,7 +436,7 @@ footer .dd-auth { float: right; }
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-sm);
 }
-.tab[aria-selected="true"] .tab-count { color: var(--dim); }
+.tab[aria-selected="true"] .tab-count, .tab[aria-current="page"] .tab-count { color: var(--dim); }
 
 /* -- Liquid pills (liquid.js): one pill behind the selected option of a group ----
    [data-liquid-group] marks a group. The filter rows get this frosted pill (no lens:
@@ -504,9 +507,9 @@ footer .dd-auth { float: right; }
   backdrop-filter: var(--lens) blur(1px) saturate(var(--glass-saturate-lens)) brightness(1.08);
 }
 .tabs.has-pill .tab { z-index: 1; }
-.tabs.has-pill .tab[aria-selected="true"],
-.tabs.has-pill .tab[aria-selected="true"]:hover { background: transparent; }
-.tabs.has-pill .tab[aria-selected="true"] .tab-count { color: rgba(255, 255, 255, 0.86); }  /* on the pill: AA over the lifted field */
+.tabs.has-pill .tab:is([aria-selected="true"], [aria-current="page"]),
+.tabs.has-pill .tab:is([aria-selected="true"], [aria-current="page"]):hover { background: transparent; }
+.tabs.has-pill .tab:is([aria-selected="true"], [aria-current="page"]) .tab-count { color: rgba(255, 255, 255, 0.86); }  /* on the pill: AA over the lifted field */
 .tabs.has-pill .tab:active { transform: none; }  /* the pill squishes instead */
 
 .subtabs {
@@ -1333,7 +1336,7 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
 
 /* ==========================================================================
    7. REPORT-SPECIFIC
-   Report pages are static HTML: topbar (brand + back link), masthead, taught
+   Report pages are static HTML: the shared topbar (brand + the same tabs, Reports current), masthead, taught
    box, volume sections of open piece articles, creators list.
    ========================================================================== */
 .block > h2 { margin-bottom: var(--space-1); }
@@ -1367,3 +1370,8 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
   .search { min-height: 44px; }
   .back, .filter, .load-more, .heart, .pill-link, .dd-auth a.btn-primary { min-height: var(--pill-h); }
 }
+
+/* Returning to the Reports list from a report: the card you came from gets a brief, quiet ring. */
+.report-card.is-return { outline: 1px solid rgba(255, 255, 255, 0.32); outline-offset: 3px; transition: outline-color 1400ms var(--ease); }
+.report-card.is-return.is-return-fade { outline-color: rgba(255, 255, 255, 0); }
+@media (prefers-reduced-motion: reduce) { .report-card.is-return { transition: none; } }

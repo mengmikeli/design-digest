@@ -7,6 +7,7 @@
  *    stretches while it travels; when the leading edge arrives it squashes and settles with a
  *    soft overshoot. A press squishes it. A group is declared in the markup:
  *      data-liquid-group="aria-selected"   the top bar tabs (glass pill, lensed on Chromium)
+ *      data-liquid-group="aria-current"    the same bar on report pages (tabs are links; the pill glides on the next page)
  *      data-liquid-group="aria-pressed"    the filter rows (frosted pill, no lens)
  *    The pill follows the attribute (a MutationObserver), so clicks, keys, hash routes,
  *    back/forward, filter resets and the first paint all go through one path.
@@ -145,8 +146,10 @@
   /* ---- 1. liquid groups -------------------------------------------------------------- */
   function Group(box) {
     var attr = box.getAttribute("data-liquid-group") || "aria-pressed";
-    var isTabs = attr === "aria-selected";
-    var itemSel = isTabs ? '[role="tab"]' : "button";
+    /* aria-current: the same tab bar on report pages, where the tabs are links and Reports is the current one */
+    var isNav = attr === "aria-current";
+    var isTabs = attr === "aria-selected" || isNav;
+    var itemSel = isNav ? "a.tab" : isTabs ? '[role="tab"]' : "button";
     var pill = document.createElement("span");
     pill.className = isTabs ? "tab-pill lq-pill" : "lq-pill";
     pill.setAttribute("aria-hidden", "true");
@@ -154,7 +157,7 @@
     box.classList.add("has-pill");
     var bar = isTabs && box.closest(".topbar-inner") ? Bounce(box.closest(".topbar-inner")) : null;
 
-    var st = { box: box, attr: attr, moves: 0, frames: 0, snaps: 0, peakStretch: 1, peakSquash: 0, target: "", bar: bar };
+    var st = { box: box, attr: attr, isTabs: isTabs, moves: 0, frames: 0, snaps: 0, peakStretch: 1, peakSquash: 0, target: "", bar: bar };
     var L = { x: 0, v: 0 }, R = { x: 0, v: 0 }, Y = { x: 0, v: 0 }, Q = { x: 0, v: 0 }, P = { x: 0, v: 0 };
     var pressTarget = 0, goal = { l: 0, r: 0, w: 0, h: 0, top: 0 }, baseW = 0, baseH = 0;
     var dir = 1, placed = false, arrived = true, landT = 0, homeT = 0, selected = null, boxW = 0, slackL = 4, slackR = 4;
@@ -162,7 +165,7 @@
     /* will-change only while it moves: a promoted layer for a pill at rest is memory for nothing */
     function lift() { pill.style.willChange = "transform"; }
     function items() { return Array.prototype.filter.call(box.querySelectorAll(itemSel), function (b) { return b.parentNode === box; }); }
-    function current() { return items().filter(function (b) { return b.getAttribute(attr) === "true"; })[0] || null; }
+    function current() { return items().filter(function (b) { var v = b.getAttribute(attr); return v === "true" || (isNav && v === "page"); })[0] || null; }
     function measure(btn) {
       boxW = box.clientWidth;
       slackR = isTabs ? Math.max(0, (parseFloat(getComputedStyle(box.parentNode).paddingRight) || 0) - 2) : 4;
@@ -263,7 +266,7 @@
       .observe(box, { attributes: true, attributeFilter: [attr], subtree: true });
 
     /* tabs: start on the click itself, ahead of the view transition's callback */
-    if (isTabs) box.addEventListener("click", function (e) {
+    if (isTabs && !isNav) box.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest(itemSel);
       if (b && b.parentNode === box) moveTo(b);
     }, true);
@@ -279,7 +282,7 @@
     box.addEventListener("dragstart", release);
 
     /* tabs keyboard: roving focus with arrows, Home and End (activation follows focus) */
-    if (isTabs) box.addEventListener("keydown", function (e) {
+    if (isTabs && !isNav) box.addEventListener("keydown", function (e) {
       var k = e.key;
       if (k !== "ArrowRight" && k !== "ArrowLeft" && k !== "Home" && k !== "End") return;
       var list = items(), i = list.indexOf(document.activeElement);
@@ -376,7 +379,7 @@
       api.groups.push(g);
       g.remeasure();
     });
-    var tabs = api.groups.filter(function (g) { return g.attr === "aria-selected"; })[0];
+    var tabs = api.groups.filter(function (g) { return g.isTabs; })[0];
     if (tabs) {
       /* the v15 test hooks */
       window.__ddTabs = tabs;

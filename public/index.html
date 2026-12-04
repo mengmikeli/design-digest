@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
-  <script>try{if(document.referrer.indexOf(location.origin+"/")===0)document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=21">
-  <script src="/halftone.js?v=21" defer></script>
-  <script src="/glass.js?v=21" defer></script>
-  <script src="/liquid.js?v=21" defer></script>
+  <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="stylesheet" href="/theme.css?v=22">
+  <script src="/halftone.js?v=22" defer></script>
+  <script src="/glass.js?v=22" defer></script>
+  <script src="/liquid.js?v=22" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -367,6 +367,16 @@
         const hasNew = reports.some(reportIsNew);
         badge.hidden = !hasNew;
         badge.textContent = "New";
+        saveTabs();
+      }
+
+      /* What the top bar shows, for the same bar on report pages (report.js paints it from this). */
+      function saveTabs() {
+        try {
+          const num = function (k) { const el = document.querySelector('[data-tab-count="' + k + '"]'); return el ? parseInt(el.textContent, 10) || 0 : 0; };
+          const badge = document.getElementById("reports-badge");
+          localStorage.setItem("dd-tabs", JSON.stringify({ library: num("library"), liked: num("liked"), badge: !!(badge && !badge.hidden) }));
+        } catch (err) {}
       }
 
       function renderReports() {
@@ -900,6 +910,7 @@
         if (likedCount) likedCount.textContent = String(n);
         const allCount = document.querySelector('[data-tab-count="all"]');
         if (allCount) allCount.textContent = String(n);
+        if (total || reportsLoaded) saveTabs();
         ["web", "mobile", "graphics"].forEach(function (tab) {
           const el = document.querySelector('[data-tab-count="' + tab + '"]');
           if (!el) return;
@@ -1045,7 +1056,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=21");
+          const pr = await fetch("/link-previews.json?v=22");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
@@ -1078,6 +1089,7 @@
         updateReportsBadge();
         renderCounts();
         if (parseHash().main === "reports") renderReports();
+        restoreReturn();
       }
 
       async function setLike(btn, next) {
@@ -1230,8 +1242,78 @@
         showView(parseHash(), false);
       });
 
+      /* Coming back from a report (its tabs or brand leave "dd-via-report"; the browser's Back
+         arrives as a back_forward navigation): the pill starts on Reports, where the report page
+         had it, and glides to the target; a return to the Reports list puts the filters, the
+         scroll position and a brief ring on the card you opened back. A report card click
+         records where you were ("dd-return"). With bfcache the page simply comes back as it was. */
+      let via = null;
+      try { via = sessionStorage.getItem("dd-via-report"); sessionStorage.removeItem("dd-via-report"); } catch (err) {}
+      let navType = "";
+      try { navType = (performance.getEntriesByType("navigation")[0] || {}).type || ""; } catch (err) {}
+      let pendingReturn = null;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("dd-return") || "null");
+        if (saved && (via || navType === "back_forward") && Date.now() - (saved.at || 0) < 6 * 3600 * 1000) pendingReturn = saved;
+      } catch (err) {}
+      document.getElementById("reports-list").addEventListener("click", function (ev) {
+        const a = ev.target.closest && ev.target.closest("a.report-card");
+        if (!a) return;
+        try {
+          sessionStorage.setItem("dd-return", JSON.stringify({ href: a.getAttribute("href"), y: window.scrollY, type: typeFilter, section: sectionFilter, at: Date.now() }));
+        } catch (err) {}
+      });
+      function restoreReturn() {
+        const ret = pendingReturn;
+        if (!ret || !reportsLoaded) return;
+        pendingReturn = null;
+        try { sessionStorage.removeItem("dd-return"); } catch (err) {}
+        if (currentMain !== "reports") return;
+        ["type", "section"].forEach(function (kind) {
+          const value = ret[kind] || "all";
+          const btn = document.querySelector('.filter[data-filter="' + kind + '"][data-value="' + value + '"]');
+          if (btn && btn.getAttribute("aria-pressed") !== "true") btn.click();
+        });
+        const card = Array.prototype.find.call(document.querySelectorAll("#reports-list a.report-card"), function (a) { return a.getAttribute("href") === ret.href; });
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        window.scrollTo(0, Math.max(0, ret.y || 0));
+        if (card) {
+          card.classList.add("is-return");
+          requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add("is-return-fade"); }); });
+          window.setTimeout(function () { card.classList.remove("is-return", "is-return-fade"); }, 1800);
+        }
+      }
+      window.addEventListener("pageshow", function (ev) {
+        if (!ev.persisted) return;
+        try { sessionStorage.removeItem("dd-via-report"); } catch (err) {}
+        if (window.__ddLiquid && window.__ddLiquid.remeasure) window.__ddLiquid.remeasure();
+        /* hearts may have changed on the report page meanwhile */
+        fetch("/api/likes", { cache: "no-store" }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
+          if (!data || !Array.isArray(data.liked)) return;
+          liked = new Set(data.liked);
+          renderCounts();
+        }).catch(function () {});
+      });
+
       renderCounts();
       showView(parseHash(), true);
+      if (via && currentMain !== "reports" && !reduceMotion.matches) {
+        /* first paint matches the report page: pill on Reports; then the real tab takes it */
+        const target = document.getElementById("tab-" + currentMain);
+        const rep = document.getElementById("tab-reports");
+        if (target && rep) {
+          target.setAttribute("aria-selected", "false");
+          rep.setAttribute("aria-selected", "true");
+          const handOff = function () {
+            requestAnimationFrame(function () { requestAnimationFrame(function () {
+              if (rep.getAttribute("aria-selected") !== "true") return;
+              rep.setAttribute("aria-selected", "false");
+              target.setAttribute("aria-selected", "true");
+            }); });
+          };
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", handOff); else handOff();
+        }
+      }
       loadPieces().catch(function () {
         return fetch("/api/likes", { cache: "no-store" }).then(function (res) {
           if (!res.ok) throw new Error("likes failed");
