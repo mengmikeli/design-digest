@@ -266,7 +266,7 @@ Add this to the file from step 1 and 2 (CSS in the `<style>`, markup in the `<bo
   var pill = document.createElement("span"); pill.className = "tab-pill"; pill.setAttribute("aria-hidden", "true"); tabs.insertBefore(pill, tabs.firstChild);
   var ZL = 0.64, ZT = 0.82, WL = 4.6 / (ZL * 0.52), WT = WL * 0.6, MAXS = 1.55;   // leading edge: stiff; trailing: softer; settles in ~520ms
   var L = { x: 0, v: 0 }, R = { x: 0, v: 0 }, Q = { x: 0, v: 0 }, P = { x: 0, v: 0 };   // edges, arrival squash, press
-  var g = { l: 0, r: 0 }, base = 1, dir = 1, raf = 0, last = 0, placed = false, arrived = true, press = 0, sel = null;
+  var g = { l: 0, r: 0 }, base = 1, dir = 1, raf = 0, last = 0, placed = false, arrived = true, press = 0, sel = null, land = 0, home = 0;
   function spring(s, t, w, z, dt) {                    // analytic damped spring
     var d = s.x - t, e, c, n;
     if (z >= 0.9995) { var b = s.v + w * d; e = Math.exp(-w * dt); s.x = t + (d + b * dt) * e; s.v = (s.v - w * b * dt) * e; }
@@ -284,18 +284,23 @@ Add this to the file from step 1 and 2 (CSS in the `<style>`, markup in the `<bo
   function frame(t) {
     var dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
     var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R, lg = dir > 0 ? g.r : g.l, tg = dir > 0 ? g.l : g.r, prev = Math.sign(lead.x - lg);
-    for (var i = 0, n = Math.ceil(dt / 0.008), h = dt / n; i < n; i++) { spring(lead, lg, WL, ZL, h); spring(trail, tg, WT, ZT, h); spring(Q, 0, 22, 0.34, h); spring(P, press, 4.6 / (0.7 * 0.16), 0.7, h); }
+    // the ending: once the leading edge has landed the trailing edge closes in stiffly (critically damped); once the overshoot has turned round
+    // the leading edge is critically damped too (a monotonic glide, not a long sub-pixel crawl). Eased in over 120ms: no kink in the velocity.
+    var homing = arrived && (lead.x - lg) * lead.v <= 0;
+    land = arrived ? Math.min(.12, land + dt) : 0; home = homing ? Math.min(.12, home + dt) : 0;
+    var kl = land / .12, kh = home / .12;
+    for (var i = 0, n = Math.ceil(dt / 0.008), h = dt / n; i < n; i++) { spring(lead, lg, WL * (1 + .4 * kh), ZL + (1 - ZL) * kh, h); spring(trail, tg, WT + (WL - WT) * kl, ZT + (1 - ZT) * kl, h); spring(Q, 0, 22, 0.5, h); spring(P, press, 4.6 / (0.7 * 0.16), 0.7, h); }
     var v = Math.abs(lead.v), w = R.x - L.x; if (w > base * MAXS) { if (dir > 0) L.x += w - base * MAXS; else R.x -= w - base * MAXS; }
     if (!arrived && prev && Math.sign(lead.x - lg) !== prev) { arrived = true; Q.v += Math.min(60, v / base * 10); }
     paint();
-    if (Math.abs(L.x - g.l) < .05 && Math.abs(R.x - g.r) < .05 && Math.abs(L.v) + Math.abs(R.v) < 1 && Math.abs(Q.x) < .004 && Math.abs(Q.v) < .05 && Math.abs(P.x - press) < .004 && Math.abs(P.v) < .05) { L.x = g.l; R.x = g.r; Q.x = 0; P.x = press; paint(); raf = 0; return; }
+    if (Math.abs(L.x - g.l) < .1 && Math.abs(R.x - g.r) < .1 && Math.abs(L.v) + Math.abs(R.v) < 4 && Math.abs(Q.x) < .004 && Math.abs(Q.v) < .05 && Math.abs(P.x - press) < .004 && Math.abs(P.v) < .05) { L.x = g.l; R.x = g.r; Q.x = 0; P.x = press; paint(); raf = 0; return; }
     raf = requestAnimationFrame(frame);
   }
   function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function go(b) {
     if (!b || b === sel) return; sel = b; measure(b);
     if (!placed || reduce.matches) return snap();                              // first paint and reduced motion: no animation
-    dir = (g.l + g.r) / 2 >= (L.x + R.x) / 2 ? 1 : -1; arrived = false; run();
+    dir = (g.l + g.r) / 2 >= (L.x + R.x) / 2 ? 1 : -1; arrived = false; land = home = 0; run();
   }
   var cur = function () { return tabs.querySelector('[aria-selected="true"]'); };
   new MutationObserver(function () { go(cur()); }).observe(tabs, { attributes: true, attributeFilter: ["aria-selected"], subtree: true });
@@ -320,7 +325,9 @@ The site's own version is in `public/liquid.js` (step 4): the same model, with t
 
 Lens notes: give the pill the step 2 treatment by leaving `.tab-pill` in the selector (the script above does). `glass.js` builds the map for the pill's resting size from its layout size (`offsetWidth`), so the stretch, squash and press transforms never ask for a new map, and a resize costs one small map (about 2 ms). The map is stretched with the pill, so the rim band is a little wider along the direction of travel while it moves, which reads as the glass thinning.
 
-Feel, by number: leading edge settles in `--dur-tab` (520ms) with a damping ratio of 0.64 (about 7% overshoot), trailing edge at 0.6x the stiffness with a ratio of 0.82, the pill is never more than 1.55x its width while it travels, loses 22% of its height per unit of stretch, squashes by up to 10% of its height on arrival and by 9% of its height (3.5% of its width) while pressed. Over an adjacent tab it stretches to about 1.4x; over two tabs it reaches the cap.
+Feel, by number: leading edge settles in `--dur-tab` (520ms) with a damping ratio of 0.64 (about 7% overshoot), trailing edge at 0.6x the stiffness with a ratio of 0.82 (the ending below changes both), the pill is never more than 1.55x its width while it travels, loses 22% of its height per unit of stretch, squashes by up to 10% of its height on arrival and by 9% of its height (3.5% of its width) while pressed. Over an adjacent tab it stretches to about 1.4x; over two tabs it reaches the cap.
+
+The ending is its own spring. Once the leading edge has landed, the trailing edge closes in at the same stiffness with a damping ratio of 1 (no sag below the resting width), and once the overshoot has turned back the leading edge is critically damped at 1.4x stiffness, both eased in over 120ms so the velocity has no kink. A slow, under-damped trailing edge and a ringing squash spring were what made the last half second look jagged: a sub-pixel crawl and several tiny height reversals. Rest is declared at 0.1px and 2px/s, which is as exact as a pixel can show.
 
 ## Step 4: liquid groups, button press and a bouncy container
 
@@ -371,9 +378,11 @@ Filter pills stay frosted (no lens): keep the lens for the few large surfaces (s
 <script>
 (function () {
   var reduce = matchMedia("(prefers-reduced-motion: reduce)"), fine = matchMedia("(hover: hover) and (pointer: fine)");
-  function spring(s, t, w, z, dt) {                    // analytic damped spring (as in step 3)
-    var d = s.x - t, wd = w * Math.sqrt(1 - z * z), zo = z * w, k = (s.v + zo * d) / wd, e = Math.exp(-zo * dt), c = Math.cos(wd * dt), n = Math.sin(wd * dt);
-    s.x = t + e * (d * c + k * n); s.v = e * ((k * wd - zo * d) * c - (zo * k + d * wd) * n);
+  function spring(s, t, w, z, dt) {                    // analytic damped spring (as in step 3), including the critically damped case
+    var d = s.x - t, e, c, n;
+    if (z >= 0.9995) { var b = s.v + w * d; e = Math.exp(-w * dt); s.x = t + (d + b * dt) * e; s.v = (s.v - w * b * dt) * e; }
+    else { var wd = w * Math.sqrt(1 - z * z), zo = z * w, k = (s.v + zo * d) / wd; e = Math.exp(-zo * dt); c = Math.cos(wd * dt); n = Math.sin(wd * dt);
+      s.x = t + e * (d * c + k * n); s.v = e * ((k * wd - zo * d) * c - (zo * k + d * wd) * n); }
   }
   function still(s, t, eps) { return Math.abs(s.x - t) < eps && Math.abs(s.v) < eps * 12; }
   var live = new Set(), raf = 0, last = 0;             // one frame loop for everything that moves
@@ -389,7 +398,7 @@ Filter pills stay frosted (no lens): keep the lens for the few large surfaces (s
   function group(box) {
     var pill = document.createElement("span"); pill.className = "lq-pill"; pill.setAttribute("aria-hidden", "true"); box.insertBefore(pill, box.firstChild);
     var WL = 4.6 / (0.64 * 0.52), L = { x: 0, v: 0 }, R = { x: 0, v: 0 }, Y = { x: 0, v: 0 }, Q = { x: 0, v: 0 }, P = { x: 0, v: 0 };
-    var g = { l: 0, r: 0, w: 0, top: 0 }, base = 1, dir = 1, placed = false, arrived = true, press = 0, sel = null, a = {};
+    var g = { l: 0, r: 0, w: 0, top: 0 }, base = 1, dir = 1, placed = false, arrived = true, press = 0, sel = null, a = {}, land = 0, home = 0;
     var cur = function () { return box.querySelector('button[aria-pressed="true"]'); };
     function measure(b) { g.l = b.offsetLeft; g.w = b.offsetWidth; g.r = g.l + g.w; g.top = b.offsetTop; }
     function size() { pill.style.width = g.w + "px"; pill.style.height = sel.offsetHeight + "px"; base = g.w; }
@@ -402,19 +411,22 @@ Filter pills stay frosted (no lens): keep the lens for the few large surfaces (s
     function snap() { live.delete(a); L.x = g.l; R.x = g.r; Y.x = g.top; L.v = R.v = Y.v = Q.x = Q.v = P.x = P.v = 0; size(); paint(); placed = g.w > 0; pill.classList.toggle("is-placed", placed); arrived = true; }
     a.step = function (n, h) {
       var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R, lg = dir > 0 ? g.r : g.l, tg = dir > 0 ? g.l : g.r, prev = Math.sign(lead.x - lg);
-      for (var i = 0; i < n; i++) { spring(lead, lg, WL, 0.64, h); spring(trail, tg, WL * 0.6, 0.82, h); spring(Y, g.top, WL, 0.8, h); spring(Q, 0, 22, 0.34, h); spring(P, press, 4.6 / (0.7 * 0.16), 0.7, h); }
+      var dt = n * h, homing = arrived && (lead.x - lg) * lead.v <= 0;                      // the ending, as in step 3
+      land = arrived ? Math.min(.12, land + dt) : 0; home = homing ? Math.min(.12, home + dt) : 0;
+      var kl = land / .12, kh = home / .12;
+      for (var i = 0; i < n; i++) { spring(lead, lg, WL * (1 + .4 * kh), 0.64 + 0.36 * kh, h); spring(trail, tg, WL * (0.6 + 0.4 * kl), 0.82 + 0.18 * kl, h); spring(Y, g.top, WL, 0.8, h); spring(Q, 0, 22, 0.5, h); spring(P, press, 4.6 / (0.7 * 0.16), 0.7, h); }
       var v = Math.abs(lead.v), w = R.x - L.x, max = Math.max(base, g.w) * 1.55;
       if (w > max) { if (dir > 0) L.x += w - max; else R.x -= w - max; }
       if (!arrived && prev && Math.sign(lead.x - lg) !== prev) { arrived = true; Q.v += Math.min(60, v / base * 10); }
       paint();
-      var rest = Math.abs(L.x - g.l) < .05 && Math.abs(R.x - g.r) < .05 && Math.abs(L.v) + Math.abs(R.v) < 1 && Math.abs(Y.x - g.top) < .05 && still(Q, 0, .004) && still(P, press, .004);
+      var rest = Math.abs(L.x - g.l) < .1 && Math.abs(R.x - g.r) < .1 && Math.abs(L.v) + Math.abs(R.v) < 4 && Math.abs(Y.x - g.top) < .1 && still(Q, 0, .004) && still(P, press, .004);
       if (rest) { L.x = g.l; R.x = g.r; Y.x = g.top; Q.x = 0; P.x = press; size(); paint(); }
       return rest;
     };
     function go(b) {
       if (!b || b === sel) return; sel = b; measure(b);
       if (!placed || reduce.matches) return snap();
-      dir = (g.l + g.r) / 2 >= (L.x + R.x) / 2 ? 1 : -1; arrived = false; wake(a);
+      dir = (g.l + g.r) / 2 >= (L.x + R.x) / 2 ? 1 : -1; arrived = false; land = home = 0; wake(a);
     }
     new MutationObserver(function () { go(cur()); }).observe(box, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
     box.addEventListener("click", function (e) {                                  // your own filtering goes here
@@ -460,7 +472,7 @@ Filter pills stay frosted (no lens): keep the lens for the few large surfaces (s
   if (tabs) {
     var B = { x: 0, v: 0 }, S = { x: 0, v: 0 }, b = {};
     b.step = function (n, h) {
-      for (var i = 0; i < n; i++) { spring(B, 0, 15, 0.4, h); spring(S, 0, 20, 0.4, h); }
+      for (var i = 0; i < n; i++) { spring(B, 0, 15, 0.5, h); spring(S, 0, 20, 0.4, h); }
       var rest = still(B, 0, .002) && still(S, 0, .002), e = B.x;                // e > 0 expanded (wider, flatter), e < 0 contracted past rest
       bar.style.transform = rest ? "" : "scale(" + ((1 + 0.018 * e) * (1 + 0.009 * S.x)).toFixed(4) + "," + ((1 - 0.025 * e) * (1 - 0.03 * S.x)).toFixed(4) + ")";   // centre origin: symmetric
       bar.style.willChange = rest ? "" : "transform";                           // only while it moves
@@ -480,7 +492,7 @@ Filter pills stay frosted (no lens): keep the lens for the few large surfaces (s
 
 The site's own version is `public/liquid.js`: one module for the tab pill (lensed, step 3), every filter row (marked `data-liquid-group="aria-pressed"`), the press on hearts, Repo and guide links, Load more, Back and the sign-in pill, and the top bar's breathing, which it drives from the tab pill's own motion (the landing squash fires when the pill's leading edge actually arrives). Cards use the CSS above, and their entrance (rise 14px from 97% scale) uses the same spring easing.
 
-Feel, by number: bar spring stiffness 15/s with a damping ratio of 0.4 (about 30% swing back past rest, settles in about 0.75s), a kick of 24/s at a jump across half the bar or more (35% minimum), centre origin, 1.8% wider and 2.5% flatter at the peak of the expansion and the same amounts the other way at the contraction; landing squash 3% of its height, also symmetric. Buttons: press settles in 160ms (ratio 0.7), release springs back at 26/s with a ratio of 0.36, hover swells 3% (ratio 0.42). Cards: spring easing with a 0.66 damping ratio, 6% overshoot, over 560ms.
+Feel, by number: bar spring stiffness 15/s with a damping ratio of 0.5 (about 16% swing back past rest for a free spring, settles in about 0.7s), a kick of 24/s at a jump across half the bar or more (35% minimum), centre origin, 1.8% wider and 2.5% flatter at the peak of the expansion and the same amounts the other way at the contraction; landing squash 3% of its height, also symmetric. Buttons: press settles in 160ms (ratio 0.7), release springs back at 26/s with a ratio of 0.36, hover swells 3% (ratio 0.42). Cards: spring easing with a 0.66 damping ratio, 6% overshoot, over 560ms.
 
 ## Parameters to tune
 

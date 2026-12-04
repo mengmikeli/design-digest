@@ -38,7 +38,12 @@
   /* ---- tunables ------------------------------------------------------------------ */
   var LEAD_ZETA = 0.64;       /* pill leading edge: stiff, one soft overshoot */
   var TRAIL_ZETA = 0.82;      /* pill trailing edge: soft, follows */
-  var TRAIL_RATIO = 0.6;      /* trailing stiffness as a share of the leading one */
+  var TRAIL_RATIO = 0.6;      /* trailing stiffness as a share of the leading one while travelling */
+  var LAND_TRAIL = 1.0;       /* once the leading edge has landed the trailing edge closes in this stiff (x leading), critically damped */
+  var BLEND = 0.12;           /* seconds over which the ending's spring changes are eased in */
+  var HOME_BOOST = 1.4;       /* the turned-round leading edge glides in this much stiffer than it travelled */
+  var SQUASH_ZETA = 0.5;      /* arrival squash damping (0.34 rang four or five times in the last half second) */
+  var REST_PX = 0.1, REST_V = 2;   /* a pill is at rest within 0.1px and 2px/s: below that it is sub-pixel crawl, not motion */
   var MAX_STRETCH = 1.55;     /* the pill never gets wider than this x its resting width */
   var STRETCH_THIN = 0.22;    /* height lost per unit of stretch */
   var SQUASH_Q = 10;          /* arrival impulse: squash velocity per (arrival px/s / pill width) */
@@ -49,7 +54,7 @@
   var BTN_RELEASE_ZETA = 0.36;                    /* release springs past rest: about 30% back */
   var HEART_POP = 22;                             /* a new like: outward kick, press units/s */
 
-  var BAR_OMEGA = 15, BAR_ZETA = 0.4;             /* top bar breathing spring: expands, contracts past rest (~30%), settles in ~0.75s */
+  var BAR_OMEGA = 15, BAR_ZETA = 0.5;             /* top bar breathing spring: expands, contracts past rest (~30%), settles in ~0.75s */
   var BAR_KICK = 24;                              /* expand velocity at a full-width tab jump (peak e = ~1) */
   var BAR_STRETCH = 0.018, BAR_THIN = 0.025;      /* bar scale at e = 1: 1.8% wider, 2.5% flatter; past rest it is narrower and taller */
   var BAR_LAND = 0.45, BAR_SQUASH_Y = 0.03;       /* landing squash: share of the pill's, and its depth (symmetric too) */
@@ -63,7 +68,7 @@
     var T = tokenMs("--dur-tab", 520) / 1000;
     var TP = tokenMs("--dur-tab-press", 160) / 1000;
     var wl = 4.6 / (LEAD_ZETA * T);
-    cfg = { wl: wl, wt: wl * TRAIL_RATIO, wq: 22, zq: 0.34, wp: 4.6 / (0.7 * TP), zp: 0.7 };
+    cfg = { wl: wl, wt: wl * TRAIL_RATIO, wq: 22, zq: SQUASH_ZETA, wp: 4.6 / (0.7 * TP), zp: 0.7 };
   }
   readTokens();
 
@@ -152,7 +157,7 @@
     var st = { box: box, attr: attr, moves: 0, frames: 0, snaps: 0, peakStretch: 1, peakSquash: 0, target: "", bar: bar };
     var L = { x: 0, v: 0 }, R = { x: 0, v: 0 }, Y = { x: 0, v: 0 }, Q = { x: 0, v: 0 }, P = { x: 0, v: 0 };
     var pressTarget = 0, goal = { l: 0, r: 0, w: 0, h: 0, top: 0 }, baseW = 0, baseH = 0;
-    var dir = 1, placed = false, arrived = true, selected = null, boxW = 0, slackL = 4, slackR = 4;
+    var dir = 1, placed = false, arrived = true, landT = 0, homeT = 0, selected = null, boxW = 0, slackL = 4, slackR = 4;
 
     /* will-change only while it moves: a promoted layer for a pill at rest is memory for nothing */
     function lift() { pill.style.willChange = "transform"; }
@@ -197,9 +202,19 @@
       var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R;
       var lg = dir > 0 ? goal.r : goal.l, tg = dir > 0 ? goal.l : goal.r;
       var prevSide = Math.sign(lead.x - lg);
+      /* The ending. While travelling: the two-edge spring. Once the leading edge has landed the trailing edge
+         closes in stiffly and critically damped; once the overshoot has turned round the leading edge is
+         critically damped too, so the last pixels are one monotonic glide instead of a 600ms sub-pixel crawl. */
+      /* the changes are eased in over BLEND seconds, so the hand-over is not a kink in the velocity */
+      var homing = arrived && (lead.x - lg) * lead.v <= 0;
+      landT = arrived ? Math.min(BLEND, landT + dt) : 0;
+      homeT = homing ? Math.min(BLEND, homeT + dt) : 0;
+      var kl = landT / BLEND, kh = homeT / BLEND;
+      var zl = LEAD_ZETA + (1 - LEAD_ZETA) * kh, wlead = cfg.wl * (1 + (HOME_BOOST - 1) * kh);
+      var wtr = cfg.wt + (cfg.wl * LAND_TRAIL - cfg.wt) * kl, ztr = TRAIL_ZETA + (1 - TRAIL_ZETA) * kl;
       for (var i = 0; i < steps; i++) {
-        spring(lead, lg, cfg.wl, LEAD_ZETA, h);
-        spring(trail, tg, cfg.wt, TRAIL_ZETA, h);
+        spring(lead, lg, wlead, zl, h);
+        spring(trail, tg, wtr, ztr, h);
         spring(Y, goal.top, cfg.wl, 0.8, h);
         spring(Q, 0, cfg.wq, cfg.zq, h);
         spring(P, pressTarget, cfg.wp, cfg.zp, h);
@@ -217,8 +232,8 @@
         if (bar) bar.land(q / 10);
       }
       paint();
-      var rest = Math.abs(L.x - goal.l) < 0.05 && Math.abs(R.x - goal.r) < 0.05 && Math.abs(L.v) < 0.5 && Math.abs(R.v) < 0.5 &&
-        Math.abs(Y.x - goal.top) < 0.05 && Math.abs(Y.v) < 0.5 &&
+      var rest = Math.abs(L.x - goal.l) < REST_PX && Math.abs(R.x - goal.r) < REST_PX && Math.abs(L.v) < REST_V && Math.abs(R.v) < REST_V &&
+        Math.abs(Y.x - goal.top) < REST_PX && Math.abs(Y.v) < REST_V &&
         still(Q, 0, 0.004) && still(P, pressTarget, 0.004);
       if (rest) {
         L.x = goal.l; R.x = goal.r; Y.x = goal.top; Q.x = 0; P.x = pressTarget;
@@ -236,7 +251,7 @@
       var toC = (goal.l + goal.r) / 2, fromC = (L.x + R.x) / 2;
       if (Math.abs(toC - fromC) < 0.5 && Math.abs(goal.w - (R.x - L.x)) < 0.5 && Math.abs(goal.top - Y.x) < 0.5) return;
       dir = toC >= fromC ? 1 : -1;
-      arrived = false; st.moves++;
+      arrived = false; landT = 0; homeT = 0; st.moves++;
       if (bar) bar.kick(Math.abs(toC - fromC) / Math.max(1, boxW * 0.5));
       lift(); wake(st);
     }

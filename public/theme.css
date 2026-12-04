@@ -136,6 +136,13 @@
   --glass-blur-3: 10px;
   --glass-bg-3: rgba(18, 18, 20, 0.62);
   --glass-shadow-3: 0 0 0 1px var(--glass-outline), 0 12px 32px rgba(0, 0, 0, 0.36), 0 24px 56px rgba(0, 0, 0, 0.24);
+  /* wells: how lists are grouped on glass, instead of rules between rows. A well is a tint (no blur, no lens), an
+     inset shadow for depth, the radius of --radius-sm, and rows inside it with a radius of well minus its inset. */
+  --well-bg: rgba(255, 255, 255, 0.045);
+  --well-hover: rgba(255, 255, 255, 0.08);   /* the soft plate under a row you point at or focus */
+  --well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.30);
+  --well-inset: var(--space-2);
+  --well-row: max(var(--space-1), calc(var(--radius-sm) - var(--well-inset)));   /* concentric */
 }
 /* R2 corners (continuous curvature). Where corner-shape is supported (Chromium 139+), the non-pill
    radii become a superellipse, so the curve eases into the straight edge instead of meeting it at
@@ -158,7 +165,7 @@
   .tab, .tab-pill, .tab-pill::after,
   .masthead, .report-card, .liked-card, .taught, .empty-state,
   .report-card::after, .liked-card::after, .taught::after, .empty-state::after, .glass-2::after, .glass-3::after,
-  .liked-thumb, .skeleton, .link-list,
+  .liked-thumb, .skeleton, .mast-stats, .link-list, .link-list li, .taught ul, .taught li,
   .dd-auth a:not(.btn-primary):focus-visible, .link-list a:focus-visible, .liked-actions a:focus-visible,
   .glass-1, .glass-2, .glass-3 { corner-shape: var(--corner); }
 }
@@ -301,9 +308,8 @@ figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--d
 .sentinel { width: 1px; height: 1px; }
 .library-intro { margin: 0 0 var(--space-2); }
 footer {
-  margin-top: var(--space-8);
+  margin-top: var(--space-8);                /* whitespace, not a rule, ends the page */
   padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
   font-family: var(--sans);
   font-size: var(--fs-sm);
   color: var(--dim);
@@ -506,6 +512,8 @@ footer .dd-auth { float: right; }
   display: flex;
   flex-wrap: wrap;
   margin: 0 0 var(--space-5);
+  gap: var(--space-1);                       /* the gap separates the segments; the selected one is the plate */
+  padding: var(--space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   overflow: hidden;
@@ -517,7 +525,6 @@ footer .dd-auth { float: right; }
   background: transparent;
   color: var(--dim);
   border: 0;
-  border-right: 1px solid var(--line);
   border-radius: 0;
   padding: var(--space-2) var(--space-3);
   margin: 0;
@@ -526,7 +533,6 @@ footer .dd-auth { float: right; }
   font-size: var(--fs-sm);
   font-weight: 600;
 }
-.subtab:last-child { border-right: 0; }
 .subtab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.03); }
 .subtab[aria-selected="true"],
 .subtab[aria-pressed="true"] { color: var(--text); background: var(--accent-soft); }
@@ -708,8 +714,14 @@ footer .dd-auth { float: right; }
   text-transform: none;
   color: var(--dim);
 }
-.mast-rule { height: 1px; background: var(--line); margin: var(--space-3) 0 var(--space-4); }
-.mast-stats { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
+.mast-top { margin-bottom: var(--space-3); }                /* the space under the heading line replaces the rule */
+.mast-stats {                                                  /* the figures sit in a well */
+  display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
 .stat { min-width: 96px; }
 .stat-label {
   font-size: var(--fs-xs);
@@ -810,9 +822,17 @@ a.report-card:hover { border-color: var(--line-hover); text-decoration: none; co
   text-transform: none;
   color: var(--dim);
 }
-.taught ul { margin: 0; padding: 0; list-style: none; }
-.taught li { padding: var(--space-3) 0; border-top: 1px solid var(--line); color: var(--muted); }
-.taught li:first-child { border-top: 0; padding-top: 0; }
+.taught ul {                                 /* a well: the rows are grouped by tint and spacing, not ruled */
+  margin: var(--space-3) 0 0;
+  padding: var(--well-inset);
+  list-style: none;
+  border-radius: var(--radius-sm);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+.taught li { padding: var(--space-3); border-radius: var(--well-row); color: var(--muted); transition: background-color var(--dur-base) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .taught li:hover { background: var(--well-hover); } }
+.taught li:focus-within { background: var(--well-hover); }
 
 /* -- Empty and skeleton states -------------------------------------------------------- */
 .empty-state {
@@ -840,9 +860,8 @@ a.report-card:hover { border-color: var(--line-hover); text-decoration: none; co
 
 /* -- Piece (an open article, not a box) ----------------------------------------------- */
 article.piece {
-  margin: var(--space-6) 0 0;
-  padding: var(--space-5) 0 var(--space-2);
-  border-top: 1px solid var(--line);
+  margin: var(--space-7) 0 0;                /* pieces are separated by space, not a rule */
+  padding: var(--space-4) 0 var(--space-2);
 }
 .heart-row {
   display: flex;
@@ -860,27 +879,28 @@ article.piece {
 dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-4); }
 .link-list {
   list-style: none;
-  padding: 0;
   margin: var(--space-4) 0 0;
-  border: 1px solid var(--line);
+  padding: var(--well-inset);                /* a well (see --well-bg): tint and depth, no outline, no rules between rows */
   border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--card);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
 }
 .link-list li {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--line);
+  padding: var(--space-3);
+  border-radius: var(--well-row);
+  transition: background-color var(--dur-base) var(--ease);
 }
-.link-list li:first-child { border-top: 0; }
+@media (hover: hover) and (pointer: fine) { .link-list li:hover { background: var(--well-hover); } }
+.link-list li:focus-within { background: var(--well-hover); }
 .link-list a { border-bottom: none; font-size: var(--fs-md); font-weight: 500; text-decoration: none; }
 .link-list a:hover { color: var(--link-hover); text-decoration: underline; }
 .link-meta { font-family: var(--sans); font-size: var(--fs-xs); color: var(--dim); }
 .link-list a:focus-visible, .liked-actions a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
 .weekly-editions { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
-.weekly-editions li { padding: var(--space-4) 0; border-top: 1px solid var(--line); }
+.weekly-editions li { padding: var(--space-4) 0; }                     /* spacing, no rules */
 .weekly-editions .date {
   font-family: var(--sans);
   font-size: var(--fs-xs);
