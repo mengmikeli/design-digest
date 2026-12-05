@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [A web you can pull (2026-12-06)](https://x.tasteful.work/reports/2026-12-06.md): Six new pieces: a WebGPU orb weaver whose web you can pull, a Liquid Glass tab bar with bubble physics, a glass music player, two CSS-only rings, a video player on the Lock Screen and torus type.
 - [Clear plastic you can touch (2026-12-05)](https://x.tasteful.work/reports/2026-12-05.md): Eight new pieces: clear plastic UI controls in WebGL, a hold-to-delete button, Liquid Glass 1.0 vs 2.0, SwiftUI against a Rust toolkit, a gaussian-splat scene, akella’s Veil, cloud surfing and helix type.
 - [A pop-up book you can pull (2026-12-04)](https://x.tasteful.work/reports/2026-12-04.md): Seven new pieces: a Little Prince pop-up book in the browser, torph text transitions, water through a halftone screen, a journal's window light, a three.js street racer on a phone, a raymarched ice cube, and FORCE cloth.
 - [Ink, a forest, and a handwriting (2026-12-03)](https://x.tasteful.work/reports/2026-12-03-ink-and-nests.md): Three new pieces from 3 Dec, after this morning's daily: a procedural ink shader you can step through, a 362 KB seasonal forest, and a journal app that lets you remix a handwriting.
@@ -23,6 +24,7 @@
 - [Frosted "liquid glass" surfaces in three tiers (CSS only)](https://x.tasteful.work/effects/liquid-glass-surfaces.md): The glass material used on this site: frosted tiers (blur, tint, highlight), a crisp light line inside the rim, an optional liquid rim lens (an SVG displacement map that pulls the background toward the centre at the edge), a liquid glass tab indicator that stretches, squashes and settles on a spring, and the same liquid motion on filter rows, buttons, cards and the bar that holds the tabs, with fallbacks.
 - [Magnetic bento hover with CSS anchor positioning](https://x.tasteful.work/effects/magnetic-bento-hover.md): One indicator element glides between grid cells as you hover them, positioned by CSS anchor positioning with no JavaScript.
 - [Origin-aware popover and menu animations](https://x.tasteful.work/effects/origin-aware-animations.md): Make dropdowns, popovers and menus scale from the element that opened them, not from their own center.
+- [Type wound along a turning torus knot](https://x.tasteful.work/effects/torus-knot-type.md): Lines of text laid along a 3D torus knot that slowly turns, with near glyphs bright and far glyphs faded, and a few words set as coloured label chips.
 
 ## Data (JSON)
 
