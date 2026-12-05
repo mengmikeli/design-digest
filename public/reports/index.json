@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-05",
+    "title": "Clear plastic you can touch",
+    "type": "daily",
+    "topic": "Daily design craft, 4–5 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics"
+    ],
+    "file": "2026-12-05.html",
+    "count": 8,
+    "note": "Eight new pieces: clear plastic UI controls in WebGL, a hold-to-delete button, Liquid Glass 1.0 vs 2.0, SwiftUI against a Rust toolkit, a gaussian-splat scene, akella’s Veil, cloud surfing and helix type."
+  },
+  {
     "date": "2026-12-04",
     "title": "A pop-up book you can pull",
     "type": "daily",
