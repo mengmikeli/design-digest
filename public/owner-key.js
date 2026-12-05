@@ -1,5 +1,7 @@
 (function () {
   var STORAGE = "design-digest-owner-key";
+  var AUTH_RETURN = "/#liked";
+  var X_ICON = '<svg class="dd-auth-x" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.822L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   var ownerFromSession = false;
 
   function getKey() {
@@ -35,10 +37,6 @@
     if (history.replaceState) history.replaceState(null, "", next);
   }
 
-  function returnTo() {
-    return location.pathname + location.search + location.hash;
-  }
-
   function isApiUrl(url) {
     return String(url).indexOf("/api/") !== -1;
   }
@@ -57,29 +55,20 @@
     document.documentElement.appendChild(style);
   }
 
+  function authHref(owner) {
+    var path = owner ? "/auth/logout" : "/auth/login";
+    return path + "?return=" + encodeURIComponent(AUTH_RETURN);
+  }
+
   function renderAuth(owner) {
-    var existing = document.getElementById("dd-auth");
-    if (existing) existing.remove();
-    var el = document.createElement("span");
-    el.id = "dd-auth";
-    el.className = "dd-auth";
+    var el = document.getElementById("dd-auth");
+    if (!el) return;
+    var label = owner ? "Sign out" : "Sign in";
+    el.innerHTML = '<a class="btn-primary" href="' + authHref(owner) + '">' +
+      X_ICON + '<span class="dd-auth-label">' + label + "</span></a>";
     if (owner) {
-      var out = "/auth/logout?return=" + encodeURIComponent(returnTo() || "/");
-      el.innerHTML = '<a href="' + out + '">Sign out</a>';
       var link = el.querySelector("a");
-      if (link) {
-        link.addEventListener("click", function () { clearKey(); });
-      }
-    } else {
-      var href = "/auth/login?return=" + encodeURIComponent(returnTo() || "/");
-      el.innerHTML = '<a class="btn-primary" href="' + href + '">Sign in with X</a>';
-    }
-    var footer = document.querySelector("footer");
-    if (footer) {
-      footer.appendChild(el);
-    } else {
-      el.className += " dd-auth-fixed";
-      document.body.appendChild(el);
+      if (link) link.addEventListener("click", function () { clearKey(); });
     }
   }
 
@@ -92,7 +81,6 @@
   if (typeof origFetch === "function") {
     window.fetch = function (input, init) {
       var url = typeof input === "string" ? input : (input && input.url) || "";
-      var method = (init && init.method) || (input && input.method) || "GET";
       if (isApiUrl(url)) {
         init = init ? Object.assign({}, init) : {};
         if (!init.credentials) init.credentials = "same-origin";
@@ -120,7 +108,6 @@
   }
 
   applyOwnerState(false);
-  // Legacy key already allowed hearts; still ask /api/me so Sign in / Signed in is right.
   origFetch.call(window, "/api/me", { cache: "no-store", credentials: "same-origin", headers: (function () {
     var h = new Headers();
     var key = getKey();
@@ -137,7 +124,7 @@
     isOwner: function () { return ownerFromSession || !!getKey(); },
     signOut: function () {
       clearKey();
-      location.href = "/auth/logout?return=" + encodeURIComponent(returnTo() || "/");
+      location.href = authHref(true);
     }
   };
 })();

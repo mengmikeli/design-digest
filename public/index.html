@@ -6,10 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=24">
-  <script src="/halftone.js?v=24" defer></script>
-  <script src="/glass.js?v=24" defer></script>
-  <script src="/liquid.js?v=24" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=25">
+  <script src="/halftone.js?v=25" defer></script>
+  <script src="/glass.js?v=25" defer></script>
+  <script src="/liquid.js?v=25" defer></script>
+  <script src="/owner-key.js?v=25"></script>
 </head>
 <body>
   <header class="topbar">
@@ -95,7 +96,7 @@
           <label for="liked-search" class="sr-only">Search</label>
           <input id="liked-search" class="search" type="search" placeholder="Search" autocomplete="off">
         </div>
-        <div class="filters">
+        <div class="filters liked-filters">
           <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
             <button type="button" class="filter" data-liked-filter="section" data-value="all" aria-pressed="true">All</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="web" aria-pressed="false">Web</button>
@@ -107,6 +108,7 @@
             <button type="button" class="filter" data-liked-filter="sort" data-value="oldest" aria-pressed="false">Oldest</button>
             <button type="button" class="filter" data-liked-filter="sort" data-value="creator" aria-pressed="false">Creator</button>
           </div>
+          <span id="dd-auth" class="dd-auth"><a class="btn-primary" href="/auth/login?return=%2F%23liked"><svg class="dd-auth-x" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.822L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="dd-auth-label">Sign in</span></a></span>
         </div>
       </div>
       <p class="show-status" id="liked-status"></p>
@@ -994,7 +996,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=24");
+          const pr = await fetch("/link-previews.json?v=25");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

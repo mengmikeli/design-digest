@@ -64,13 +64,14 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 24  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 25  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
     ("halftone.js", f'<script src="/halftone.js?v={ASSET_VERSION}" defer></script>'),
     ("glass.js", f'<script src="/glass.js?v={ASSET_VERSION}" defer></script>'),
     ("liquid.js", f'<script src="/liquid.js?v={ASSET_VERSION}" defer></script>'),
+    ("owner-key.js", f'<script src="/owner-key.js?v={ASSET_VERSION}"></script>'),
 )
 
 
@@ -81,7 +82,7 @@ REPORT_ASSET = ("report.js", f'<script src="/report.js?v={ASSET_VERSION}" defer>
 def ensure_assets(text: str, is_report: bool = False) -> str:
     # bring existing asset tags to the current cache-bust version
     text = re.sub(
-        r"(/(?:theme\.css|halftone\.js|report\.js|glass\.js|liquid\.js))\?v=\d+",
+        r"(/(?:theme\.css|halftone\.js|report\.js|glass\.js|liquid\.js|owner-key\.js))\?v=\d+",
         lambda m: f"{m.group(1)}?v={ASSET_VERSION}",
         text,
     )

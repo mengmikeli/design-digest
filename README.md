@@ -24,7 +24,7 @@ Live site: https://x.tasteful.work
 | GET | `/auth/callback` | OAuth callback. |
 | GET | `/auth/logout` | Clear the session. |
 
-Owner actions accept a Sign in with X session cookie or an owner key header used by publish scripts. Hearts stay hidden for visitors. Visitors see a small “Sign in with X” link; the signed-in owner sees “Signed in” and “Sign out”.
+Owner actions accept a Sign in with X session cookie or an owner key header used by publish scripts. Hearts stay hidden for visitors. Sign in is a single pill on the Liked tab’s filter row; when the owner is signed in, the same pill reads “Sign out”.
 
 ## For agents
 
