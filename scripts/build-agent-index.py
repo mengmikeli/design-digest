@@ -44,6 +44,7 @@ def front_matter(path: Path) -> dict:
 
 
 def piece_md(art: str) -> str:
+    art = re.sub(r'<button\b[^>]*\bcopy-link\b[^>]*>.*?</button>', "", art, flags=re.S)
     code = re.search(r'data-code="([^"]+)"', art).group(1)
     h3 = re.search(r"<h3>(.*?)</h3>", art, re.S).group(1)
     nd = "New direction" in h3

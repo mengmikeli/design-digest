@@ -80,6 +80,32 @@
       setLike(btn, !liked.has(btn.dataset.code));
     });
   });
+
+  document.querySelectorAll("button.copy-link[data-code]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const code = btn.dataset.code || "";
+      const url = location.origin + location.pathname + "#" + code.toLowerCase();
+      let write;
+      try {
+        write = navigator.clipboard.writeText(url);
+      } catch (err) {
+        write = null;
+      } finally {
+        const article = btn.closest("article");
+        const msg = article ? article.querySelector(".save-msg") : null;
+        if (msg) {
+          msg.hidden = false;
+          msg.textContent = "Copied";
+          msg.classList.remove("error");
+          msg.classList.add("show");
+          const prev = timers.get(btn);
+          if (prev) window.clearTimeout(prev);
+          timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
+        }
+      }
+      if (write && typeof write.catch === "function") write.catch(function () {});
+    });
+  });
   document.querySelectorAll("img[data-src]").forEach(function (img) {
     img.src = img.dataset.src;
   });

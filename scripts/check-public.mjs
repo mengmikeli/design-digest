@@ -338,7 +338,7 @@ function checkStylesheet(repo, errors) {
     if (/(^|,)\s*\.lib-card\s*(,|\{|$)/.test(sel + "{") || sel.split(",").some((s) => s.trim() === ".lib-card")) {
       if (/backdrop-filter:\s*none/.test(body)) libCardBlurNone = true;
     }
-    for (const solid of [".heart", ".dd-auth", ".btn-primary"]) {
+    for (const solid of [".heart", ".dd-auth", ".btn-primary", ".copy-link"]) {
       if (sel.split(",").some((s) => s.trim().startsWith(solid)) && /backdrop-filter\s*:/.test(body) && !/backdrop-filter:\s*none/.test(body)) {
         errors.push(`${solid} must stay solid (no backdrop-filter) in ${sel}`);
       }
@@ -397,7 +397,7 @@ function checkGlassSelector(repo, errors) {
     errors.push("public/glass.js is missing var SELECTOR");
     return;
   }
-  for (const banned of [".lib-card", ".heart", ".btn-primary", ".dd-auth", "button"]) {
+  for (const banned of [".lib-card", ".heart", ".btn-primary", ".dd-auth", ".copy-link", "button"]) {
     if (m[1].split(",").map((s) => s.trim()).includes(banned)) {
       errors.push(`glass.js SELECTOR must not lens ${banned}`);
     }
