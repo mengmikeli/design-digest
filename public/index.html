@@ -6,11 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=25">
-  <script src="/halftone.js?v=25" defer></script>
-  <script src="/glass.js?v=25" defer></script>
-  <script src="/liquid.js?v=25" defer></script>
-  <script src="/owner-key.js?v=25"></script>
+  <link rel="stylesheet" href="/theme.css?v=26">
+  <script src="/halftone.js?v=26" defer></script>
+  <script src="/glass.js?v=26" defer></script>
+  <script src="/liquid.js?v=26" defer></script>
+  <script src="/owner-key.js?v=26"></script>
 </head>
 <body>
   <header class="topbar">
@@ -62,6 +62,7 @@
           <button type="button" class="filter" data-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
         </div>
       </div>
+      <p class="show-status" id="reports-status"></p>
       <div id="reports-list"></div>
     </section>
 
@@ -365,6 +366,16 @@
         } catch (err) {}
       }
 
+      function updateReportsStatus() {
+        const el = document.getElementById("reports-status");
+        if (!el) return;
+        const active = typeFilter !== "all" || sectionFilter !== "all";
+        const root = document.getElementById("reports-list");
+        const visible = root ? root.querySelectorAll("a.report-card").length : 0;
+        el.textContent = active ? visible + " of " + reports.length : "";
+        el.hidden = !el.textContent;
+      }
+
       function renderReports() {
         const root = document.getElementById("reports-list");
         if (!root) return;
@@ -382,73 +393,72 @@
           p.className = "quiet";
           p.textContent = "Loading reports…";
           root.appendChild(p);
-          return;
-        }
-        if (!filtered.length) {
+        } else if (!filtered.length) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
           const p = document.createElement("p");
           p.textContent = reports.length ? "No matches." : "No reports yet.";
           empty.appendChild(p);
           root.appendChild(empty);
-          return;
-        }
-        let currentMonth = null;
-        filtered.forEach(function (ed) {
-          const month = monthLabel(ed.date);
-          if (month !== currentMonth) {
-            currentMonth = month;
-            const h = document.createElement("h3");
-            h.className = "month-heading";
-            h.textContent = month;
-            root.appendChild(h);
-          }
-          const a = document.createElement("a");
-          a.className = "report-card";
-          a.href = "/reports/" + (ed.file || ((ed.date || "") + ".html"));
-          const top = document.createElement("div");
-          top.className = "report-card-top";
-          const date = document.createElement("span");
-          date.className = "report-date";
-          date.textContent = ed.date || "";
-          top.appendChild(date);
-          const typeBadge = document.createElement("span");
-          typeBadge.className = "badge";
-          typeBadge.textContent = ed.type === "weekly" ? "Weekly" : ed.type === "daily" ? "Daily" : "Ad hoc";
-          top.appendChild(typeBadge);
-          if (reportIsNew(ed)) {
-            const neu = document.createElement("span");
-            neu.className = "badge badge-new";
-            neu.textContent = "New";
-            top.appendChild(neu);
-          }
-          a.appendChild(top);
-          const title = document.createElement("h3");
-          title.textContent = ed.title || "Report";
-          a.appendChild(title);
-          if (ed.note) {
-            const note = document.createElement("p");
-            note.className = "report-note";
-            note.textContent = ed.note;
-            a.appendChild(note);
-          }
-          const chips = document.createElement("div");
-          chips.className = "chips";
-          (ed.sections || []).forEach(function (sec) {
-            const chip = document.createElement("span");
-            chip.className = "chip";
-            chip.textContent = SECTION_LABELS[sec] || sec;
-            chips.appendChild(chip);
+        } else {
+          let currentMonth = null;
+          filtered.forEach(function (ed) {
+            const month = monthLabel(ed.date);
+            if (month !== currentMonth) {
+              currentMonth = month;
+              const h = document.createElement("h3");
+              h.className = "month-heading";
+              h.textContent = month;
+              root.appendChild(h);
+            }
+            const a = document.createElement("a");
+            a.className = "report-card";
+            a.href = "/reports/" + (ed.file || ((ed.date || "") + ".html"));
+            const top = document.createElement("div");
+            top.className = "report-card-top";
+            const date = document.createElement("span");
+            date.className = "report-date";
+            date.textContent = ed.date || "";
+            top.appendChild(date);
+            const typeBadge = document.createElement("span");
+            typeBadge.className = "badge";
+            typeBadge.textContent = ed.type === "weekly" ? "Weekly" : ed.type === "daily" ? "Daily" : "Ad hoc";
+            top.appendChild(typeBadge);
+            if (reportIsNew(ed)) {
+              const neu = document.createElement("span");
+              neu.className = "badge badge-new";
+              neu.textContent = "New";
+              top.appendChild(neu);
+            }
+            a.appendChild(top);
+            const title = document.createElement("h3");
+            title.textContent = ed.title || "Report";
+            a.appendChild(title);
+            if (ed.note) {
+              const note = document.createElement("p");
+              note.className = "report-note";
+              note.textContent = ed.note;
+              a.appendChild(note);
+            }
+            const chips = document.createElement("div");
+            chips.className = "chips";
+            (ed.sections || []).forEach(function (sec) {
+              const chip = document.createElement("span");
+              chip.className = "chip";
+              chip.textContent = SECTION_LABELS[sec] || sec;
+              chips.appendChild(chip);
+            });
+            const count = document.createElement("span");
+            count.className = "chip";
+            const n = ed.count;
+            count.textContent = n == null ? "" : (n + (n === 1 ? " piece" : " pieces"));
+            if (count.textContent) chips.appendChild(count);
+            a.appendChild(chips);
+            root.appendChild(a);
           });
-          const count = document.createElement("span");
-          count.className = "chip";
-          const n = ed.count;
-          count.textContent = n == null ? "" : (n + (n === 1 ? " piece" : " pieces"));
-          if (count.textContent) chips.appendChild(count);
-          a.appendChild(chips);
-          root.appendChild(a);
-        });
-        markReportsSeen();
+          markReportsSeen();
+        }
+        updateReportsStatus();
       }
 
       function volumeMeta(vol) {
@@ -996,7 +1006,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=25");
+          const pr = await fetch("/link-previews.json?v=26");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
