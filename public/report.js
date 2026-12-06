@@ -1,4 +1,4 @@
-/* Design Digest report page behavior: heart buttons and the liked count. Loaded by every report page. */
+/* Design Digest report page behavior: heart buttons, copy-link, and the liked count. Loaded by every report page. */
 (function () {
   const buttons = Array.from(document.querySelectorAll("button.heart[data-code]"));
   const codes = buttons.map(function (b) { return b.dataset.code; });
@@ -78,6 +78,25 @@
   buttons.forEach(function (btn) {
     btn.addEventListener("click", function () {
       setLike(btn, !liked.has(btn.dataset.code));
+    });
+  });
+
+  document.querySelectorAll("button.copy-link").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const code = btn.getAttribute("data-code") || "";
+      const article = btn.closest("article");
+      const msg = article && article.querySelector(".save-msg");
+      try {
+        navigator.clipboard.writeText(location.origin + location.pathname + "#" + code.toLowerCase()).catch(function () {});
+      } catch (err) {}
+      if (!msg) return;
+      msg.hidden = false;
+      msg.textContent = "Copied";
+      msg.classList.remove("error");
+      msg.classList.add("show");
+      const prev = timers.get(btn);
+      if (prev) window.clearTimeout(prev);
+      timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
     });
   });
   document.querySelectorAll("img[data-src]").forEach(function (img) {

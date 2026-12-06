@@ -210,6 +210,16 @@ function checkPages(repo, version, errors) {
       if (!html.includes('placeholder="Search"')) {
         errors.push('search fields must use the placeholder "Search"');
       }
+      const reportsPanel = html.slice(html.indexOf('id="panel-reports"'), html.indexOf('id="panel-library"'));
+      const statusAt = reportsPanel.indexOf('<p class="show-status" id="reports-status"></p>');
+      const filtersAt = reportsPanel.indexOf('class="filters"');
+      const listAt = reportsPanel.indexOf('id="reports-list"');
+      if (statusAt < 0 || !(filtersAt !== -1 && statusAt > filtersAt && listAt > statusAt)) {
+        errors.push("#reports-status must sit after the Reports filters and before #reports-list");
+      }
+      if (!html.includes('el.textContent = reportsLoaded && active ? visible + " of " + reports.length : ""')) {
+        errors.push('Reports filter status must be "N of M" while Type or Section is not All, and empty when both are All');
+      }
       if (!/JSON\.stringify\(\{\s*badge:/.test(html)) {
         errors.push("dd-tabs in localStorage must store only the New badge");
       }
@@ -225,6 +235,14 @@ function checkPages(repo, version, errors) {
         errors.push(`${rel} Reports tab must be aria-current="page"`);
       }
       if (/id="dd-auth"/.test(html)) errors.push(`${rel} must not carry a second Sign in control`);
+      for (const art of html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/g)) {
+        const code = (art[1].match(/data-code="([^"]+)"/) || [])[1];
+        if (!code) continue;
+        const buttons = [...art[2].matchAll(/<button type="button" class="copy-link" data-code="([^"]*)">Copy link<\/button>/g)];
+        if (buttons.length !== 1 || buttons[0][1] !== code) {
+          errors.push(`${rel} piece ${code} must contain one Copy link button with data-code="${code}"`);
+        }
+      }
     }
     if (!html.includes("<footer></footer>")) errors.push(`${rel} site footer must stay empty`);
     if (html.includes("Design craft ·")) errors.push(`${rel} uses the retired "Design craft ·" kicker`);
@@ -249,6 +267,12 @@ function checkPages(repo, version, errors) {
   if (/st\.count|"count"\s*:/.test(reportJs)) {
     errors.push("report.js must not revive tab counts from dd-tabs");
   }
+  if (!reportJs.includes('navigator.clipboard.writeText(location.origin + location.pathname + "#" + code.toLowerCase())')) {
+    errors.push("report.js must copy location.origin + location.pathname + '#' + code.toLowerCase()");
+  }
+  if (!reportJs.includes('msg.textContent = "Copied"')) {
+    errors.push('report.js must set the piece .save-msg text to "Copied"');
+  }
   const ownerKey = read(repo, "public/owner-key.js");
   if (!ownerKey.includes("html.dd-no-owner button.heart{display:none")) {
     errors.push("visitors must not see heart controls (owner-key.js hides them)");
@@ -267,8 +291,12 @@ function checkPublicCopy(repo, errors) {
     for (const [re, why] of FORBIDDEN_PUBLIC) {
       if (re.test(text)) errors.push(`${relative(repo, file)} contains forbidden public copy (${why})`);
     }
+    const rel = relative(repo, file);
     if (/\.(html|js|css)$/.test(file) && text.includes("Showing ")) {
-      errors.push(`${relative(repo, file)} uses a "Showing …" status line`);
+      errors.push(`${rel} uses a "Showing …" status line`);
+    }
+    if (rel.endsWith(".md") && (rel.startsWith("public/reports/") || rel.startsWith("public/weekly/")) && text.includes("Copy link")) {
+      errors.push(`${rel} must not include the Copy link control label`);
     }
   }
 }
@@ -338,7 +366,7 @@ function checkStylesheet(repo, errors) {
     if (/(^|,)\s*\.lib-card\s*(,|\{|$)/.test(sel + "{") || sel.split(",").some((s) => s.trim() === ".lib-card")) {
       if (/backdrop-filter:\s*none/.test(body)) libCardBlurNone = true;
     }
-    for (const solid of [".heart", ".dd-auth", ".btn-primary"]) {
+    for (const solid of [".heart", ".dd-auth", ".btn-primary", ".copy-link"]) {
       if (sel.split(",").some((s) => s.trim().startsWith(solid)) && /backdrop-filter\s*:/.test(body) && !/backdrop-filter:\s*none/.test(body)) {
         errors.push(`${solid} must stay solid (no backdrop-filter) in ${sel}`);
       }
@@ -397,7 +425,7 @@ function checkGlassSelector(repo, errors) {
     errors.push("public/glass.js is missing var SELECTOR");
     return;
   }
-  for (const banned of [".lib-card", ".heart", ".btn-primary", ".dd-auth", "button"]) {
+  for (const banned of [".lib-card", ".heart", ".btn-primary", ".dd-auth", ".copy-link", "button"]) {
     if (m[1].split(",").map((s) => s.trim()).includes(banned)) {
       errors.push(`glass.js SELECTOR must not lens ${banned}`);
     }

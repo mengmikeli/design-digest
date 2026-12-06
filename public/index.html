@@ -6,11 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=25">
-  <script src="/halftone.js?v=25" defer></script>
-  <script src="/glass.js?v=25" defer></script>
-  <script src="/liquid.js?v=25" defer></script>
-  <script src="/owner-key.js?v=25"></script>
+  <link rel="stylesheet" href="/theme.css?v=26">
+  <script src="/halftone.js?v=26" defer></script>
+  <script src="/glass.js?v=26" defer></script>
+  <script src="/liquid.js?v=26" defer></script>
+  <script src="/owner-key.js?v=26"></script>
 </head>
 <body>
   <header class="topbar">
@@ -62,6 +62,7 @@
           <button type="button" class="filter" data-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
         </div>
       </div>
+      <p class="show-status" id="reports-status"></p>
       <div id="reports-list"></div>
     </section>
 
@@ -365,6 +366,14 @@
         } catch (err) {}
       }
 
+      function updateReportsStatus(visible) {
+        const el = document.getElementById("reports-status");
+        if (!el) return;
+        const active = typeFilter !== "all" || sectionFilter !== "all";
+        el.textContent = reportsLoaded && active ? visible + " of " + reports.length : "";
+        el.hidden = !el.textContent;
+      }
+
       function renderReports() {
         const root = document.getElementById("reports-list");
         if (!root) return;
@@ -376,6 +385,7 @@
           }
           return true;
         });
+        updateReportsStatus(filtered.length);
         root.textContent = "";
         if (!reportsLoaded) {
           const p = document.createElement("p");
@@ -996,7 +1006,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=25");
+          const pr = await fetch("/link-previews.json?v=26");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
