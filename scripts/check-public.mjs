@@ -505,10 +505,25 @@ function checkTrackedSize(repo, errors) {
   }
 }
 
+function authorLogSpec(repo) {
+  if (process.env.GITHUB_EVENT_NAME !== "pull_request") return ["HEAD"];
+  let line = "";
+  try {
+    line = git(["rev-list", "--parents", "-n", "1", "HEAD"], repo).trim();
+  } catch {
+    return ["HEAD"];
+  }
+  const shas = line.split(/\s+/);
+  // pull_request checks out a two-parent merge GitHub synthesizes. That commit's
+  // author is the account that opened the PR, and the commit is not on the branch.
+  if (shas.length === 3) return shas.slice(1);
+  return ["HEAD"];
+}
+
 function checkAuthors(repo, errors) {
   let log = "";
   try {
-    log = git(["log", "--format=%an%x09%ae"], repo);
+    log = git(["log", "--format=%an%x09%ae", ...authorLogSpec(repo)], repo);
   } catch {
     errors.push("git log failed while checking commit authors");
     return;
