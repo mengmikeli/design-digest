@@ -64,7 +64,15 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 25  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+def load_asset_version() -> int:
+    text = (ROOT / "src" / "asset-version.js").read_text(encoding="utf-8")
+    match = re.search(r"export const ASSET_VERSION = (\d+);", text)
+    if not match:
+        raise SystemExit("ASSET_VERSION missing from src/asset-version.js")
+    return int(match.group(1))
+
+
+ASSET_VERSION = load_asset_version()
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),

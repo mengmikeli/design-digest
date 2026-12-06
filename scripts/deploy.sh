@@ -1,8 +1,5 @@
 #!/bin/bash
 # Deploy Worker + static assets. Optional: --put-secret (OWNER_KEY), --no-seed.
-# Requires wrangler auth (CLOUDFLARE_API_TOKEN or wrangler login) and
-# CLOUDFLARE_ACCOUNT_ID (env, or a local prefs file — never committed).
-# Never echoes secrets.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=env.sh

@@ -30,11 +30,7 @@
     timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
   }
 
-  /* The shared top bar. Its New badge comes from what the home page last showed
-     (localStorage "dd-tabs"), so the bar reads the same on both pages. A click on a tab leaves a one-shot note for the
-     home page ("dd-via-report"): it starts its pill on Reports and glides to the target, and a
-     return to Reports puts the list back where you left it. Plain links, so modifier clicks,
-     new tabs and no-JS all still work. */
+  /* New badge from localStorage "dd-tabs". A plain click stores "dd-via-report" for the home pill. */
   function tabState() {
     try { return JSON.parse(localStorage.getItem("dd-tabs") || "null") || {}; } catch (e) { return {}; }
   }
