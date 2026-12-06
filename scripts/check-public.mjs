@@ -508,7 +508,9 @@ function checkTrackedSize(repo, errors) {
 function checkAuthors(repo, errors) {
   let log = "";
   try {
-    log = git(["log", "--format=%an%x09%ae"], repo);
+    // Pull-request CI checks out GitHub's merge ref. That commit has two parents and is authored
+    // by the account that opened the PR, so it is not one of this repository's commits.
+    log = git(["log", "--no-merges", "--format=%an%x09%ae"], repo);
   } catch {
     errors.push("git log failed while checking commit authors");
     return;
