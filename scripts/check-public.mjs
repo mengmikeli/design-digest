@@ -514,9 +514,9 @@ function authorLogSpec(repo) {
     return ["HEAD"];
   }
   const shas = line.split(/\s+/);
-  // pull_request checks out a two-parent merge GitHub synthesizes. That commit's
-  // author is the account that opened the PR, and the commit is not on the branch.
-  if (shas.length === 3) return shas.slice(1);
+  // pull_request checks out a merge GitHub synthesizes. A stacked PR's first parent
+  // is another such merge. Neither commit is on the branch; the branch is the second parent.
+  if (shas.length === 3) return [shas[2]];
   return ["HEAD"];
 }
 
