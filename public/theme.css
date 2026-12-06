@@ -1003,6 +1003,33 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
 .heart.is-liked { color: var(--heart); border-color: var(--heart); }
 .heart.is-liked .heart-icon path { fill: var(--heart); stroke: var(--heart); }
 .heart-icon path { stroke: currentColor; }
+
+/* Copy link on a piece: a filled control. Solid, so it stays out of the lens and carries no backdrop blur. */
+.copy-link {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--pill-h);
+  margin: 0;
+  padding: 0 var(--space-3);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.copy-link:hover { background: var(--button-bg-hover); color: var(--button-fg); }
+.copy-link:active { transform: scale(0.97); }
+.copy-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
 .save-msg {
   font-family: var(--sans);
   font-size: var(--fs-xs);
@@ -1257,7 +1284,7 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
   .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
   .wrap > :is(.masthead, h1, .deck, .taught) { animation: none; }
   a.report-card:hover, a.report-card:active, .liked-card:hover { transform: none; }
-  .tab:active, .filter:active, .load-more:active, .pill-link:active, .heart:active, .dd-auth a.btn-primary:active { transform: none; }
+  .tab:active, .filter:active, .load-more:active, .pill-link:active, .heart:active, .copy-link:active, .dd-auth a.btn-primary:active { transform: none; }
 }
 
 /* ==========================================================================
@@ -1306,7 +1333,7 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
 @media (pointer: coarse) {
   :root { --pill-h: 44px; --bar-inset: var(--space-1); --topbar-h: 54px; }
   .search { min-height: 44px; }
-  .filter, .load-more, .heart, .pill-link, .dd-auth a.btn-primary { min-height: var(--pill-h); }
+  .filter, .load-more, .heart, .copy-link, .pill-link, .dd-auth a.btn-primary { min-height: var(--pill-h); }
 }
 
 /* Returning to the Reports list from a report: the card you came from gets a brief, quiet ring. */

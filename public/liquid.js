@@ -275,7 +275,7 @@
   }
 
   /* ---- 2. press and hover on standalone controls -------------------------------------- */
-  var PRESS_SEL = ".heart, .pill-link, .load-more, .dd-auth a.btn-primary";
+  var PRESS_SEL = ".heart, .copy-link, .pill-link, .load-more, .dd-auth a.btn-primary";
   var presses = new WeakMap();
   function Press(el) {
     var P = { x: 0, v: 0 }, H = { x: 0, v: 0 }, pt = 0, ht = 0;
