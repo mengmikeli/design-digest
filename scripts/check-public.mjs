@@ -508,7 +508,9 @@ function checkTrackedSize(repo, errors) {
 function checkAuthors(repo, errors) {
   let log = "";
   try {
-    log = git(["log", "--format=%an%x09%ae"], repo);
+    // Merge commits are the account that merged, including the synthetic merge
+    // pull_request CI checks out. Every other commit still has to be this author.
+    log = git(["log", "--no-merges", "--format=%an%x09%ae"], repo);
   } catch {
     errors.push("git log failed while checking commit authors");
     return;
