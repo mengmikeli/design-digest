@@ -1,4 +1,4 @@
-/* Design Digest report page behavior: heart buttons and the liked count. Loaded by every report page. */
+/* Design Digest report page behavior: heart buttons, copy-link, and the liked count. Loaded by every report and weekly page. */
 (function () {
   const buttons = Array.from(document.querySelectorAll("button.heart[data-code]"));
   const codes = buttons.map(function (b) { return b.dataset.code; });
@@ -21,13 +21,17 @@
   function flash(btn, text, isError) {
     const row = btn.closest(".heart-row");
     const msg = row.querySelector(".save-msg");
+    reveal(msg, text, isError);
+  }
+
+  function reveal(msg, text, isError) {
     msg.hidden = false;
     msg.textContent = text;
     msg.classList.toggle("error", !!isError);
     msg.classList.add("show");
-    const prev = timers.get(btn);
+    const prev = timers.get(msg);
     if (prev) window.clearTimeout(prev);
-    timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
+    timers.set(msg, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
   }
 
   /* New badge from localStorage "dd-tabs". A plain click stores "dd-via-report" for the home pill. */
@@ -78,6 +82,15 @@
   buttons.forEach(function (btn) {
     btn.addEventListener("click", function () {
       setLike(btn, !liked.has(btn.dataset.code));
+    });
+  });
+  document.querySelectorAll("button.copy-link[data-code]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const code = btn.dataset.code;
+      navigator.clipboard.writeText(location.origin + location.pathname + "#" + code.toLowerCase());
+      const article = btn.closest("article");
+      const msg = article && article.querySelector(".save-msg");
+      if (msg) reveal(msg, "Copied", false);
     });
   });
   document.querySelectorAll("img[data-src]").forEach(function (img) {
