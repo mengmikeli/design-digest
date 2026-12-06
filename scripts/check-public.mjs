@@ -81,6 +81,7 @@ export function collectErrors(repo = root) {
   checkMediaBudget(repo, errors);
   checkTrackedSize(repo, errors);
   checkAuthors(repo, errors);
+  checkArticleControls(repo, errors);
   checkSecretEcho(repo, errors);
   checkEffectGuides(repo, errors);
   checkGeneratedFresh(repo, errors);
@@ -338,11 +339,6 @@ function checkStylesheet(repo, errors) {
     if (/(^|,)\s*\.lib-card\s*(,|\{|$)/.test(sel + "{") || sel.split(",").some((s) => s.trim() === ".lib-card")) {
       if (/backdrop-filter:\s*none/.test(body)) libCardBlurNone = true;
     }
-    for (const solid of [".heart", ".dd-auth", ".btn-primary"]) {
-      if (sel.split(",").some((s) => s.trim().startsWith(solid)) && /backdrop-filter\s*:/.test(body) && !/backdrop-filter:\s*none/.test(body)) {
-        errors.push(`${solid} must stay solid (no backdrop-filter) in ${sel}`);
-      }
-    }
     if (/^(html|body|\.wrap|\.panel)(\s*,\s*(html|body|\.wrap|\.panel))*$/.test(sel) && /(?:^|;)\s*opacity\s*:/.test(body)) {
       errors.push(`opacity on ${sel} cuts glass off from the field`);
     }
@@ -397,10 +393,8 @@ function checkGlassSelector(repo, errors) {
     errors.push("public/glass.js is missing var SELECTOR");
     return;
   }
-  for (const banned of [".lib-card", ".heart", ".btn-primary", ".dd-auth", "button"]) {
-    if (m[1].split(",").map((s) => s.trim()).includes(banned)) {
-      errors.push(`glass.js SELECTOR must not lens ${banned}`);
-    }
+  if (m[1].split(",").map((s) => s.trim()).includes(".lib-card")) {
+    errors.push("glass.js SELECTOR must not lens .lib-card");
   }
   if (!m[1].includes(".topbar-inner") || !m[1].includes(".tab-pill")) {
     errors.push("glass.js SELECTOR must include .topbar-inner and .tab-pill");
@@ -505,23 +499,163 @@ function checkTrackedSize(repo, errors) {
   }
 }
 
-function checkAuthors(repo, errors) {
-  let log = "";
-  try {
-    log = git(["log", "--format=%an%x09%ae"], repo);
-  } catch {
-    errors.push("git log failed while checking commit authors");
-    return;
+export function authorLog(repo, eventName = process.env.GITHUB_EVENT_NAME || "") {
+  if (eventName === "pull_request") {
+    const line = git(["rev-list", "--parents", "-n", "1", "HEAD"], repo).trim();
+    const parts = line.split(/\s+/);
+    // GitHub's pull_request checkout is a synthetic merge (two of them when the
+    // PR is stacked). The branch's own commits are the second parent's history.
+    if (parts.length >= 3) {
+      return git(["log", "--format=%an%x09%ae", `${parts[1]}..${parts[2]}`], repo);
+    }
   }
-  const lines = log.split("\n").filter(Boolean);
-  if (!lines.length) {
-    errors.push("git history is empty");
-    return;
-  }
+  return git(["log", "--format=%an%x09%ae"], repo);
+}
+
+export function authorProblems(log) {
+  const lines = String(log).split("\n").filter(Boolean);
+  if (!lines.length) return null;
+  const errors = [];
   for (const line of lines) {
     const [name, email] = line.split("\t");
     if (name !== AUTHOR_NAME || email !== AUTHOR_EMAIL) {
       errors.push(`commit author must be ${AUTHOR_NAME} <${AUTHOR_EMAIL}>; found ${line}`);
+    }
+  }
+  return errors;
+}
+
+function checkAuthors(repo, errors) {
+  let log = "";
+  try {
+    log = authorLog(repo);
+  } catch {
+    errors.push("git log failed while checking commit authors");
+    return;
+  }
+  const problems = authorProblems(log);
+  if (problems == null) {
+    errors.push("git history is empty");
+    return;
+  }
+  errors.push(...problems);
+}
+
+function buttonLabel(inner) {
+  return inner.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function articleControlSignature(html) {
+  const sigs = [];
+  for (const art of html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)) {
+    const buttons = [...art[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((tag) => {
+      const type = (tag[1].match(/\btype="([^"]*)"/) || [])[1] || "";
+      const classes = ((tag[1].match(/\bclass="([^"]*)"/) || [])[1] || "").split(/\s+/).filter(Boolean).sort().join(".");
+      return `${type}|${classes}|${buttonLabel(tag[2])}`;
+    });
+    sigs.push(buttons.join(","));
+  }
+  return sigs;
+}
+
+function compoundMatchesButton(compound, classes) {
+  const tag = compound.match(/^[a-zA-Z][\w-]*/);
+  if (tag && tag[0].toLowerCase() !== "button") return false;
+  const wanted = [...compound.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
+  if (!wanted.length) return Boolean(tag);
+  return wanted.every((name) => classes.includes(name));
+}
+
+function selectorMatchesButton(selector, classes) {
+  const compound = selector.trim().split(/[\s>+~]+/).filter(Boolean).pop() || "";
+  return compoundMatchesButton(compound, classes);
+}
+
+function backdropFilters(body) {
+  return [...body.matchAll(/(?:^|[;\n])\s*(?:-webkit-)?backdrop-filter\s*:\s*([^;]+)/g)].map((m) => m[1].trim());
+}
+
+function backdropIsNone(value) {
+  return /^none(?:\s*!important)?$/i.test(value);
+}
+
+function checkArticleControls(repo, errors) {
+  const pages = [];
+  for (const dir of ["public/reports", "public/weekly"]) {
+    const abs = join(repo, dir);
+    if (!existsSync(abs)) continue;
+    for (const name of readdirSync(abs)) {
+      if (name.endsWith(".html")) pages.push(join(dir, name));
+    }
+  }
+  const buttons = [];
+  const signatures = new Map();
+  for (const rel of pages) {
+    const html = read(repo, rel);
+    const sigs = articleControlSignature(html);
+    if (!sigs.length) {
+      errors.push(`${rel} has no piece articles`);
+      continue;
+    }
+    signatures.set(rel, sigs);
+    for (const art of html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)) {
+      for (const tag of art[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+        const classes = ((tag[1].match(/\bclass="([^"]*)"/) || [])[1] || "").split(/\s+/).filter(Boolean);
+        const label = buttonLabel(tag[2]);
+        buttons.push({ rel, classes, attrs: tag[1], label });
+      }
+    }
+    const h1 = (html.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || "";
+    const title = h1.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const twin = read(repo, rel.replace(/\.html$/, ".md"));
+    if (!twin.includes(title)) errors.push(`${rel.replace(/\.html$/, ".md")} is missing its page title`);
+    const labels = new Set(buttons.filter((b) => b.rel === rel && b.label).map((b) => b.label));
+    for (const label of labels) {
+      if (twin.includes(label)) errors.push(`${rel.replace(/\.html$/, ".md")} contains the control label ${JSON.stringify(label)}`);
+    }
+  }
+  const seen = new Set();
+  for (const sigs of signatures.values()) {
+    for (const sig of sigs) seen.add(sig);
+  }
+  if (seen.size > 1) {
+    errors.push(`report and weekly articles do not share one control markup: ${[...seen].join(" || ")}`);
+  }
+  if (!buttons.length) {
+    errors.push("report and weekly articles have no buttons to check");
+    return;
+  }
+  let selectors = [];
+  try {
+    const js = read(repo, "public/glass.js");
+    const found = js.match(/var SELECTOR = "([^"]+)"/);
+    if (found) selectors = found[1].split(",").map((s) => s.trim()).filter(Boolean);
+  } catch {
+    errors.push("public/glass.js is missing while checking article buttons");
+  }
+  const css = stripComments(read(repo, "public/theme.css"));
+  const rules = [];
+  walkCss(css, (selector, body) => {
+    const values = backdropFilters(body).filter((value) => !backdropIsNone(value));
+    if (values.length) rules.push({ selector, values });
+  });
+  for (const button of buttons) {
+    for (const selector of selectors) {
+      if (selectorMatchesButton(selector, button.classes)) {
+        errors.push(`${button.rel} button <${button.classes.join(".")}> is targeted by the lens selector ${selector}`);
+      }
+    }
+    const inline = [...button.attrs.matchAll(/backdrop-filter\s*:\s*([^;"']+)/g)].map((m) => m[1].trim());
+    for (const value of inline) {
+      if (!backdropIsNone(value)) {
+        errors.push(`${button.rel} button sets backdrop-filter: ${value}`);
+      }
+    }
+    for (const rule of rules) {
+      const hit = rule.selector.split(",").some((part) => selectorMatchesButton(part, button.classes));
+      if (hit) {
+        errors.push(`${button.rel} button <${button.classes.join(".")}> has backdrop-filter ${rule.values.join(", ")} via ${rule.selector.trim()}`);
+      }
     }
   }
 }
