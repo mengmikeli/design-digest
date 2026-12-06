@@ -508,7 +508,11 @@ function checkTrackedSize(repo, errors) {
 function checkAuthors(repo, errors) {
   let log = "";
   try {
-    log = git(["log", "--format=%an%x09%ae"], repo);
+    // A pull_request checkout is GitHub's test merge, authored by the PR owner.
+    // That commit is not in the branch. Check the parents' histories instead.
+    const head = git(["rev-list", "--parents", "-n", "1", "HEAD"], repo).trim().split(/\s+/);
+    const revs = head.length > 2 ? head.slice(1) : [];
+    log = git(["log", "--format=%an%x09%ae", ...revs], repo);
   } catch {
     errors.push("git log failed while checking commit authors");
     return;
