@@ -508,7 +508,9 @@ function checkTrackedSize(repo, errors) {
 function checkAuthors(repo, errors) {
   let log = "";
   try {
-    log = git(["log", "--format=%an%x09%ae"], repo);
+    // A pull_request checkout is a merge into the base. That commit's author is the
+    // GitHub user, so the author rule covers the commits themselves.
+    log = git(["log", "--no-merges", "--format=%an%x09%ae"], repo);
   } catch {
     errors.push("git log failed while checking commit authors");
     return;
