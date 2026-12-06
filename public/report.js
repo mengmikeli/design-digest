@@ -1,4 +1,4 @@
-/* Design Digest report page behavior: heart buttons and the liked count. Loaded by every report page. */
+/* Design Digest report page behavior: heart buttons, copy link, and the liked count. Loaded by every report page. */
 (function () {
   const buttons = Array.from(document.querySelectorAll("button.heart[data-code]"));
   const codes = buttons.map(function (b) { return b.dataset.code; });
@@ -19,8 +19,10 @@
   }
 
   function flash(btn, text, isError) {
-    const row = btn.closest(".heart-row");
-    const msg = row.querySelector(".save-msg");
+    const article = btn.closest("article");
+    const scope = article || btn.closest(".heart-row");
+    const msg = scope && scope.querySelector(".save-msg");
+    if (!msg) return;
     msg.hidden = false;
     msg.textContent = text;
     msg.classList.toggle("error", !!isError);
@@ -78,6 +80,17 @@
   buttons.forEach(function (btn) {
     btn.addEventListener("click", function () {
       setLike(btn, !liked.has(btn.dataset.code));
+    });
+  });
+  document.querySelectorAll("button.copy-link[data-code]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const code = btn.getAttribute("data-code") || "";
+      const url = location.origin + location.pathname + "#" + code.toLowerCase();
+      try {
+        const pending = navigator.clipboard.writeText(url);
+        if (pending && typeof pending.catch === "function") pending.catch(function () {});
+      } catch (err) {}
+      flash(btn, "Copied", false);
     });
   });
   document.querySelectorAll("img[data-src]").forEach(function (img) {

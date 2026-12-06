@@ -81,6 +81,8 @@ def piece_md(art: str) -> str:
 
 def report_twin(path: Path, rel: str) -> str:
     src = path.read_text(encoding="utf-8")
+    # Copy link is page chrome. The twin keeps the page title and the piece text, not the control label.
+    src = re.sub(r'<button\b[^>]*class="copy-link"[^>]*>.*?</button>\s*', "", src, flags=re.S)
     h1 = text(re.search(r"<h1>(.*?)</h1>", src, re.S).group(1))
     deck = re.search(r'<p class="deck">(.*?)</p>', src, re.S)
     spans = [text(s) for s in re.findall(r"<span>(.*?)</span>", re.search(r'<div class="mast-top">(.*?)</div>', src, re.S).group(1), re.S)]
