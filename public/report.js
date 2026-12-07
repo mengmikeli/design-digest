@@ -84,9 +84,32 @@
       setLike(btn, !liked.has(btn.dataset.code));
     });
   });
-  document.querySelectorAll("img[data-src]").forEach(function (img) {
-    img.src = img.dataset.src;
+  /* Media: images load as they come near the viewport and animated WebPs are unloaded once they are well past it
+     (the box keeps its size, so nothing shifts), so a long report never has every loop decoding at once. Link-preview
+     thumbnails often reuse the same animated file and get the same treatment. */
+  const isAnimated = function (src) { return /\.webp(?:$|\?)/i.test(src || ""); };
+  const media = Array.from(document.querySelectorAll("img[data-src], img.lp-thumb"));
+  media.forEach(function (img) {
+    if (!img.dataset.src && img.getAttribute("src")) {
+      img.dataset.src = img.getAttribute("src");
+      if (isAnimated(img.dataset.src)) img.removeAttribute("src");
+    }
+    img.decoding = "async";
+    img.addEventListener("load", function () { img.classList.add("is-loaded"); img.classList.remove("is-broken"); });
+    img.addEventListener("error", function () { if (img.getAttribute("src")) img.classList.add("is-broken"); });
   });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        const img = entry.target, src = img.dataset.src;
+        if (entry.isIntersecting) { if (img.getAttribute("src") !== src) img.src = src; }
+        else if (isAnimated(src) && img.hasAttribute("src")) img.removeAttribute("src");
+      });
+    }, { rootMargin: "400px 0px", threshold: 0.01 });
+    media.forEach(function (img) { io.observe(img); });
+  } else {
+    media.forEach(function (img) { if (img.getAttribute("src") !== img.dataset.src) img.src = img.dataset.src; });
+  }
   render();
   loadLikes().catch(function () {});
 })();

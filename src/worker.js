@@ -774,11 +774,11 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=25">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=25" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=25" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=25" defer></script>');
-  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=25"></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=26">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=26" defer></script>');
+  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=26" defer></script>');
+  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=26" defer></script>');
+  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=26"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);

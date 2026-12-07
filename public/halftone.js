@@ -54,6 +54,7 @@
     // Intentional deviations for this site:
     touchStrength: 0.5,    // gentler trail on touch
     mobileFps: 30,
+    idleFps: 30,           // desktop, once the pointer trail has faded
     columnFade: 0.65,      // desktop: visibility at the centre of the content column (1 = none)
     columnWidth: 820,
     mobileFade: 0.75       // small screens: overall visibility
@@ -313,7 +314,9 @@
     cv.id = "dd-halftone";
     cv.setAttribute("aria-hidden", "true");
     cv.style.cssText =
-      "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;";
+      "position:fixed;inset:0 0 auto 0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;";
+    /* the large viewport where supported: mobile toolbars showing and hiding do not resize (and clear) the canvas */
+    if (window.CSS && CSS.supports && CSS.supports("height", "100lvh")) cv.style.height = "100lvh";
     if (!existing) document.body.insertBefore(cv, document.body.firstChild);
 
     var hook = {
@@ -398,8 +401,8 @@
     var small = isSmall();
 
     function resize() {
-      cssW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-      cssH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+      cssW = Math.max(1, cv.clientWidth || window.innerWidth || document.documentElement.clientWidth || 1);
+      cssH = Math.max(1, cv.clientHeight || window.innerHeight || document.documentElement.clientHeight || 1);
       var dpr = Math.min(window.devicePixelRatio || 1, P.maxDpr) * quality;
       var bw = Math.max(1, Math.round(cssW * dpr));
       var bh = Math.max(1, Math.round(cssH * dpr));
@@ -477,7 +480,10 @@
 
     function tick(now) {
       raf = 0;
-      var cap = small ? P.mobileFps : P.maxFps;
+      /* Full rate while the pointer trail is alive; when it has faded the field only drifts (a fraction of a pixel
+         per frame), so it steps at half rate: the same picture, half the GPU work, and every glass surface over the
+         field re-filters half as often. The first move after a rest renders at once (onPointer clears due). */
+      var cap = small ? P.mobileFps : (pointer.amt > 0.002 || (pointer.inside && nowMs() - pointer.lastMove < REST_DELAY_MS) ? P.maxFps : P.idleFps);
       var interval = 1000 / cap;
       if (last && now < due - 2) {
         raf = window.requestAnimationFrame(tick);
@@ -569,6 +575,7 @@
       pointer.ty = cssH - e.clientY;
       pointer.inside = e.clientX >= 0 && e.clientX <= cssW && e.clientY >= 0 && e.clientY <= cssH;
       pointer.touch = e.pointerType === "touch";
+      if (pointer.amt <= 0.002) due = 0;
       pointer.lastMove = nowMs();
       if (!pointer.seen || pointer.amt === 0) {
         pointer.x = pointer.lx = pointer.tx;
@@ -608,8 +615,15 @@
     document.documentElement.addEventListener("pointerleave", onLeave, { passive: true });
     window.addEventListener("blur", onLeave, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("resize", function () { applyMode(); }, { passive: true });
-    window.addEventListener("orientationchange", function () { applyMode(); }, { passive: true });
+    /* one re-measure per frame however many resize events arrive (a window drag fires dozens) */
+    var resizeQueued = false;
+    function onResize() {
+      if (resizeQueued) return;
+      resizeQueued = true;
+      window.requestAnimationFrame(function () { resizeQueued = false; applyMode(); });
+    }
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", onResize, { passive: true });
     window.addEventListener("pageshow", onVisibility, { passive: true });
     window.addEventListener("pagehide", function () {
       try { window.sessionStorage.setItem("dd-field", JSON.stringify({ t: time, at: Date.now() })); } catch (e) {}

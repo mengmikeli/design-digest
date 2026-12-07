@@ -6,11 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=25">
-  <script src="/halftone.js?v=25" defer></script>
-  <script src="/glass.js?v=25" defer></script>
-  <script src="/liquid.js?v=25" defer></script>
-  <script src="/owner-key.js?v=25"></script>
+  <link rel="stylesheet" href="/theme.css?v=26">
+  <script src="/halftone.js?v=26" defer></script>
+  <script src="/glass.js?v=26" defer></script>
+  <script src="/liquid.js?v=26" defer></script>
+  <script src="/owner-key.js?v=26"></script>
 </head>
 <body>
   <header class="topbar">
@@ -307,6 +307,11 @@
         root.querySelectorAll("img[data-src]").forEach(function (img) {
           img.setAttribute("loading", "lazy");
           img.setAttribute("decoding", "async");
+          if (!img.__ddWatched) {
+            img.__ddWatched = true;
+            img.addEventListener("load", function () { img.classList.add("is-loaded"); img.classList.remove("is-broken"); });
+            img.addEventListener("error", function () { if (img.getAttribute("src")) img.classList.add("is-broken"); });
+          }
           if (mediaIO) mediaIO.observe(img);
           else if (img.getAttribute("src") !== img.dataset.src) img.src = img.dataset.src;
         });
@@ -512,7 +517,7 @@
             title = pv.title;
             meta = [label, meta || pv.site || ""].filter(Boolean).join(" · ");
           }
-          return '<li class="has-thumb"><a class="lp" href="' + escapeHtml(href) + '"' + ext + '><img class="lp-thumb" src="' + escapeHtml(pv.img) +
+          return '<li class="has-thumb"><a class="lp" href="' + escapeHtml(href) + '"' + ext + '><img class="lp-thumb" data-src="' + escapeHtml(pv.img) +
             '" width="' + (pv.w || 480) + '" height="' + (pv.h || 300) + '" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">' +
             escapeHtml(title) + "</span>" + (meta ? '<span class="link-meta">' + escapeHtml(meta) + "</span>" : "") + "</span></a></li>";
         }
@@ -925,8 +930,13 @@
         if (changed || firstShow) enter(target);
         firstShow = false;
       }
+      /* Each tab keeps its own scroll position: a switch saves where you were and opens the other tab where you
+         left it (the top the first time), so a long tab never drops you into the middle or the end of a short one. */
+      const tabScroll = {};
       function showViewNow(state, updateHash) {
         if (MAIN.indexOf(state.main) === -1) state = parseHash("#reports");
+        const switching = !firstShow && state.main !== currentMain;
+        if (switching) tabScroll[currentMain] = window.scrollY;
         currentMain = state.main;
         if (state.lib) currentLib = state.lib;
         if (state.main === "library" && state.q != null) {
@@ -958,6 +968,7 @@
         }
         if (state.main === "reports") renderReports();
         if (state.main === "liked") renderLiked(true);
+        if (switching) window.scrollTo(0, tabScroll[state.main] || 0);
         writeHash();
         if (state.piece && state.main === "library") {
           ensureLibraryPiece(state.piece);
@@ -996,7 +1007,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=25");
+          const pr = await fetch("/link-previews.json?v=26");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

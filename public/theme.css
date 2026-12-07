@@ -203,9 +203,10 @@ body {
 }
 #dd-halftone {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto 0;
   width: 100%;
   height: 100%;
+  height: 100lvh;                            /* the large viewport: no resize (and no redraw) as mobile toolbars show and hide */
   z-index: var(--z-base);
   pointer-events: none;
   display: block;
@@ -280,7 +281,11 @@ figure iframe {
   border-radius: var(--radius-sm);
 }
 figure :is(video, iframe) { aspect-ratio: 16 / 9; height: auto; }
-figure img:not([src]) { visibility: hidden; }
+/* Media placeholder: the image keeps its box (width/height + aspect-ratio, no layout shift) and shows its own quiet
+   tint and hairline until the pixels arrive, also after it was unloaded offscreen. No alt text and no broken-image
+   glyph ever shows in the hole. */
+img[data-src]:not([src]), img.is-broken { color: transparent; }
+img.is-broken { visibility: hidden; }            /* a failed load: an empty box, never the broken-image glyph */
 figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--dim); }
 
 /* ==========================================================================
@@ -308,6 +313,8 @@ figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--d
 .search-row { margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
 .more-row { margin: var(--space-2) 0 var(--space-5); }
 .sentinel { width: 1px; height: 1px; }
+/* never a scroll anchor: appending a page under it must not drag the scroll down with it (that loaded page after page) */
+.more-row, .sentinel { overflow-anchor: none; }
 footer {
   margin-top: var(--space-8);                /* whitespace, not a rule, ends the page */
   padding-top: var(--space-4);
@@ -332,6 +339,19 @@ footer {
   right: 0;
   z-index: var(--z-chrome);
   pointer-events: none;                      /* the empty strip either side lets clicks through */
+}
+/* The strip above the floating bar: content scrolling up dissolves into the page colour instead of showing a sliver
+   (card edges, rims) in the 8px gap over the bar. Paint only, under the bar, never moves. */
+.topbar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--space-2) + var(--topbar-h) / 2);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.6) 45%, rgba(10, 10, 10, 0) 100%);
 }
 .topbar-inner { pointer-events: auto; }
 .topbar-inner {
@@ -386,6 +406,9 @@ footer {
   text-align: center;
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-base) var(--ease), transform var(--dur-fast) var(--ease);
 }
+/* With the pill: the label brightens as the pill arrives (it was white at the click, before the pill got there). */
+.tabs.has-pill .tab { transition: color 300ms var(--ease-out) 90ms, background-color var(--dur-base) var(--ease), transform var(--dur-fast) var(--ease); }
+.tabs.has-pill .tab:not([aria-selected="true"]):not([aria-current="page"]) { transition-delay: 0s; }
 /* Tab icons: 16px outline glyphs, currentColor, the weight of the heart icon; they follow the tab's colour. */
 .tab-icon {
   flex: none;
@@ -1292,6 +1315,7 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
   .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
   .wrap > :is(.masthead, h1, .deck, .taught) { animation: none; }
   a.report-card:hover, a.report-card:active, .liked-card:hover { transform: none; }
+  .tabs.has-pill .tab { transition: none; }
   .tab:active, .filter:active, .load-more:active, .pill-link:active, .heart:active, .dd-auth a.btn-primary:active { transform: none; }
 }
 

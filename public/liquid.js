@@ -139,7 +139,7 @@
       el.style.willChange = "transform"; wake(self);
     };
     self.land = function (q) { if (reduce.matches) return; S.v += BAR_LAND * q; el.style.willChange = "transform"; wake(self); };
-    self.reset = function () { B.x = B.v = S.x = S.v = 0; paint(); active["delete"](self); };
+    self.reset = function () { B.x = B.v = S.x = S.v = 0; paint(); el.style.willChange = ""; active["delete"](self); };
     return self;
   }
 
@@ -196,6 +196,7 @@
       active["delete"](st);
       L.x = goal.l; R.x = goal.r; Y.x = goal.top; L.v = R.v = Y.v = Q.x = Q.v = P.x = P.v = 0; pressTarget = 0;
       sizePill(); paint();
+      pill.style.willChange = "";             /* a snap mid-flight (resize, rotation) must not leave the layer promoted */
       if (bar) bar.reset();
       if (goal.w > 0) { pill.classList.add("is-placed"); placed = true; } else { pill.classList.remove("is-placed"); placed = false; }
       arrived = true; st.snaps++;
@@ -389,7 +390,15 @@
     }
   }
   function remeasureAll() { api.groups.forEach(function (g) { g.remeasure(); }); }
-  window.addEventListener("resize", remeasureAll);
+  /* one re-measure per frame on resize and rotation (each re-measure reads layout for every group) */
+  var remeasureQueued = false;
+  function remeasureSoon() {
+    if (remeasureQueued) return;
+    remeasureQueued = true;
+    requestAnimationFrame(function () { remeasureQueued = false; remeasureAll(); });
+  }
+  window.addEventListener("resize", remeasureSoon, { passive: true });
+  window.addEventListener("orientationchange", remeasureSoon, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasureAll, function () {});
   if (reduce.addEventListener) reduce.addEventListener("change", function () {
     if (!reduce.matches) return;
