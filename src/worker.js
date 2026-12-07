@@ -1,8 +1,8 @@
 /**
  * Design Digest API Worker.
- * Public routes: GET /api/likes, GET /api/pieces, GET /api/me.
  * Owner writes accept a Sign in with X session cookie or the OWNER_KEY secret.
  */
+import { ASSET_VERSION } from "./asset-version.js";
 
 const WEIGHT_DELTA = 0.25;
 
@@ -774,11 +774,12 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=25">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=25" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=25" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=25" defer></script>');
-  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=25"></script>');
+  const v = ASSET_VERSION;
+  if (!next.includes("theme.css")) extras.push(`<link rel="stylesheet" href="/theme.css?v=${v}">`);
+  if (!next.includes("halftone.js")) extras.push(`<script src="/halftone.js?v=${v}" defer></script>`);
+  if (!next.includes("glass.js")) extras.push(`<script src="/glass.js?v=${v}" defer></script>`);
+  if (!next.includes("liquid.js")) extras.push(`<script src="/liquid.js?v=${v}" defer></script>`);
+  if (!next.includes("owner-key.js")) extras.push(`<script src="/owner-key.js?v=${v}"></script>`);
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);

@@ -43,7 +43,13 @@ def front_matter(path: Path) -> dict:
     return out
 
 
+def strip_buttons(src: str) -> str:
+    """Controls are page chrome. Their labels do not belong in the markdown twin."""
+    return re.sub(r"<button\b[^>]*>.*?</button>", "", src, flags=re.S | re.I)
+
+
 def piece_md(art: str) -> str:
+    art = strip_buttons(art)
     code = re.search(r'data-code="([^"]+)"', art).group(1)
     h3 = re.search(r"<h3>(.*?)</h3>", art, re.S).group(1)
     nd = "New direction" in h3
@@ -80,7 +86,7 @@ def piece_md(art: str) -> str:
 
 
 def report_twin(path: Path, rel: str) -> str:
-    src = path.read_text(encoding="utf-8")
+    src = strip_buttons(path.read_text(encoding="utf-8"))
     h1 = text(re.search(r"<h1>(.*?)</h1>", src, re.S).group(1))
     deck = re.search(r'<p class="deck">(.*?)</p>', src, re.S)
     spans = [text(s) for s in re.findall(r"<span>(.*?)</span>", re.search(r'<div class="mast-top">(.*?)</div>', src, re.S).group(1), re.S)]

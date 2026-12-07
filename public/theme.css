@@ -1,16 +1,7 @@
 /*
- * Design Digest design system
  * One stylesheet, no build step. Sections, in order:
- *   1. Tokens      colors, spacing, radius, type, motion, z-index, glass
- *   2. Base        reset, document, typography, links
- *   3. Layout      wrap, panels, blocks, toolbar
- *   4. Components  topbar, tabs, badges, chips, filters, buttons, inputs,
- *                  pagination, cards, pieces, heart, sign-in pill, states
- *   5. Glass       material tiers and their fallbacks
- *   6. Utilities
- *   7. Report-specific rules
- *   8. Responsive
- * See docs/design-system.md for the rules behind these.
+ *   1. Tokens  2. Base  3. Layout  4. Components
+ *   5. Glass   6. Utilities  7. Report-specific  8. Responsive
  */
 
 /* ==========================================================================
@@ -146,14 +137,8 @@
   --well-inset: var(--space-2);
   --well-row: max(var(--space-1), calc(var(--radius-sm) - var(--well-inset)));   /* concentric */
 }
-/* R2 corners (continuous curvature). Where corner-shape is supported (Chromium 139+), the non-pill
-   radii become a superellipse, so the curve eases into the straight edge instead of meeting it at
-   a circle's tangent (R1). superellipse(1.8) is the exponent 2^1.8, about 3.5: between a circle (2)
-   and a squircle (4), close to Figma's 60% smoothing. A superellipse corner reads smaller than a
-   circle of the same radius, so the scale is raised about 20% (xs 8 to 10, sm 12 to 14, card 20 to
-   24) and the concentric rule still holds on the new numbers. Capsules (--radius-pill) stay
-   circular. Border, box-shadow, outline, background clip and backdrop-filter all follow the shape;
-   glass.js reads the same exponent for the lens map. Elsewhere: R1 at the base values. */
+/* R2: where corner-shape exists, non-pill radii use a superellipse and a slightly larger scale.
+   corner-shape is not inherited, so the pseudos are listed too. Pills stay circular. */
 @supports (corner-shape: superellipse(1.8)) {
   :root {
     --radius-xs: 10px;
@@ -1031,19 +1016,7 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
 
 /* ==========================================================================
    5. GLASS
-   Three layers, each one a progressive enhancement of the one below:
-     frost   backdrop blur + saturate, translucent tint, inner highlight (all browsers)
-     rim     a crisp light line just inside the edge, all the way round, brighter
-             toward --glass-light (follows the pointer a little), dark hairline outside
-     lens    the rim pulls the field toward the centre in a thin band and brightens it,
-             under a light 3px frost: backdrop-filter: url(#lens) built by glass.js
-             (SVG feDisplacementMap + a procedural map), Chromium, fine pointers only.
-             Rim model after Liquid Glass UI (MIT), see README third-party notices.
-   Tier 1 surface: masthead (frost).  Tier 2 cards: report, liked, taught, empty
-   (frost + rim, lens on the cards in view).  Tier 3 floating chrome: the top bar.
-   Rules: one glass layer over the field (never glass on glass); buttons,
-   hearts and the sign-in pill stay solid; piece articles are not boxed.
-   Opt a new component in with .glass-1 / .glass-2 / .glass-3.
+   Frost, then a rim line, then a lens map from glass.js. Buttons stay solid.
    ========================================================================== */
 .glass-1,
 .masthead {
@@ -1076,9 +1049,7 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-3);
 }
-/* The top bar keeps its glass on a ::before layer, not on the bar itself: an element
-   with backdrop-filter is a backdrop root, so the tab pill inside it could only see
-   the bar, never the field. On a sibling layer the pill is a second glass over the first. */
+/* Bar glass sits on ::before. backdrop-filter would make the bar a backdrop root, and the pill inside it would not see the field. */
 .topbar-inner {
   --lens-blur: var(--glass-lens-blur-3);
   position: relative;
@@ -1229,11 +1200,7 @@ a.report-card:hover::after,
 
 /* ==========================================================================
    5b. MOTION
-   The page title and description (masthead, h1, deck, the panel's h2, summary and filters) never move on
-   a tab switch: only the cards and rows of the incoming panel rise. Rules: motion only moves opacity and transform (no layout shift), uses the
-   token durations and --ease-out, staggers at most 8 items, and is off for
-   prefers-reduced-motion. A panel is never faded as a whole: an ancestor with
-   opacity would cut the glass off from the field behind it.
+   Cards rise. The masthead does not. Opacity on an ancestor of glass would cut it off the field.
    ========================================================================== */
 @keyframes dd-rise {
   from { opacity: 0; transform: translateY(14px) scale(0.97); }
@@ -1278,10 +1245,8 @@ a.report-card:active { transform: translateY(0) scale(0.985); transition-duratio
 .vt-tab .panel.is-entering :is(.summary, .toolbar, .show-status),
 .vt-tab .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
 
-/* Arriving from another page of the site (brand link, a report, back): the cross-fade is the entrance, so the
-   stagger is off for good. html.dd-soft is set by a one-line script in each page's head (same-origin referrer).
-   Not :active-view-transition: that matched only while the transition ran, so the entrance animation came
-   back when it ended and re-ran on top of a tab switch: the title and description bounced. */
+/* html.dd-soft is set from the head when the referrer is this origin. It stays on after the
+   view transition ends; :active-view-transition did not, and the entrance replayed. */
 html.dd-soft .wrap > :is(.masthead, h1, .deck, .taught),
 html.dd-soft .panel.is-entering > *,
 html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
@@ -1314,8 +1279,6 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
 
 /* ==========================================================================
    7. REPORT-SPECIFIC
-   Report pages are static HTML: the shared topbar (brand + the same tabs, Reports current), masthead, taught
-   box, volume sections of open piece articles, creators list.
    ========================================================================== */
 .block > h2 { margin-bottom: var(--space-1); }
 .block .link-list { margin-top: var(--space-3); }

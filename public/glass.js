@@ -1,20 +1,7 @@
 /*
- * Liquid glass, the refraction layer.
- *
- * Progressive enhancement over the frosted glass in theme.css. On Chromium with a
- * fine pointer and transparency allowed, the raised cards and the top bar in view
- * get a real lens: backdrop-filter: url(#filter), an SVG feDisplacementMap whose
- * displacement map is drawn here, procedurally, at the element's own size and corner
- * radius (no network, no image files). The rim pulls the backdrop toward the centre in
- * a thin band and brightens it a little; the face stays a light 3px frost. Everything
- * else keeps the frost. Rim model after Liquid Glass UI (MIT), see README notices.
- *
- * The tab indicator pill (.tab-pill, from liquid.js) gets a lens too, inside the cap and
- * right after the bar: its map is built from its layout size, so the stretch while it
- * travels reuses it. The filter pills (.lq-pill) stay frosted: the cap is the budget.
- *
- * It also sets --glass-light, the rim light direction, from the pointer (subtle).
- * Nothing here moves layout, and the page works without it.
+ * Lens layer over the frost in theme.css: an SVG displacement map at the element's
+ * layout size. Rim model after Liquid Glass UI (MIT); see the README notices.
+ * Filter pills stay frosted. The page works without this script.
  */
 (function () {
   "use strict";

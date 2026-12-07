@@ -520,6 +520,5 @@ The lens adds a displacement pass, a gamma and a composite per lensed element ea
 
 ## Source
 
-- Design system rules for this site: docs/design-system.md in the site repository
 - Stylesheet: https://x.tasteful.work/theme.css
 - Rim model: Liquid Glass UI by Bilal Abdullah Gürşen, https://github.com/bilalgursen/liquid-glass (MIT)

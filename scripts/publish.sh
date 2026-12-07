@@ -1,6 +1,5 @@
 #!/bin/bash
 # Publish an edition: merge live likes, optionally sync reports/media, commit, deploy, seed.
-# Does not copy internal notes, taste profile, editions JSON, or ledger.json into the repo.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=env.sh

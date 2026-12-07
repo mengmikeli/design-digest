@@ -1,29 +1,7 @@
 /*
- * Liquid motion: the selection pills, the press squish on buttons, and the top bar's bounce.
- *
- * 1. Liquid groups. Any set of sibling options with a selected state gets one pill behind
- *    the selected option, moved as a liquid: its two edges are separate springs, the edge in
- *    the direction of travel is stiff and leads, the other is softer and follows, so the pill
- *    stretches while it travels; when the leading edge arrives it squashes and settles with a
- *    soft overshoot. A press squishes it. A group is declared in the markup:
- *      data-liquid-group="aria-selected"   the top bar tabs (glass pill, lensed on Chromium)
- *      data-liquid-group="aria-current"    the same bar on report pages (tabs are links; the pill glides on the next page)
- *      data-liquid-group="aria-pressed"    the filter rows (frosted pill, no lens)
- *    The pill follows the attribute (a MutationObserver), so clicks, keys, hash routes,
- *    back/forward, filter resets and the first paint all go through one path.
- * 2. Press. Standalone buttons and links (.heart, .pill-link, .load-more, sign-in)
- *    squish on press and spring back past rest on release; with a mouse they also swell a
- *    little on hover, elastically. A heart that becomes liked pops.
- * 3. Container bounce. The top bar breathes about its centre as the tab pill sets off: it
- *    expands a little (wider, slightly flatter), contracts past rest and settles, then takes a
- *    small symmetric squash when the pill lands. Scale only, no shift.
- *
- * Only transform moves (translate + scale): no layout work, no new lens map per frame
- * (glass.js builds maps from layout size). Reduced motion: pills jump, nothing bounces.
- *
- * The spring model is written for this site. The idea of a glass lens that travels between
- * options and swells while it moves comes from the tabs of Liquid Glass UI by Bilal Abdullah
- * Gursen (github.com/bilalgursen/liquid-glass, MIT); no code is copied.
+ * Selection pills, press squish, and the top-bar bounce. Only transform moves.
+ * data-liquid-group names the attribute the pill follows (aria-selected, aria-current, aria-pressed).
+ * The traveling-lens idea is from Liquid Glass UI (MIT); the spring is this site's. No code copied.
  */
 (function () {
   "use strict";

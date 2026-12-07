@@ -1,5 +1,4 @@
-# Sourced by deploy/publish/pull-likes/seed-d1. Resolves optional local prefs
-# without hardcoding machine paths. Never echo secrets.
+# Sourced by deploy/publish/pull-likes/seed-d1. Resolves optional local prefs.
 : "${ROOT:?ROOT must be set}"
 
 if [ -z "${DESIGN_DIGEST_PREFS:-}" ]; then
