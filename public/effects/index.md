@@ -4,6 +4,7 @@ Agent-readable markdown guides for visual and UI effects, written to be implemen
 
 Site index: https://x.tasteful.work/llms.txt
 
+- [Fabric Kit’s zipper: pull the tab and the cloth parts](https://x.tasteful.work/effects/fabric-zipper-reveal.md): A zipped cloth panel over hidden content. Drag the pull down and the teeth part one by one with a tick each, the flaps peel back into a V, and past halfway the pull runs to the bottom by itself; there the halves part with a clack and slide away. (piece D1208-W1) Repo: https://github.com/inkspireadi/fabric-kit
 - [Swipe-to-dismiss with friction instead of a hard stop](https://x.tasteful.work/effects/friction-swipe-dismiss.md): A toast or sheet that can be dragged the wrong way but resists more and more, then stops, instead of refusing to move. (piece W9)
 - [Animated halftone dot field background (WebGL2)](https://x.tasteful.work/effects/halftone-background.md): A full-screen field of dots whose size and brightness follow slowly drifting noise ribbons, drawn in one fragment shader.
 - [Bigger elements move slower, farther moves take longer](https://x.tasteful.work/effects/heavy-things-move-slower.md): A timing rule for UI motion: scale duration with an element's size and its travel distance so motion feels physically plausible. (piece W8)

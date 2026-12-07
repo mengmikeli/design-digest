@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [Cloth you can unzip (2026-12-08)](https://x.tasteful.work/reports/2026-12-08.md): Eight new pieces: a zipper whose cloth parts, a knitted background, a slide projector tray, a splash screen that washes away, a fog mood logger, akella’s fallen star, type under water, and a papercraft portfolio ride.
 - [Velvet you can brush (2026-12-07)](https://x.tasteful.work/reports/2026-12-07.md): Seven new pieces: a gacha kit for everyday controls, orbital type, open-source Liquid Glass for React, a velvet swatch you brush, a paywall that cuts a gem, toys that open with the fold, and akella’s Monument Valley clouds.
 - [A web you can pull (2026-12-06)](https://x.tasteful.work/reports/2026-12-06.md): Six new pieces: a WebGPU orb weaver whose web you can pull, a Liquid Glass tab bar with bubble physics, a glass music player, two CSS-only rings, a video player on the Lock Screen and torus type.
 - [Clear plastic you can touch (2026-12-05)](https://x.tasteful.work/reports/2026-12-05.md): Eight new pieces: clear plastic UI controls in WebGL, a hold-to-delete button, Liquid Glass 1.0 vs 2.0, SwiftUI against a Rust toolkit, a gaussian-splat scene, akella’s Veil, cloud surfing and helix type.
@@ -17,6 +18,7 @@
 ## Implementation guides
 
 - [All guides](https://x.tasteful.work/effects/index.md)
+- [Fabric Kit’s zipper: pull the tab and the cloth parts](https://x.tasteful.work/effects/fabric-zipper-reveal.md): A zipped cloth panel over hidden content. Drag the pull down and the teeth part one by one with a tick each, the flaps peel back into a V, and past halfway the pull runs to the bottom by itself; there the halves part with a clack and slide away.
 - [Swipe-to-dismiss with friction instead of a hard stop](https://x.tasteful.work/effects/friction-swipe-dismiss.md): A toast or sheet that can be dragged the wrong way but resists more and more, then stops, instead of refusing to move.
 - [Animated halftone dot field background (WebGL2)](https://x.tasteful.work/effects/halftone-background.md): A full-screen field of dots whose size and brightness follow slowly drifting noise ribbons, drawn in one fragment shader.
 - [Bigger elements move slower, farther moves take longer](https://x.tasteful.work/effects/heavy-things-move-slower.md): A timing rule for UI motion: scale duration with an element's size and its travel distance so motion feels physically plausible.
