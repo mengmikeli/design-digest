@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-07",
+    "title": "Velvet you can brush",
+    "type": "daily",
+    "topic": "Daily design craft, 6–7 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics"
+    ],
+    "file": "2026-12-07.html",
+    "count": 7,
+    "note": "Seven new pieces: a gacha kit for everyday controls, orbital type, open-source Liquid Glass for React, a velvet swatch you brush, a paywall that cuts a gem, toys that open with the fold, and akella’s Monument Valley clouds."
+  },
+  {
     "date": "2026-12-06",
     "title": "A web you can pull",
     "type": "daily",

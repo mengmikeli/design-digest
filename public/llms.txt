@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [Velvet you can brush (2026-12-07)](https://x.tasteful.work/reports/2026-12-07.md): Seven new pieces: a gacha kit for everyday controls, orbital type, open-source Liquid Glass for React, a velvet swatch you brush, a paywall that cuts a gem, toys that open with the fold, and akella’s Monument Valley clouds.
 - [A web you can pull (2026-12-06)](https://x.tasteful.work/reports/2026-12-06.md): Six new pieces: a WebGPU orb weaver whose web you can pull, a Liquid Glass tab bar with bubble physics, a glass music player, two CSS-only rings, a video player on the Lock Screen and torus type.
 - [Clear plastic you can touch (2026-12-05)](https://x.tasteful.work/reports/2026-12-05.md): Eight new pieces: clear plastic UI controls in WebGL, a hold-to-delete button, Liquid Glass 1.0 vs 2.0, SwiftUI against a Rust toolkit, a gaussian-splat scene, akella’s Veil, cloud surfing and helix type.
 - [A pop-up book you can pull (2026-12-04)](https://x.tasteful.work/reports/2026-12-04.md): Seven new pieces: a Little Prince pop-up book in the browser, torph text transitions, water through a halftone screen, a journal's window light, a three.js street racer on a phone, a raymarched ice cube, and FORCE cloth.
@@ -23,8 +24,10 @@
 - [img-auto-parallax, a drop-in image with on-device depth](https://x.tasteful.work/effects/img-auto-parallax.md): Replace an <img> with a web component that estimates depth on the device and animates the photo with parallax and optional depth of field.
 - [Frosted "liquid glass" surfaces in three tiers (CSS only)](https://x.tasteful.work/effects/liquid-glass-surfaces.md): The glass material used on this site: frosted tiers (blur, tint, highlight), a crisp light line inside the rim, an optional liquid rim lens (an SVG displacement map that pulls the background toward the centre at the edge), a liquid glass tab indicator that stretches, squashes and settles on a spring, and the same liquid motion on filter rows, buttons, cards and the bar that holds the tabs, with fallbacks.
 - [Magnetic bento hover with CSS anchor positioning](https://x.tasteful.work/effects/magnetic-bento-hover.md): One indicator element glides between grid cells as you hover them, positioned by CSS anchor positioning with no JavaScript.
+- [Orbital type, text wound into a turning sphere](https://x.tasteful.work/effects/orbital-sphere-type.md): One strand of text spirals from pole to pole into a sphere that slowly turns, with near glyphs bright and far glyphs faded, coloured label chips along the strand, and a wind-in, hold and unwind loop.
 - [Origin-aware popover and menu animations](https://x.tasteful.work/effects/origin-aware-animations.md): Make dropdowns, popovers and menus scale from the element that opened them, not from their own center.
 - [Type wound along a turning torus knot](https://x.tasteful.work/effects/torus-knot-type.md): Lines of text laid along a 3D torus knot that slowly turns, with near glyphs bright and far glyphs faded, and a few words set as coloured label chips.
+- [A velvet swatch whose pile you brush](https://x.tasteful.work/effects/velvet-nap-swatch.md): A fabric swatch on a product card where dragging across the velvet turns its pile, leaving soft lighter trails that catch the light, with colour chips and a Smooth button that lays the pile flat again.
 
 ## Data (JSON)
 
