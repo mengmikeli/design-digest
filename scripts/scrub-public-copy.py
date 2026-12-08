@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 26  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 27  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),

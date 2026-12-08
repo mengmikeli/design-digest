@@ -10,6 +10,7 @@ const VOLUME_LABELS = {
   web: "Web & Front-End",
   mobile: "Mobile & Native",
   graphics: "Web Graphics",
+  design: "Design beyond code",
 };
 
 const SOURCE_VOLUME = {
@@ -272,13 +273,15 @@ function applyLike(ledger, code, liked) {
 }
 
 function pieceVolume(piece) {
+  if (VOLUME_LABELS[piece.volume]) return piece.volume;
   const source = piece.source_page || "";
   if (SOURCE_VOLUME[source]) return SOURCE_VOLUME[source];
   const code = piece.code || "";
-  const match = /(?:^|-)([WMG])\d+$/.exec(code);
-  if (match) return { W: "web", M: "mobile", G: "graphics" }[match[1]];
+  const match = /(?:^|-)([WMGB])\d+$/.exec(code);
+  if (match) return { W: "web", M: "mobile", G: "graphics", B: "design" }[match[1]];
   const section = (piece.section || "").toLowerCase();
   if (section.includes("mobile") || section.includes("native") || section.includes("swift")) return "mobile";
+  if (section.includes("beyond code")) return "design";
   if (section.includes("graphic") || section.includes("three.js") || section.includes("webgpu")) return "graphics";
   return "web";
 }
@@ -774,11 +777,11 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=26">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=26" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=26" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=26" defer></script>');
-  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=26"></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=27">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=27" defer></script>');
+  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=27" defer></script>');
+  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=27" defer></script>');
+  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=27"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);

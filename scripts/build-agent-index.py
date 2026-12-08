@@ -147,7 +147,7 @@ def main() -> int:
     llms = [
         "# Design Digest",
         "",
-        "> A curated collection of web, mobile and graphics design craft, with daily and weekly reports, a searchable library, and agent-readable implementation guides. Every piece links to its source; pieces list a GitHub repo when the source links one.",
+        "> A curated collection of design craft (web, mobile and graphics, plus design beyond code: brand, site design, motion, type and free assets), with daily and weekly reports, a searchable library, and agent-readable implementation guides. Every piece links to its source; pieces list a GitHub repo when the source links one.",
         "",
         "## Reports (markdown)",
         "",

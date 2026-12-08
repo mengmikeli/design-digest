@@ -53,11 +53,30 @@ for code, remote in live_idx.items():
         local_pieces.append(remote)
 
 local["pieces"] = local_pieces
-# Live weights/history are authoritative for shared state; keep them.
-if "creator_weights" in live:
-    local["creator_weights"] = live["creator_weights"]
-if "topic_weights" in live:
-    local["topic_weights"] = live["topic_weights"]
+# Weights: three-way merge. Live moves by heart deltas; local moves by learning from X likes.
+# merged = local + (live - base), where base is the live value at the last pull or seed.
+# With no base yet, live wins for keys it has and local-only keys are kept.
+base_all = local.get("weights_sync_base") or {}
+new_base = {}
+for field in ("creator_weights", "topic_weights"):
+    if field not in live:
+        continue
+    live_w = live.get(field) or {}
+    local_w = local.get(field) or {}
+    base = base_all.get(field)
+    if base is None:
+        merged = dict(live_w)
+        for key, value in local_w.items():
+            merged.setdefault(key, value)
+    else:
+        merged = {}
+        for key in set(live_w) | set(local_w):
+            value = float(local_w.get(key, 1.0)) + float(live_w.get(key, 1.0)) - float(base.get(key, 1.0))
+            merged[key] = round(max(value, 0.0), 2)
+    local[field] = merged
+    new_base[field] = dict(live_w)
+if new_base:
+    local["weights_sync_base"] = new_base
 if "likes_history" in live:
     local["likes_history"] = live["likes_history"]
 

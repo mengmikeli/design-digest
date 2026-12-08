@@ -28,6 +28,7 @@ VOLUME_LABELS = {
     "web": "Web & Front-End",
     "mobile": "Mobile & Native",
     "graphics": "Web Graphics",
+    "design": "Design beyond code",
 }
 
 SOURCE_VOLUME = {
@@ -129,16 +130,20 @@ def load_reports() -> list:
 
 
 def piece_volume(piece: dict) -> str:
+    if piece.get("volume") in VOLUME_LABELS:
+        return piece["volume"]
     source = piece.get("source_page") or ""
     if source in SOURCE_VOLUME:
         return SOURCE_VOLUME[source]
     code = piece.get("code") or ""
-    match = re.search(r"(?:^|-)([WMG])\d+$", code)
+    match = re.search(r"(?:^|-)([WMGB])\d+$", code)
     if match:
-        return {"W": "web", "M": "mobile", "G": "graphics"}[match.group(1)]
+        return {"W": "web", "M": "mobile", "G": "graphics", "B": "design"}[match.group(1)]
     section = (piece.get("section") or "").lower()
     if "mobile" in section or "native" in section or "swift" in section:
         return "mobile"
+    if "beyond code" in section:
+        return "design"
     if "graphic" in section or "three.js" in section or "webgpu" in section:
         return "graphics"
     return "web"
