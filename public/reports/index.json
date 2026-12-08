@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-09",
+    "title": "A folder made of cloth",
+    "type": "daily",
+    "topic": "Daily design craft, 8–9 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-09.html",
+    "count": 9,
+    "note": "Nine new pieces: a black fabric folder, a MiniDisc that ejects, a date picker of drum wheels, a dandelion you blow apart on a phone, mrdoob’s glowing cocoons, a heap of wooden toys you push, a song in five lines of code, a brand mapped onto mountain routes, and a type specimen in print."
+  },
+  {
     "date": "2026-12-08",
     "title": "Cloth you can unzip",
     "type": "daily",
