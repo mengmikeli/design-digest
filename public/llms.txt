@@ -5,6 +5,7 @@
 ## Reports (markdown)
 
 - [Cloth you can unzip (2026-12-08)](https://x.tasteful.work/reports/2026-12-08.md): Eight new pieces: a zipper whose cloth parts, a knitted background, a slide projector tray, a splash screen that washes away, a fog mood logger, akella’s fallen star, type under water, and a papercraft portfolio ride.
+- [Foil you can tear (2026-12-08)](https://x.tasteful.work/reports/2026-12-08-foil-and-ink.md): Seven new pieces: foil booster packs you rip open, Christmas checkboxes in three materials, elastic type, raymarched glass slabs, Leonardo’s inventions in ink, Obys’s Grids site and an archival poster series.
 - [Velvet you can brush (2026-12-07)](https://x.tasteful.work/reports/2026-12-07.md): Seven new pieces: a gacha kit for everyday controls, orbital type, open-source Liquid Glass for React, a velvet swatch you brush, a paywall that cuts a gem, toys that open with the fold, and akella’s Monument Valley clouds.
 - [A web you can pull (2026-12-06)](https://x.tasteful.work/reports/2026-12-06.md): Six new pieces: a WebGPU orb weaver whose web you can pull, a Liquid Glass tab bar with bubble physics, a glass music player, two CSS-only rings, a video player on the Lock Screen and torus type.
 - [Clear plastic you can touch (2026-12-05)](https://x.tasteful.work/reports/2026-12-05.md): Eight new pieces: clear plastic UI controls in WebGL, a hold-to-delete button, Liquid Glass 1.0 vs 2.0, SwiftUI against a Rust toolkit, a gaussian-splat scene, akella’s Veil, cloud surfing and helix type.
