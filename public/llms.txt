@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [Coral that flinches (2026-12-10)](https://x.tasteful.work/reports/2026-12-10.md): Eight new pieces: a curtain dropdown, a footer of Moroccan memories, a portfolio you play as a dream, a Metal shader for lists, mrdoob’s ringing bolt, coral that pulls in when you touch it, Molt brand artefacts and a wordmark footer in a hillside.
 - [A folder made of cloth (2026-12-09)](https://x.tasteful.work/reports/2026-12-09.md): Nine new pieces: a black fabric folder, a MiniDisc that ejects, a date picker of drum wheels, a dandelion you blow apart on a phone, mrdoob’s glowing cocoons, a heap of wooden toys you push, a song in five lines of code, a brand mapped onto mountain routes, and a type specimen in print.
 - [Cloth you can unzip (2026-12-08)](https://x.tasteful.work/reports/2026-12-08.md): Eight new pieces: a zipper whose cloth parts, a knitted background, a slide projector tray, a splash screen that washes away, a fog mood logger, akella’s fallen star, type under water, and a papercraft portfolio ride.
 - [Foil you can tear (2026-12-08)](https://x.tasteful.work/reports/2026-12-08-foil-and-ink.md): Seven new pieces: foil booster packs you rip open, Christmas checkboxes in three materials, elastic type, raymarched glass slabs, Leonardo’s inventions in ink, Obys’s Grids site and an archival poster series.

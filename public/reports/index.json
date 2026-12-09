@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-10",
+    "title": "Coral that flinches",
+    "type": "daily",
+    "topic": "Daily design craft, 9–10 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-10.html",
+    "count": 8,
+    "note": "Eight new pieces: a curtain dropdown, a footer of Moroccan memories, a portfolio you play as a dream, a Metal shader for lists, mrdoob’s ringing bolt, coral that pulls in when you touch it, Molt brand artefacts and a wordmark footer in a hillside."
+  },
+  {
     "date": "2026-12-09",
     "title": "A folder made of cloth",
     "type": "daily",
