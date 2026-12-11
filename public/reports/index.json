@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-12",
+    "title": "A planet you ride around",
+    "type": "daily",
+    "topic": "Daily design craft, 11–12 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-12.html",
+    "count": 8,
+    "note": "Eight new pieces: a WebGL curtain gallery, a halftone image reveal, a live moon in React Native, a BMX on a tiny planet, a Christmas crossroad, flowing type, a studio site of prints and stars, and a footer of bars that rise to meet you."
+  },
+  {
     "date": "2026-12-11",
     "title": "Mist you wipe away",
     "type": "daily",

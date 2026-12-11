@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [A planet you ride around (2026-12-12)](https://x.tasteful.work/reports/2026-12-12.md): Eight new pieces: a WebGL curtain gallery, a halftone image reveal, a live moon in React Native, a BMX on a tiny planet, a Christmas crossroad, flowing type, a studio site of prints and stars, and a footer of bars that rise to meet you.
 - [Mist you wipe away (2026-12-11)](https://x.tasteful.work/reports/2026-12-11.md): Eight new pieces: stickers peeled out of a sketchbook, mist you wipe off flowers, a sakura footer, a parcel trip on replay, akella’s sunflower ride, a misty three.js meadow, a brand made of data points and Sesame Sans.
 - [Coral that flinches (2026-12-10)](https://x.tasteful.work/reports/2026-12-10.md): Eight new pieces: a curtain dropdown, a footer of Moroccan memories, a portfolio you play as a dream, a Metal shader for lists, mrdoob’s ringing bolt, coral that pulls in when you touch it, Molt brand artefacts and a wordmark footer in a hillside.
 - [A folder made of cloth (2026-12-09)](https://x.tasteful.work/reports/2026-12-09.md): Nine new pieces: a black fabric folder, a MiniDisc that ejects, a date picker of drum wheels, a dandelion you blow apart on a phone, mrdoob’s glowing cocoons, a heap of wooden toys you push, a song in five lines of code, a brand mapped onto mountain routes, and a type specimen in print.
@@ -22,10 +23,12 @@
 ## Implementation guides
 
 - [All guides](https://x.tasteful.work/effects/index.md)
+- [Bar wave footer](https://x.tasteful.work/effects/bar-wave-footer.md): A dark site footer that ends in a row of grey bars, with a few accent bars; the bars near the pointer rise in a soft bulge and turn white, then spring back when the pointer leaves.
 - [A date picker of wheels that turn like a drum](https://x.tasteful.work/effects/drum-date-reel.md): A date picker of three reels (day, month, year) whose rows sit on a drum, narrowing and fading as they turn away, with one quiet band across all reels, flick glide, rubber-band ends and a spring settle.
 - [Fabric Kit’s zipper: pull the tab and the cloth parts](https://x.tasteful.work/effects/fabric-zipper-reveal.md): A zipped cloth panel over hidden content. Drag the pull down and the teeth part one by one with a tick each, the flaps peel back into a V, and past halfway the pull runs to the bottom by itself; there the halves part with a clack and slide away.
 - [Swipe-to-dismiss with friction instead of a hard stop](https://x.tasteful.work/effects/friction-swipe-dismiss.md): A toast or sheet that can be dragged the wrong way but resists more and more, then stops, instead of refusing to move.
 - [Animated halftone dot field background (WebGL2)](https://x.tasteful.work/effects/halftone-background.md): A full-screen field of dots whose size and brightness follow slowly drifting noise ribbons, drawn in one fragment shader.
+- [Halftone image reveal](https://x.tasteful.work/effects/halftone-image-reveal.md): An image card that starts as blurry halftone noise, sharpens into a crisp black-and-white dot print, then floods into full colour from one corner along a ragged edge.
 - [Bigger elements move slower, farther moves take longer](https://x.tasteful.work/effects/heavy-things-move-slower.md): A timing rule for UI motion: scale duration with an element's size and its travel distance so motion feels physically plausible.
 - [Hold-to-delete button with a filling progress bar](https://x.tasteful.work/effects/hold-to-delete.md): A destructive button that only fires after you hold it for about a second, with a red fill and a countdown that drains if you let go early.
 - [img-auto-parallax, a drop-in image with on-device depth](https://x.tasteful.work/effects/img-auto-parallax.md): Replace an <img> with a web component that estimates depth on the device and animates the photo with parallax and optional depth of field.
