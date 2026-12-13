@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-14",
+    "title": "A footer where the sun rises out of an envelope",
+    "type": "daily",
+    "topic": "Daily design craft, 13–14 Dec 2026",
+    "sections": [
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-14.html",
+    "count": 8,
+    "note": "Eight new pieces: a halftone sunrise footer, an exploded speaker teardown, elastic neon strings, a music app's note wheel, a cyclone of words, akella's Portal, dither and ASCII cards, and a flock-themed brand concept."
+  },
+  {
     "date": "2026-12-13",
     "title": "A switch that turns into a snow globe",
     "type": "daily",
