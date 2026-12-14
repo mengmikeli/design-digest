@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [A portfolio with a monster hidden inside (2026-12-15)](https://x.tasteful.work/reports/2026-12-15.md): Eight new pieces: a portfolio with a hidden game, a logofolio that dithers under the cursor, a sudoku whose cracks turn gold, generative creatures in WebGPU, a Kōenji station walk, warped type, a slow bitcoin brand and 58 free icons.
 - [A footer where the sun rises out of an envelope (2026-12-14)](https://x.tasteful.work/reports/2026-12-14.md): Eight new pieces: a halftone sunrise footer, an exploded speaker teardown, elastic neon strings, a music app's note wheel, a cyclone of words, akella's Portal, dither and ASCII cards, and a flock-themed brand concept.
 - [A switch that turns into a snow globe (2026-12-13)](https://x.tasteful.work/reports/2026-12-13.md): Eight new pieces: Persona 5 web components with sound, a snow-globe toggle, a riso poster card, a spiral stairwell of photos, a tilt-to-play labyrinth, a narwhal card, a dance painted in oil strokes, and glitching type grids.
 - [A planet you ride around (2026-12-12)](https://x.tasteful.work/reports/2026-12-12.md): Eight new pieces: a WebGL curtain gallery, a halftone image reveal, a live moon in React Native, a BMX on a tiny planet, a Christmas crossroad, flowing type, a studio site of prints and stars, and a footer of bars that rise to meet you.
@@ -26,6 +27,7 @@
 
 - [All guides](https://x.tasteful.work/effects/index.md)
 - [Bar wave footer](https://x.tasteful.work/effects/bar-wave-footer.md): A dark site footer that ends in a row of grey bars, with a few accent bars; the bars near the pointer rise in a soft bulge and turn white, then spring back when the pointer leaves.
+- [Dither ripple cards](https://x.tasteful.work/effects/dither-ripple-cards.md): A row of tall image cards where the artwork under the cursor switches to a two-tone ordered dither, and rings of the same dither ripple outward from the pointer and fade, so the cards feel like they react to touch.
 - [A date picker of wheels that turn like a drum](https://x.tasteful.work/effects/drum-date-reel.md): A date picker of three reels (day, month, year) whose rows sit on a drum, narrowing and fading as they turn away, with one quiet band across all reels, flick glide, rubber-band ends and a spring settle.
 - [Fabric Kit’s zipper: pull the tab and the cloth parts](https://x.tasteful.work/effects/fabric-zipper-reveal.md): A zipped cloth panel over hidden content. Drag the pull down and the teeth part one by one with a tick each, the flaps peel back into a V, and past halfway the pull runs to the bottom by itself; there the halves part with a clack and slide away.
 - [Swipe-to-dismiss with friction instead of a hard stop](https://x.tasteful.work/effects/friction-swipe-dismiss.md): A toast or sheet that can be dragged the wrong way but resists more and more, then stops, instead of refusing to move.
