@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [A footer where the wordmark catches the wind (2026-12-16)](https://x.tasteful.work/reports/2026-12-16.md): Eight new pieces: a toast that waits while you read it, a liquid glass breakdown, a footer wordmark that softens under the cursor, a cinema ticket dispenser, cloth garments you drag, a phone meadow of sheep, a rainy forest and PLANT's yellow letters.
 - [Animations you can interrupt (2026-12-15)](https://x.tasteful.work/reports/2026-12-15-weekly.md): Missed this week: ten popular pieces no daily carried, led by interruptible animations, light-like text, tooltips that keep up and a drag that doesn’t select the page.
 - [A portfolio with a monster hidden inside (2026-12-15)](https://x.tasteful.work/reports/2026-12-15.md): Eight new pieces: a portfolio with a hidden game, a logofolio that dithers under the cursor, a sudoku whose cracks turn gold, generative creatures in WebGPU, a Kōenji station walk, warped type, a slow bitcoin brand and 58 free icons.
 - [A footer where the sun rises out of an envelope (2026-12-14)](https://x.tasteful.work/reports/2026-12-14.md): Eight new pieces: a halftone sunrise footer, an exploded speaker teardown, elastic neon strings, a music app's note wheel, a cyclone of words, akella's Portal, dither and ASCII cards, and a flock-themed brand concept.
@@ -44,6 +45,7 @@
 - [Orbital type, text wound into a turning sphere](https://x.tasteful.work/effects/orbital-sphere-type.md): One strand of text spirals from pole to pole into a sphere that slowly turns, with near glyphs bright and far glyphs faded, coloured label chips along the strand, and a wind-in, hold and unwind loop.
 - [Origin-aware popover and menu animations](https://x.tasteful.work/effects/origin-aware-animations.md): Make dropdowns, popovers and menus scale from the element that opened them, not from their own center.
 - [Riso duotone card](https://x.tasteful.work/effects/riso-duotone-card.md): A poster card printed in two flat inks whose plates sit slightly out of register, like a risograph print; hover or focus slides the plates into line, and a small swatch picker swaps the ink pair.
+- [A toast that waits while you read it](https://x.tasteful.work/effects/toast-pause-on-hover.md): A toast whose auto-dismiss timer is a CSS animation, paused while the pointer rests on it or while keyboard focus is inside it.
 - [Type wound along a turning torus knot](https://x.tasteful.work/effects/torus-knot-type.md): Lines of text laid along a 3D torus knot that slowly turns, with near glyphs bright and far glyphs faded, and a few words set as coloured label chips.
 - [A velvet swatch whose pile you brush](https://x.tasteful.work/effects/velvet-nap-swatch.md): A fabric swatch on a product card where dragging across the velvet turns its pile, leaving soft lighter trails that catch the light, with colour chips and a Smooth button that lays the pile flat again.
 
