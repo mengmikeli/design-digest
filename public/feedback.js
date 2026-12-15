@@ -80,6 +80,7 @@
     var toggle = el("button", { type: "button", class: "fb-toggle", "aria-expanded": collapsed ? "false" : "true", "aria-controls": "fb-body", text: collapsed ? "Show" : "Hide" });
     var head = el("div", { class: "fb-head" }, [
       el("h2", { id: "fb-title", text: data.title || "Tune next week" }),
+      el("p", { class: "fb-intro", text: data.intro || "" }),
       el("span", { class: "fb-status", role: "status", "aria-live": "polite" }),
       toggle
     ]);
@@ -93,7 +94,6 @@
       try { localStorage.setItem(COLLAPSE_KEY, open ? "0" : "1"); } catch (e) {}
     });
 
-    if (data.intro) body.appendChild(el("p", { class: "fb-intro", text: data.intro }));
 
     var list = el("ul", { class: "fb-topics" });
     (data.topics || []).forEach(function (t) {
@@ -126,15 +126,17 @@
       body.appendChild(makers);
     }
 
-    var ta = el("textarea", { id: "fb-note-text", class: "fb-note-text", rows: "2", maxlength: "500", placeholder: data.note_placeholder || "Anything to see more or less of, in your own words" });
+    var ta = el("textarea", { id: "fb-note-text", class: "fb-note-text", rows: "1", maxlength: "500", placeholder: data.note_placeholder || "Anything to see more or less of, in your own words" });
     var count = el("span", { class: "fb-count", "aria-live": "off", text: "0 / 500" });
     var save = el("button", { type: "submit", class: "filter fb-save", text: "Save" });
     var form = el("form", { class: "fb-note" }, [
       el("label", { for: "fb-note-text", class: "fb-sub", text: "Tell the algorithm anything" }),
-      ta,
-      el("div", { class: "fb-note-row" }, [count, save])
+      el("div", { class: "fb-note-line" }, [ta, el("div", { class: "fb-note-side" }, [save, count])])
     ]);
-    ta.addEventListener("input", function () { count.textContent = ta.value.length + " / 500"; });
+    ta.addEventListener("input", function () {
+      count.textContent = ta.value.length + " / 500";
+      ta.classList.toggle("has-text", ta.value.length > 0);
+    });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var text = ta.value.slice(0, 500);
@@ -161,6 +163,7 @@
     var ta = root.querySelector(".fb-note-text");
     if (ta) {
       ta.value = state.note || "";
+      ta.classList.toggle("has-text", ta.value.length > 0);
       root.querySelector(".fb-count").textContent = ta.value.length + " / 500";
     }
   }

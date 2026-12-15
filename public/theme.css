@@ -1472,6 +1472,66 @@ html.dd-fb-owner .tuned-note { display: none; }
   .fb-ctrl { justify-content: space-between; }
   .fb-maker { width: 100%; justify-content: space-between; }
 }
+/* compact sizing (keeps the panel smaller than the old Recalibration box) */
+.feedback { padding: var(--space-2) var(--space-3); }
+.fb-head { min-height: 32px; flex-wrap: wrap; row-gap: 0; }
+.fb-head h2 { color: var(--text); }
+.fb-head .fb-intro { margin: 0; flex: 1 1 260px; font-size: var(--fs-xs); color: var(--dim); }
+.fb-status { flex: 0 0 auto; }
+.fb-toggle { min-height: 32px; }
+.fb-topics { margin-top: var(--space-1); }
+.fb-row { padding: 5px var(--space-2); gap: var(--space-1) var(--space-3); }
+.fb-line { font-size: var(--fs-sm); line-height: 1.35; }
+.fb-dir { margin-right: 6px; }
+.fb-chip { width: 24px; height: 24px; }
+.feedback .fb-btn, .feedback .fb-save { min-height: 26px; height: 26px; padding: 0 10px; font-size: var(--fs-xs); }
+.fb-sub { margin: var(--space-2) 0 0; }
+.fb-makers { gap: 6px; padding: 6px; margin-top: var(--space-1); }
+.fb-maker { gap: 6px; padding: 2px 2px 2px var(--space-2); }
+.fb-maker-name { font-size: var(--fs-xs); }
+.fb-note-line { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-1); }
+.fb-note-line .fb-note-text { margin: 0; flex: 1; min-height: 32px; height: 32px; padding: 6px var(--space-2); font-size: var(--fs-sm); resize: none; }
+.fb-note-line .fb-note-text:focus, .fb-note-line .fb-note-text.has-text { height: 64px; }
+.fb-note-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-top: 3px; }
+@media (max-width: 640px) {
+  .fb-row { padding: 6px var(--space-2); }
+  .fb-maker { width: auto; }
+  .fb-makers { flex-direction: column; }
+  .fb-makers .fb-maker { justify-content: space-between; }
+}
+@media (prefers-reduced-motion: no-preference) { .fb-note-line .fb-note-text { transition: height .15s ease; } }
 @media (prefers-reduced-motion: reduce) {
   .fb-btn:active, .fb-save:active { transform: none; }
+}
+
+/* v30: denser panel so it stays well under the old Recalibration box */
+.fb-dir { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fb-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-row { padding: 3px var(--space-2); }
+.fb-topics, .fb-makers { padding: 4px; }
+.fb-chip { width: 22px; height: 22px; }
+.fb-makers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
+.fb-maker { justify-content: space-between; }
+.feedback .fb-btn, .feedback .fb-save { min-height: 24px; height: 24px; padding: 0 9px; }
+.fb-note-line .fb-note-text, .fb-note-line .fb-note-text.has-text { height: 30px; min-height: 30px; padding: 5px var(--space-2); resize: vertical; }
+.fb-note-line .fb-note-text:focus { height: 56px; }
+.fb-note-side { flex-direction: row; align-items: center; gap: 6px; padding-top: 3px; }
+.fb-sub { margin-top: 6px; }
+@media (max-width: 640px) {
+  .fb-line { white-space: normal; overflow: visible; }
+  .fb-makers { grid-template-columns: 1fr; }
+  .fb-note-side { flex-direction: column; align-items: flex-end; gap: 2px; }
+}
+
+/* v30: maker pills in two columns so "Follow more" stays on one line */
+.fb-makers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fb-maker .fb-btn { white-space: nowrap; }
+/* v30: makers back to three compact columns on desktop; one per line on phones */
+@media (min-width: 641px) {
+  .fb-makers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fb-maker { gap: 4px; padding-left: 8px; }
+  .fb-maker .fb-btn { padding: 0 7px; }
+}
+@media (max-width: 640px) {
+  .fb-makers { grid-template-columns: 1fr; }
 }
