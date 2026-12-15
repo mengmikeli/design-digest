@@ -6,11 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=27">
-  <script src="/halftone.js?v=27" defer></script>
-  <script src="/glass.js?v=27" defer></script>
-  <script src="/liquid.js?v=27" defer></script>
-  <script src="/owner-key.js?v=27"></script>
+  <link rel="stylesheet" href="/theme.css?v=28">
+  <script src="/halftone.js?v=28" defer></script>
+  <script src="/glass.js?v=28" defer></script>
+  <script src="/liquid.js?v=28" defer></script>
+  <script src="/owner-key.js?v=28"></script>
 </head>
 <body>
   <header class="topbar">
@@ -57,6 +57,7 @@
         </div>
         <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
           <button type="button" class="filter" data-filter="section" data-value="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="section" data-value="insight" aria-pressed="false" id="reports-insight-filter" hidden>Insight</button>
           <button type="button" class="filter" data-filter="section" data-value="web" aria-pressed="false">Web</button>
           <button type="button" class="filter" data-filter="section" data-value="mobile" aria-pressed="false">Mobile</button>
           <button type="button" class="filter" data-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
@@ -76,6 +77,7 @@
         <div class="filters">
           <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
             <button type="button" class="filter" data-library-filter="section" data-value="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-library-filter="section" data-value="insight" aria-pressed="false">Insight</button>
             <button type="button" class="filter" data-library-filter="section" data-value="web" aria-pressed="false">Web &amp; Front-End</button>
             <button type="button" class="filter" data-library-filter="section" data-value="mobile" aria-pressed="false">Mobile &amp; Native</button>
             <button type="button" class="filter" data-library-filter="section" data-value="graphics" aria-pressed="false">Web Graphics</button>
@@ -101,6 +103,7 @@
         <div class="filters liked-filters">
           <div class="filter-group" role="group" data-liquid-group="aria-pressed" aria-label="Section">
             <button type="button" class="filter" data-liked-filter="section" data-value="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-liked-filter="section" data-value="insight" aria-pressed="false">Insight</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="web" aria-pressed="false">Web</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="mobile" aria-pressed="false">Mobile</button>
             <button type="button" class="filter" data-liked-filter="section" data-value="graphics" aria-pressed="false">Graphics</button>
@@ -127,15 +130,16 @@
   <script>
     (function () {
       const MAIN = ["reports", "library", "liked"];
-      const LIB = ["all", "web", "mobile", "graphics", "design"];
+      const LIB = ["all", "insight", "web", "mobile", "graphics", "design"];
       const VOLUME_LABELS = {
+        insight: "Insight",
         web: "Web & Front-End",
         mobile: "Mobile & Native",
         graphics: "Web Graphics",
         design: "Design beyond code"
       };
       const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-      const SECTION_LABELS = { web: "Web", mobile: "Mobile", graphics: "Graphics", design: "Design" };
+      const SECTION_LABELS = { insight: "Insight", web: "Web", mobile: "Mobile", graphics: "Graphics", design: "Design" };
       const PROP_LABELS = { author: "Author", date: "Date", engagement: "Engagement", format: "Format" };
       const SEEN_KEY = "design-digest:reports-seen-at";
       const OLD_HASH = { web: "library/web", mobile: "library/mobile", graphics: "library/graphics", weekly: "reports" };
@@ -201,6 +205,8 @@
           piece.section,
           piece.theme,
           summary,
+          piece.takeaway || "",
+          piece.insight ? "insight" : "",
           (piece.topic_tags || []).join(" ")
         ].join(" ").toLowerCase();
       }
@@ -475,7 +481,7 @@
 
       function libraryFiltered() {
         return allPieces.filter(function (piece) {
-          if (currentLib !== "all" && piece.volume !== currentLib) return false;
+          if (currentLib !== "all" && piece.volume !== currentLib && !(currentLib === "insight" && piece.insight)) return false;
           return pieceMatchesQuery(piece, libraryQuery);
         }).sort(function (a, b) {
           const va = LIB.indexOf(a.volume);
@@ -533,7 +539,8 @@
         const on = liked.has(piece.code);
         const media = piece.media || (piece.thumb ? { src: piece.thumb, alt: piece.title || "", width: 640, height: 360, caption: "" } : null);
         const title = piece.title || piece.heading || piece.code;
-        const nd = piece.new_direction ? ' <span class="nd-tag">New direction</span>' : "";
+        let nd = piece.new_direction ? ' <span class="nd-tag">New direction</span>' : "";
+        if (piece.insight && piece.volume !== "insight") nd += ' <span class="nd-tag insight-tag">Insight</span>';
         let html = '<article id="' + escapeHtml(String(piece.code).toLowerCase()) + '" class="piece lib-card" data-code="' + escapeHtml(piece.code) + '">';
         html += '<header class="lib-head"><h3>' + escapeHtml(title) + nd + "</h3>";
         html += '<div class="heart-row"><span class="code">' + escapeHtml(piece.code) + "</span>";
@@ -558,6 +565,9 @@
             html += "<div><dt>" + escapeHtml(PROP_LABELS[k] || k) + "</dt><dd>" + escapeHtml(props[k]) + "</dd></div>";
           });
           html += "</dl>";
+        }
+        if (piece.takeaway) {
+          html += '<p class="takeaway"><span class="takeaway-label">What you learn</span> ' + escapeHtml(piece.takeaway) + "</p>";
         }
         (piece.summary || []).forEach(function (para) {
           html += "<p>" + escapeHtml(para) + "</p>";
@@ -724,7 +734,7 @@
       function likedFiltered() {
         return allPieces.filter(function (piece) {
           if (!liked.has(piece.code)) return false;
-          if (likedSection !== "all" && piece.volume !== likedSection) return false;
+          if (likedSection !== "all" && piece.volume !== likedSection && !(likedSection === "insight" && piece.insight)) return false;
           return pieceMatchesQuery(piece, likeQuery);
         }).sort(function (a, b) {
           if (likedSort === "creator") {
@@ -1011,7 +1021,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=27");
+          const pr = await fetch("/link-previews.json?v=28");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
@@ -1041,6 +1051,8 @@
           reports = [];
         }
         reportsLoaded = true;
+        const insightBtn = document.getElementById("reports-insight-filter");
+        if (insightBtn) insightBtn.hidden = !reports.some(function (ed) { return (ed.sections || []).indexOf("insight") !== -1; });
         updateReportsBadge();
         renderCounts();
         if (parseHash().main === "reports") renderReports();

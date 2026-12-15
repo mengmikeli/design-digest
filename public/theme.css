@@ -893,6 +893,26 @@ section.lib-card {
 .lib-body { padding: 0 var(--space-1); }
 .lib-card dl.props { margin: 0 0 var(--space-4); }
 .lib-card .lib-body > p:last-child { margin-bottom: 0; }
+/* "What you learn": a one-line takeaway (required on Insight pieces). Tinted like the selected filter plate,
+   label set like a dt so it reads as part of the props. */
+.takeaway {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--lib-inner, var(--radius-sm));
+  background: var(--accent-soft);
+  color: var(--ink);
+  max-width: var(--measure-text);
+}
+.takeaway-label {
+  display: block;
+  margin: 0 0 var(--space-1);
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--dim);
+}
+.nd-tag.insight-tag { color: var(--text); border-color: var(--border-hover); background: var(--accent-soft); }
 .lib-foot { margin: 0; padding: 0 var(--space-1); }
 .lib-foot > .piece-actions { margin: var(--space-4) 0 0; }
 .lib-card .link-list { margin: var(--space-4) calc(var(--space-1) * -1) 0; border-radius: var(--lib-inner); }

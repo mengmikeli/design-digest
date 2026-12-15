@@ -1,6 +1,6 @@
 # Design Digest
 
-> A curated collection of design craft (web, mobile and graphics, plus design beyond code: brand, site design, motion, type and free assets), with daily and weekly reports, a searchable library, and agent-readable implementation guides. Every piece links to its source; pieces list a GitHub repo when the source links one.
+> A curated collection of design craft (insight pieces that teach an interaction or design idea, web, mobile and graphics, plus design beyond code: brand, site design, motion, type and free assets), with daily and weekly reports, a searchable library, and agent-readable implementation guides. Every piece links to its source; pieces list a GitHub repo when the source links one.
 
 ## Reports (markdown)
 
@@ -49,7 +49,7 @@
 
 ## Data (JSON)
 
-- [https://x.tasteful.work/api/pieces](https://x.tasteful.work/api/pieces): all pieces; query `section`, `q`, `liked`, `offset`, `limit`. Each piece has `title`, `summary`, `links`, `props`, `media`, `appearance`, and optional `repo` (GitHub URL) and `guide` (path to its markdown guide).
+- [https://x.tasteful.work/api/pieces](https://x.tasteful.work/api/pieces): all pieces; query `section`, `q`, `liked`, `offset`, `limit`. Each piece has `title`, `summary`, `links`, `props`, `media`, `appearance`, optional `repo` (GitHub URL) and `guide` (path to its markdown guide), `insight` (teaches a transferable idea) and `takeaway` (one line: what you learn). `section=insight` lists every insight piece.
 - [https://x.tasteful.work/api/likes](https://x.tasteful.work/api/likes): `{ liked, count }`
 - [https://x.tasteful.work/reports/index.json](https://x.tasteful.work/reports/index.json): report list
 

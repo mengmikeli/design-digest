@@ -47,8 +47,9 @@ def piece_md(art: str) -> str:
     code = re.search(r'data-code="([^"]+)"', art).group(1)
     h3 = re.search(r"<h3>(.*?)</h3>", art, re.S).group(1)
     nd = "New direction" in h3
-    title = text(re.sub(r'<span class="nd-tag">.*?</span>', "", h3))
-    lines = [f"### {title} ({code})" + (" [New direction]" if nd else ""), ""]
+    ins = "insight-tag" in h3
+    title = text(re.sub(r'<span class="nd-tag[^"]*">.*?</span>', "", h3))
+    lines = [f"### {title} ({code})" + (" [New direction]" if nd else "") + (" [Insight]" if ins else ""), ""]
     fig = re.search(r'<figure>.*?<img data-src="([^"]+)" alt="([^"]*)".*?</figure>', art, re.S)
     if fig:
         lines += [f"![{html.unescape(fig.group(2))}]({abs_url(fig.group(1))})", ""]
@@ -56,6 +57,9 @@ def piece_md(art: str) -> str:
         lines.append(f"- **{text(dt)}:** {text(dd)}")
     if re.search(r"<dt>", art):
         lines.append("")
+    tk = re.search(r'<p class="takeaway"><span class="takeaway-label">.*?</span>(.*?)</p>', art, re.S)
+    if tk:
+        lines += [f"**What you learn:** {text(tk.group(1))}", ""]
     actions = re.search(r'<p class="piece-actions">(.*?)</p>', art, re.S)
     if actions:
         for href, label in re.findall(r'<a class="pill-link" href="([^"]+)"[^>]*>(.*?)</a>', actions.group(1)):
@@ -153,7 +157,7 @@ def main() -> int:
     llms = [
         "# Design Digest",
         "",
-        "> A curated collection of design craft (web, mobile and graphics, plus design beyond code: brand, site design, motion, type and free assets), with daily and weekly reports, a searchable library, and agent-readable implementation guides. Every piece links to its source; pieces list a GitHub repo when the source links one.",
+        "> A curated collection of design craft (insight pieces that teach an interaction or design idea, web, mobile and graphics, plus design beyond code: brand, site design, motion, type and free assets), with daily and weekly reports, a searchable library, and agent-readable implementation guides. Every piece links to its source; pieces list a GitHub repo when the source links one.",
         "",
         "## Reports (markdown)",
         "",
@@ -171,7 +175,7 @@ def main() -> int:
         "",
         "## Data (JSON)",
         "",
-        f"- [{BASE}/api/pieces]({BASE}/api/pieces): all pieces; query `section`, `q`, `liked`, `offset`, `limit`. Each piece has `title`, `summary`, `links`, `props`, `media`, `appearance`, and optional `repo` (GitHub URL) and `guide` (path to its markdown guide).",
+        f"- [{BASE}/api/pieces]({BASE}/api/pieces): all pieces; query `section`, `q`, `liked`, `offset`, `limit`. Each piece has `title`, `summary`, `links`, `props`, `media`, `appearance`, optional `repo` (GitHub URL) and `guide` (path to its markdown guide), `insight` (teaches a transferable idea) and `takeaway` (one line: what you learn). `section=insight` lists every insight piece.",
         f"- [{BASE}/api/likes]({BASE}/api/likes): `{{ liked, count }}`",
         f"- [{BASE}/reports/index.json]({BASE}/reports/index.json): report list",
         "",

@@ -7,6 +7,7 @@
 const WEIGHT_DELTA = 0.25;
 
 const VOLUME_LABELS = {
+  insight: "Insight",
   web: "Web & Front-End",
   mobile: "Mobile & Native",
   graphics: "Web Graphics",
@@ -277,8 +278,8 @@ function pieceVolume(piece) {
   const source = piece.source_page || "";
   if (SOURCE_VOLUME[source]) return SOURCE_VOLUME[source];
   const code = piece.code || "";
-  const match = /(?:^|-)([WMGB])\d+$/.exec(code);
-  if (match) return { W: "web", M: "mobile", G: "graphics", B: "design" }[match[1]];
+  const match = /(?:^|-)([IWMGB])\d+$/.exec(code);
+  if (match) return { I: "insight", W: "web", M: "mobile", G: "graphics", B: "design" }[match[1]];
   const section = (piece.section || "").toLowerCase();
   if (section.includes("mobile") || section.includes("native") || section.includes("swift")) return "mobile";
   if (section.includes("beyond code")) return "design";
@@ -406,6 +407,8 @@ function publicPiece(piece, reports) {
     appearance: pieceAppearance(piece, reports),
     edition: piece.edition,
     new_direction: piece.new_direction != null ? Boolean(piece.new_direction) : false,
+    insight: pieceVolume(piece) === "insight" || Boolean(piece.insight),
+    takeaway: typeof piece.takeaway === "string" && piece.takeaway.trim() ? stripLocaleText(piece.takeaway.trim()) : null,
     sort_order: piece.sort_order,
     repo: typeof piece.repo === "string" && REPO_URL.test(piece.repo) ? piece.repo : null,
     guide: typeof piece.effect === "string" && EFFECT_SLUG.test(piece.effect) ? `/effects/${piece.effect}.md` : null,
@@ -423,6 +426,8 @@ function pieceSearchBlob(piece) {
     piece.section,
     piece.theme,
     summary,
+    piece.takeaway || "",
+    piece.insight || pieceVolume(piece) === "insight" ? "insight" : "",
     props.author || "",
     (piece.topic_tags || []).join(" "),
   ];
@@ -438,7 +443,7 @@ function filterPublicPieces(pieces, params) {
   else if (["0", "false", "no"].includes(likedRaw)) likedFilter = false;
   const out = [];
   for (const piece of pieces) {
-    if (section && section !== "all" && piece.volume !== section) continue;
+    if (section && section !== "all" && piece.volume !== section && !(section === "insight" && piece.insight)) continue;
     if (likedFilter != null && Boolean(piece.liked) !== likedFilter) continue;
     if (q && !pieceSearchBlob(piece).includes(q)) continue;
     out.push(piece);
@@ -777,11 +782,11 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=27">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=27" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=27" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=27" defer></script>');
-  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=27"></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=28">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=28" defer></script>');
+  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=28" defer></script>');
+  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=28" defer></script>');
+  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=28"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);

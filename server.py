@@ -25,6 +25,7 @@ WEIGHT_DELTA = 0.25
 LOCK = threading.Lock()
 
 VOLUME_LABELS = {
+    "insight": "Insight",
     "web": "Web & Front-End",
     "mobile": "Mobile & Native",
     "graphics": "Web Graphics",
@@ -136,9 +137,9 @@ def piece_volume(piece: dict) -> str:
     if source in SOURCE_VOLUME:
         return SOURCE_VOLUME[source]
     code = piece.get("code") or ""
-    match = re.search(r"(?:^|-)([WMGB])\d+$", code)
+    match = re.search(r"(?:^|-)([IWMGB])\d+$", code)
     if match:
-        return {"W": "web", "M": "mobile", "G": "graphics", "B": "design"}[match.group(1)]
+        return {"I": "insight", "W": "web", "M": "mobile", "G": "graphics", "B": "design"}[match.group(1)]
     section = (piece.get("section") or "").lower()
     if "mobile" in section or "native" in section or "swift" in section:
         return "mobile"
@@ -257,6 +258,8 @@ def public_piece(piece: dict, reports: list) -> dict:
         "appearance": piece_appearance(piece, reports),
         "edition": piece.get("edition"),
         "new_direction": bool(piece.get("new_direction")) if piece.get("new_direction") is not None else False,
+        "insight": piece_volume(piece) == "insight" or bool(piece.get("insight")),
+        "takeaway": (piece.get("takeaway") or "").strip() or None,
         "sort_order": piece.get("sort_order"),
     }
 
@@ -293,7 +296,7 @@ def filter_public_pieces(pieces: list, query: dict) -> list:
         liked_filter = False
     out = []
     for piece in pieces:
-        if section and section != "all" and piece.get("volume") != section:
+        if section and section != "all" and piece.get("volume") != section and not (section == "insight" and piece.get("insight")):
             continue
         if liked_filter is not None and bool(piece.get("liked")) != liked_filter:
             continue
