@@ -1407,3 +1407,71 @@ html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty
   white-space: nowrap;
   border: 0;
 }
+
+/* -- Weekly "Tune next week" panel (owner only; feedback.js) ---------------------------------
+   Compact rows: a plain line, up to three thumbnail chips, and More / Less / Fine (.filter chips).
+   Visitors only ever see the one-line .tuned-note; the owner sees the panel instead. */
+.tuned-note { margin: var(--space-4) 0 0; font-size: var(--fs-sm); color: var(--dim); }
+html.dd-fb-owner .tuned-note { display: none; }
+.feedback {
+  margin: var(--space-4) 0 var(--space-2);
+  padding: var(--space-3) var(--space-4h);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.feedback[hidden] { display: none; }
+.fb-head { display: flex; align-items: center; gap: var(--space-3); min-height: var(--pill-h); }
+.fb-head h2 { margin: 0; font-family: var(--sans); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.fb-status { flex: 1; font-size: var(--fs-xs); color: var(--dim); }
+.fb-status.error { color: var(--heart); }
+.fb-toggle {
+  appearance: none; background: transparent; border: 0; color: var(--dim); cursor: pointer;
+  font: 500 var(--fs-sm)/1.2 var(--sans); min-height: var(--pill-h); padding: 0 var(--space-2); border-radius: var(--radius-pill);
+}
+.fb-toggle:hover { color: var(--ink); }
+.fb-body[hidden] { display: none; }
+.fb-intro { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--muted); }
+.fb-topics, .fb-makers {
+  margin: var(--space-2) 0 0; padding: var(--well-inset); list-style: none;
+  border-radius: var(--radius-sm); background: var(--well-bg); box-shadow: var(--well-shadow);
+}
+.fb-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3); border-radius: var(--well-row);
+}
+.fb-line { margin: 0; font-size: var(--fs-md); line-height: 1.4; color: var(--muted); }
+.fb-dir { display: inline-block; margin-right: var(--space-2); font-size: var(--fs-2xs); font-weight: 600; color: var(--dim); white-space: nowrap; }
+.fb-dir-up::before { content: "\2191\00a0"; }
+.fb-dir-down::before { content: "\2193\00a0"; }
+.fb-text { color: var(--text); }
+.fb-ctrl { display: flex; align-items: center; gap: var(--space-2); }
+.fb-chips { display: inline-flex; gap: var(--space-1); }
+.fb-chip { display: block; width: 28px; height: 28px; border-radius: var(--radius-xs); overflow: hidden; border: 1px solid var(--line); background: var(--surface-raised); }
+.fb-chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fb-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.fb-choices { display: inline-flex; gap: var(--space-1); }
+.fb-btn { padding: 0 var(--space-3); }
+.fb-sub { display: block; margin: var(--space-3) 0 0; font-size: var(--fs-xs); font-weight: 600; color: var(--dim); }
+.fb-makers { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2); }
+.fb-maker { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--line); }
+.fb-maker-name { font-size: var(--fs-sm); color: var(--link); text-decoration: none; }
+.fb-maker-name:hover { color: var(--link-hover); }
+.fb-note { margin: 0; }
+.fb-note-text {
+  display: block; width: 100%; box-sizing: border-box; margin: var(--space-2) 0 0; resize: vertical; min-height: 56px;
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--well-bg); color: var(--text); font: var(--fs-md)/1.4 var(--sans);
+}
+.fb-note-text:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.fb-note-row { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-2); }
+.fb-count { font-size: var(--fs-xs); color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .fb-row:hover { background: var(--well-hover); } }
+@media (max-width: 640px) {
+  .fb-row { grid-template-columns: 1fr; }
+  .fb-ctrl { justify-content: space-between; }
+  .fb-maker { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-btn:active, .fb-save:active { transform: none; }
+}

@@ -96,6 +96,15 @@ async function handle(request, env) {
     return await postLike(request, env);
   }
 
+  if (path === "/api/feedback" && request.method === "GET") {
+    return await getFeedback(request, env, url);
+  }
+
+  if (path === "/api/feedback" && request.method === "POST") {
+    if (!(await ownerOk(request, env))) return json({ error: "unauthorized" }, 401);
+    return await postFeedback(request, env);
+  }
+
   if (path.startsWith("/api/")) {
     return json({ error: "not found" }, 404);
   }
@@ -158,6 +167,85 @@ async function postLike(request, env) {
     liked_codes: codes,
     count: codes.length,
   });
+}
+
+/* -- Owner feedback (weekly "Tune" panel) ---------------------------------------------------
+   Table feedback(week, kind, key, value, meta, updated_at), primary key (week, kind, key).
+   kind: "topic" (more | less | fine), "creator" (more | less), "note" (key "note", free text <= 500).
+   Writes need the owner (same check as likes). A visitor's GET returns { owner: false } and nothing else:
+   no selections and never the note. ?all=1 (owner) returns every row for the private pipeline. */
+const FEEDBACK_VALUES = { topic: ["more", "less", "fine"], creator: ["more", "less"] };
+const NOTE_MAX = 500;
+
+async function ensureFeedbackTable(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS feedback (week TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, meta TEXT, updated_at TEXT NOT NULL, PRIMARY KEY (week, kind, key))"
+  ).run();
+}
+
+async function getFeedback(request, env, url) {
+  const owner = await ownerOk(request, env);
+  if (url.searchParams.get("all") === "1") {
+    if (!owner) return json({ error: "unauthorized" }, 401);
+    await ensureFeedbackTable(env);
+    const rows = await env.DB.prepare("SELECT week, kind, key, value, meta, updated_at FROM feedback ORDER BY week, kind, key").all();
+    return json({ rows: rows.results || [] }, 200, { "Cache-Control": "no-store" });
+  }
+  if (!owner) return json({ owner: false }, 200, { "Cache-Control": "no-store" });
+  const week = String(url.searchParams.get("week") || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return json({ error: "week is required" }, 400);
+  await ensureFeedbackTable(env);
+  const rows = await env.DB.prepare("SELECT kind, key, value, updated_at FROM feedback WHERE week = ?").bind(week).all();
+  const out = { owner: true, week, topics: {}, creators: {}, note: "", note_saved_at: null };
+  for (const r of rows.results || []) {
+    if (r.kind === "topic") out.topics[r.key] = r.value;
+    else if (r.kind === "creator") out.creators[r.key] = r.value;
+    else if (r.kind === "note") { out.note = r.value; out.note_saved_at = publicDate(r.updated_at); }
+  }
+  return json(out, 200, { "Cache-Control": "no-store" });
+}
+
+async function postFeedback(request, env) {
+  const length = Number(request.headers.get("content-length") || "0");
+  if (length < 0 || length > 4096) return json({ error: "invalid body" }, 400);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid json" }, 400);
+  }
+  const week = typeof body.week === "string" ? body.week : "";
+  const kind = typeof body.kind === "string" ? body.kind : "";
+  let key = typeof body.key === "string" ? body.key.trim() : "";
+  let value = typeof body.value === "string" ? body.value : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return json({ error: "bad week" }, 400);
+  if (kind === "note") {
+    key = "note";
+    value = value.replace(/\r\n?/g, "\n").trim();
+    if (value.length > NOTE_MAX) return json({ error: "note too long" }, 400);
+  } else if (FEEDBACK_VALUES[kind]) {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(key)) return json({ error: "bad key" }, 400);
+    if (value && !FEEDBACK_VALUES[kind].includes(value)) return json({ error: "bad value" }, 400);
+  } else {
+    return json({ error: "bad kind" }, 400);
+  }
+  let meta = null;
+  if (body.meta && typeof body.meta === "object") {
+    const tags = Array.isArray(body.meta.tags) ? body.meta.tags.filter((t) => typeof t === "string" && /^[a-z0-9:._-]{1,40}$/.test(t)).slice(0, 10) : [];
+    const label = typeof body.meta.label === "string" ? body.meta.label.slice(0, 160) : "";
+    const section = typeof body.meta.section === "string" && /^[a-z]{1,20}$/.test(body.meta.section) ? body.meta.section : "";
+    meta = JSON.stringify({ tags, label, section });
+  }
+  await ensureFeedbackTable(env);
+  if (!value) {
+    await env.DB.prepare("DELETE FROM feedback WHERE week = ? AND kind = ? AND key = ?").bind(week, kind, key).run();
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO feedback (week, kind, key, value, meta, updated_at) VALUES (?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT(week, kind, key) DO UPDATE SET value = excluded.value, meta = COALESCE(excluded.meta, feedback.meta), updated_at = excluded.updated_at"
+    ).bind(week, kind, key, value, meta, nowIso()).run();
+  }
+  return json({ ok: true, week, kind, key, value }, 200, { "Cache-Control": "no-store" });
 }
 
 async function piecesPayload(env, params) {
@@ -782,11 +870,11 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=28">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=28" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=28" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=28" defer></script>');
-  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=28"></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=29">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=29" defer></script>');
+  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=29" defer></script>');
+  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=29" defer></script>');
+  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=29"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);
