@@ -4,6 +4,7 @@
 
 ## Reports (markdown)
 
+- [Animations you can interrupt (2026-12-15)](https://x.tasteful.work/reports/2026-12-15-weekly.md): Missed this week: ten popular pieces no daily carried, led by interruptible animations, light-like text, tooltips that keep up and a drag that doesn’t select the page.
 - [A portfolio with a monster hidden inside (2026-12-15)](https://x.tasteful.work/reports/2026-12-15.md): Eight new pieces: a portfolio with a hidden game, a logofolio that dithers under the cursor, a sudoku whose cracks turn gold, generative creatures in WebGPU, a Kōenji station walk, warped type, a slow bitcoin brand and 58 free icons.
 - [A footer where the sun rises out of an envelope (2026-12-14)](https://x.tasteful.work/reports/2026-12-14.md): Eight new pieces: a halftone sunrise footer, an exploded speaker teardown, elastic neon strings, a music app's note wheel, a cyclone of words, akella's Portal, dither and ASCII cards, and a flock-themed brand concept.
 - [A switch that turns into a snow globe (2026-12-13)](https://x.tasteful.work/reports/2026-12-13.md): Eight new pieces: Persona 5 web components with sound, a snow-globe toggle, a riso poster card, a spiral stairwell of photos, a tilt-to-play labyrinth, a narwhal card, a dance painted in oil strokes, and glitching type grids.
