@@ -96,9 +96,15 @@ def report_twin(path: Path, rel: str) -> str:
             continue
         out.append(f"- **{k}:** {v}")
     out.append("")
-    taught = re.search(r'<section class="taught".*?</section>', src, re.S)
-    if taught:
-        out += ["## From the hearts", ""] + [f"- {text(li)}" for li in re.findall(r"<li>(.*?)</li>", taught.group(0), re.S)] + [""]
+    # Short list boxes: "From the hearts" (daily/ad hoc) and "Recalibration" (weekly). A <strong> lead-in stays bold.
+    for box in re.findall(r'<section class="taught".*?</section>', src, re.S):
+        h2 = re.search(r"<h2>(.*?)</h2>", box, re.S)
+        heading = text(h2.group(1)) if h2 else "From the hearts"
+        items = []
+        for li in re.findall(r"<li>(.*?)</li>", box, re.S):
+            lead = re.match(r"\s*<strong>(.*?)</strong>\s*(.*)", li, re.S)
+            items.append(f"- **{text(lead.group(1))}:** {text(lead.group(2))}" if lead else f"- {text(li)}")
+        out += [f"## {heading}", ""] + items + [""]
     for sec in re.finditer(r'<section id="([a-z]+)" class="block[^"]*">(.*?)</section>', src, re.S):
         sid, inner = sec.group(1), sec.group(2)
         heading = text(re.search(r"<h2>(.*?)</h2>", inner, re.S).group(1))
