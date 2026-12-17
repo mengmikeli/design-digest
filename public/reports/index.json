@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-18",
+    "title": "In a command menu, the highlight should move, not the list",
+    "type": "daily",
+    "topic": "Daily design craft, 16–18 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-18.html",
+    "count": 9,
+    "note": "Nine new pieces: a command menu whose highlight moves instead of the list, a button label that changes without shifting its neighbours, a hands-on intro to haptics, Jhey's genie dialog v2, an Oversight footer wordmark, tall grass that spells words, a tank of schooling sardines, PLANT's spiralling type and Yax's identity for Weft."
+  },
+  {
     "date": "2026-12-17",
     "title": "Exit animations that leave faster than they arrive",
     "type": "daily",
