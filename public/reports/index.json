@@ -1,6 +1,22 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Keep the layout steady when the keyboard opens",
+    "type": "weekly",
+    "topic": "Weekly design craft, 11–18 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-18-weekly.html",
+    "count": 9,
+    "note": "Missed this week: nine popular pieces no daily carried, led by a layout that stays put when the phone keyboard opens, hover cards you can reach, photos that zoom into their own page and a footer seen through a train window."
+  },
+  {
+    "date": "2026-12-18",
     "title": "In a command menu, the highlight should move, not the list",
     "type": "daily",
     "topic": "Daily design craft, 16–18 Dec 2026",

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep the layout steady when the keyboard opens · Design Craft, 18 Dec 2026</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2026-12-18-weekly.md">
+  <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="stylesheet" href="/theme.css?v=30">
+  <script src="/halftone.js?v=30" defer></script>
+  <script src="/glass.js?v=30" defer></script>
+  <script src="/liquid.js?v=30" defer></script>
+  <script src="/owner-key.js?v=30"></script>
+  <script src="/report.js?v=30" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Weekly</span>
+        <span>18 Dec 2026</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">11–18 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">9</div></div>
+        <div class="stat"><div class="stat-label">Insight / Web / Mobile / Graphics / Design</div><div class="stat-value">4 / 2 / 1 / 1 / 1</div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 9</div></div>
+      </div>
+    </header>
+
+    <h1>Keep the layout steady when the keyboard opens</h1>
+    <p class="deck">Missed this week: the most-saved design-craft posts of 11–18 Dec 2026 that no daily edition carried. Four of the nine are short lessons on how an interface should behave.</p>
+
+    <p class="tuned-note">Tuned this week: more short lessons on motion and controls you can play with; fewer big 3D scenes and site showcases.</p>
+    <section class="feedback" id="feedback" aria-label="Tune next week" hidden></section>
+    <script type="application/json" id="dd-feedback-data">{"week": "2026-12-18", "title": "Tune next week", "intro": "Tell the next editions what to find more or less of. Choices save as you tap.", "topics": [{"id": "motion-lessons", "line": "Short lessons on why motion feels right — like origin-aware popovers and the hover card you can reach", "short": "Lessons on motion", "dir": "up", "tags": ["motion-principle", "motion-principles", "transition", "design-engineering", "how-it-works"], "section": "insight", "chips": [{"code": "W7", "label": "Animations should be origin-aware", "href": "https://x.com/emilkowalski/status/2123029498694410401", "thumb": "/media/fb/w7.webp"}, {"code": "WK1215-W1", "label": "Animations you can interrupt", "href": "/reports/2026-12-15-weekly.html#wk1215-w1", "thumb": "/media/fb/wk1215-w1.webp"}, {"code": "WK1218-I2", "label": "A hover card you can reach", "href": "/reports/2026-12-18-weekly.html#wk1218-i2", "thumb": "/media/fb/wk1218-i2.webp"}]}, {"id": "playable-controls", "line": "Controls and toys you can play with — like the passport stamp press and the squishy plop toys", "short": "Controls you can play with", "dir": "up", "tags": ["interaction", "ui-components", "micro-interaction"], "section": "web", "chips": [{"code": "D1217-W2", "label": "A passport spread you stamp with a wooden press", "href": "/reports/2026-12-17.html#d1217-w2", "thumb": "/media/fb/d1217-w2.webp"}, {"code": "D1217-G1", "label": "A set of squishy plop toys", "href": "/reports/2026-12-17.html#d1217-g1", "thumb": "/media/fb/d1217-g1.webp"}, {"code": "D1213-W2", "label": "Winter inside the glass: a toggle that becomes a snow globe", "href": "/reports/2026-12-13.html#d1213-w2", "thumb": "/media/fb/d1213-w2.webp"}]}, {"id": "kinetic-type", "line": "Letters that move and change shape — like PLANT’s colour-blocked type walls", "short": "Letters that move", "dir": "up", "tags": ["kinetic-type", "motion-design", "typography"], "section": "design", "chips": [{"code": "D1217-B1", "label": "Walls of colour-blocked type", "href": "/reports/2026-12-17.html#d1217-b1", "thumb": "/media/fb/d1217-b1.webp"}, {"code": "D1213-B1", "label": "Animal words breaking into blocks", "href": "/reports/2026-12-13.html#d1213-b1", "thumb": "/media/fb/d1213-b1.webp"}, {"code": "WK1215-B1", "label": "Hiragana drawn in moving strokes", "href": "/reports/2026-12-15-weekly.html#wk1215-b1", "thumb": "/media/fb/wk1215-b1.webp"}]}, {"id": "footer-scenes", "line": "Footers drawn as little scenes — like the Grain footer wordmark and the train-window footer", "short": "Footers as scenes", "dir": "up", "tags": ["footer"], "section": "web", "chips": [{"code": "D1216-W1", "label": "A footer where the wordmark catches the wind", "href": "/reports/2026-12-16.html#d1216-w1", "thumb": "/media/fb/d1216-w1.webp"}, {"code": "WK1218-W1", "label": "A footer seen through a train window", "href": "/reports/2026-12-18-weekly.html#wk1218-w1", "thumb": "/media/fb/wk1218-w1.webp"}]}, {"id": "big-generative-scenes", "line": "Big 3D scenes and site showcases — like Shoal’s glassy creatures", "short": "Big 3D scenes", "dir": "down", "tags": ["generative", "site-design", "3d", "webgpu"], "section": "graphics", "chips": [{"code": "D1215-G1", "label": "Shoal: glassy generative creatures, live in WebGPU", "href": "/reports/2026-12-15.html#d1215-g1", "thumb": "/media/fb/d1215-g1.webp"}]}], "creators": [{"handle": "andreaskruszaki", "line": "hover cards, toasts and accordions", "section": "insight"}, {"handle": "ClodronStudio", "line": "the passport stamp press and the riso card", "section": "web"}, {"handle": "PLANT_UEKI", "line": "letters that move and stack", "section": "design"}, {"handle": "gabriell_lab", "line": "the Grain footer and the command menu", "section": "web"}], "creators_label": "Makers who showed up this week", "note_placeholder": "Tell the algorithm anything — e.g. “more how-it-works breakdowns, fewer product launches”."}</script>
+    <script src="/feedback.js?v=30" defer></script>
+
+    <section id="insight" class="block">
+      <h2>Insight</h2>
+      <article id="wk1218-i1" class="piece lib-card" data-code="WK1218-I1">
+        <header class="lib-head">
+        <h3>Keep the layout steady when the keyboard opens</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-I1</span>
+          <button type="button" class="heart" data-code="WK1218-I1" aria-pressed="false" aria-label="Heart WK1218-I1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-i1-keyboard-viewport.webp" alt="Silent loop of two phones side by side in a chat app: on the left the on-screen keyboard covers the message field, on the right the layout shrinks above the keyboard and the field stays visible" width="640" height="480" style="aspect-ratio: 640 / 480;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@jh3yy (Jhey)</dd></div>
+          <div><dt>Date</dt><dd>17 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>1.9k likes · 2.1k bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Add interactive-widget=resizes-content to the viewport meta so the page shrinks above the on-screen keyboard instead of being covered by it.</p>
+          <p>Jhey’s fix for the on-screen keyboard covering a mobile layout: add &lt;meta name=&quot;viewport&quot; content=&quot;interactive-widget=resizes-content&quot;&gt;. When the keyboard opens, the viewport shrinks and the layout adapts.</p>
+          <p>The clip shows two phones side by side. On the left the keyboard slides over the chat and hides the message field; on the right the chat moves up and the field stays in view above the keyboard.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/jh3yy/status/2133321581694980197" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-i1-keyboard-viewport.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Stop the on-screen keyboard wrecking your layout</span><span class="link-meta">x.com · @jh3yy · 17 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="wk1218-i2" class="piece lib-card" data-code="WK1218-I2">
+        <header class="lib-head">
+        <h3>A hover card you can reach</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-I2</span>
+          <button type="button" class="heart" data-code="WK1218-I2" aria-pressed="false" aria-label="Heart WK1218-I2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-i2-hover-card-bridge.webp" alt="Silent loop of an assignee row: moving the pointer toward the hover card makes it vanish on one side, while on the other side the card stays open and shows Maya Chen’s profile with a Message button" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@andreaskruszaki (Andreas)</dd></div>
+          <div><dt>Date</dt><dd>17 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>140 likes · 112 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Bridge the gap between a trigger and its hover card with an invisible strip, so the hover never breaks on the way over.</p>
+          <p>A design engineering tip: make a hover card easy to reach. If there is a gap between the trigger and the card, the pointer crosses empty space and the hover breaks before you get there.</p>
+          <p>The fix bridges the gap with an invisible strip, ::before { top: -8px; height: 8px }. The clip shows the card closing on the way over on one side, and staying open on the other, with a Message button you can click.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2133513789811098029" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-i2-hover-card-bridge.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Design engineering tip: make a hover card easy to reach</span><span class="link-meta">x.com · @andreaskruszaki · 17 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="wk1218-i3" class="piece lib-card" data-code="WK1218-I3">
+        <header class="lib-head">
+        <h3>Photos that zoom into their own page</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-I3</span>
+          <button type="button" class="heart" data-code="WK1218-I3" aria-pressed="false" aria-label="Heart WK1218-I3">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-i3-view-transitions-pages.webp" alt="Silent vertical loop of two phones side by side, Crossfade and Shared photo: tapping a cap thumbnail crossfades to the photo page on the left, while on the right the thumbnail grows into the full photo" width="480" height="854" style="aspect-ratio: 480 / 854;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@stolinski (Scott Tolinski)</dd></div>
+          <div><dt>Date</dt><dd>18 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>194 likes · 115 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Give the thumbnail and the full image the same view-transition-name so a photo grows into its own page, and test the Back button and reduced motion.</p>
+          <p>Scott Tolinski notes that view transitions between pages now work in all major browsers, and shows a shop grid whose thumbnail zooms into the full photo on the next page.</p>
+          <p>The thumbnail and the full photo share a unique view-transition-name, and both same-origin pages opt in with @view-transition { navigation: auto; }. His checklist ends with testing Back and reduced motion. A reply adds a gotcha: names must be unique when the snapshot is taken, so set the name only on the clicked thumbnail.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/stolinski/status/2133605731748524237" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-i3-view-transitions-pages.webp" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">View transitions between pages now work in all major browsers</span><span class="link-meta">x.com · @stolinski · 18 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="wk1218-i4" class="piece lib-card" data-code="WK1218-I4">
+        <header class="lib-head">
+        <h3>An accordion that opens smoothly at any height</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-I4</span>
+          <button type="button" class="heart" data-code="WK1218-I4" aria-pressed="false" aria-label="Heart WK1218-I4">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-i4-accordion-grid-rows.webp" alt="Silent loop of an FAQ accordion asking Can I cancel a booking?: on the left the answer snaps open, on the right it slides open smoothly" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@andreaskruszaki (Andreas)</dd></div>
+          <div><dt>Date</dt><dd>13 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>56 likes · 62 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Animate an accordion with grid-template-rows from 0fr to 1fr instead of height, so it opens smoothly whatever its content height.</p>
+          <p>A design engineering tip: make an accordion open smoothly at any height. Height: auto has no start value, so a transition to it jumps.</p>
+          <p>The fix animates the grid row instead, to grid-template-rows: 1fr. In the FAQ clip, the answer snaps open on one side and slides open on the other.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2132060462565175768" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-i4-accordion-grid-rows.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Design engineering tip: make an accordion open smoothly at any height</span><span class="link-meta">x.com · @andreaskruszaki · 13 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="wk1218-w1" class="piece lib-card" data-code="WK1218-W1">
+        <header class="lib-head">
+        <h3>A footer seen through a train window</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-W1</span>
+          <button type="button" class="heart" data-code="WK1218-W1" aria-pressed="false" aria-label="Heart WK1218-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-w1-train-station-footer.webp" alt="Silent loop of the Kairos footer framed as a sleeper train window with red curtains: painted hills, pines and a small station building slide past, with a blue Kairos sign and columns of links along the top" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@AadiChowdhury7 (aadi)</dd></div>
+          <div><dt>Date</dt><dd>16 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>23 likes · 7 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>A design exploration: a website footer that is a train station. The footer for Kairos is framed as a sleeper window with red curtains on both sides.</p>
+          <p>Outside, a painted landscape of hills, pines, power lines and a small station building slides past, with a blue Kairos sign along the track. The link columns sit along the top of the window, and a small Departing board sits at the bottom.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/AadiChowdhury7/status/2132907345978224828" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-w1-train-station-footer.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Website footer, but it&#x27;s a train station</span><span class="link-meta">x.com · @AadiChowdhury7 · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="wk1218-w2" class="piece lib-card" data-code="WK1218-W2">
+        <header class="lib-head">
+        <h3>A little driving game built from a stacked icon</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-W2</span>
+          <button type="button" class="heart" data-code="WK1218-W2" aria-pressed="false" aria-label="Heart WK1218-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-w2-sprite-stack-driving.webp" alt="Silent loop of a tiny red car driving along wet night roads, bridges and forest bends, with headlights and a small dashboard in the corner; later the view switches to a blueprint-style debug screen" width="600" height="600" style="aspect-ratio: 600 / 600;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@jh3yy (Jhey)</dd></div>
+          <div><dt>Date</dt><dd>17 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>326 likes · 127 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>Jhey turns sprite stacking, where flat slices of an image are stacked to fake depth, into a mini lo-fi driving sim.</p>
+          <p>A tiny red car drives through night roads, bridges and forest bends in the rain and snow, with headlights lighting the wet road and a small dashboard in the corner. The clip also shows a blueprint-style debug view of the scene.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/jh3yy/status/2133257654650724828" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-w2-sprite-stack-driving.webp" width="600" height="600" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Sprite stacking an icon with a mini lo-fi driving sim</span><span class="link-meta">x.com · @jh3yy · 17 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="wk1218-m1" class="piece lib-card" data-code="WK1218-M1">
+        <header class="lib-head">
+        <h3>A honeycomb of photos you scroll and open</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-M1</span>
+          <button type="button" class="heart" data-code="WK1218-M1" aria-pressed="false" aria-label="Heart WK1218-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-m1-honeycomb-scrollview.webp" alt="Silent loop of a phone library of round photos arranged like a honeycomb: the grid scrolls, a circle in the middle grows larger, and tapping one opens a full-screen photo such as Mona Vale" width="480" height="622" style="aspect-ratio: 480 / 622;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@sucodeee (sucodee)</dd></div>
+          <div><dt>Date</dt><dd>13 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>106 likes · 82 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>Sucodee shares a honeycomb scroll view for SwiftUI and React: a library of round photos packed like honeycomb cells.</p>
+          <p>As the grid scrolls, the circle nearest the middle grows larger and shows its place name, such as Facing West or Night Rain. Tapping a circle opens the photo full screen, as with Mona Vale.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/sucodeee/status/2132052567593222616" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-m1-honeycomb-scrollview.webp" width="480" height="622" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Honeycomb scrollview for SwiftUI &amp; React</span><span class="link-meta">x.com · @sucodeee · 13 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="wk1218-g1" class="piece lib-card" data-code="WK1218-G1">
+        <header class="lib-head">
+        <h3>A rainforest with weather and time-of-day controls</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-G1</span>
+          <button type="button" class="heart" data-code="WK1218-G1" aria-pressed="false" aria-label="Heart WK1218-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-g1-rainforest-weather.webp" alt="Silent loop of a misty rainforest in three.js with a controls panel: fog and light shift between dim blue mist, heavy rain and bright sunbeams, and one frame shows a false-colour debug view" width="560" height="316" style="aspect-ratio: 560 / 316;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@mesqme (mesq)</dd></div>
+          <div><dt>Date</dt><dd>15 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>766 likes · 652 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>Mesq’s work in progress: dynamic weather and time-of-day controls in a rainforest scene. A panel on the right adjusts the scene while mist, rain and sunbeams move through the trees.</p>
+          <p>The post lists ray-marched volumetric fog with volumetric shadowing, light scattering in the mist, foliage translucency, depth-map rain collisions with GPU-instanced droplets, wetness shaders, procedural wind and depth of field.</p>
+          <p>Shared by three.js.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/mesqme/status/2132642612456935431" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-g1-rainforest-weather.webp" width="560" height="316" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Dynamic weather and time-of-day controls in Rainforest</span><span class="link-meta">x.com · @mesqme · 15 Dec</span></span></a></li>
+            <li><a href="https://mesq.me/rainforest/" target="_blank" rel="noopener noreferrer">Live demo</a><span class="link-meta">mesq.me</span></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2132688524872921504" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-g1-rainforest-weather.webp" width="560" height="316" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Shared by three.js</span><span class="link-meta">x.com · @threejs · 15 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="design" class="block">
+      <h2>Design beyond code</h2>
+      <article id="wk1218-b1" class="piece lib-card" data-code="WK1218-B1">
+        <header class="lib-head">
+        <h3>GreenFingers: a sensor brand in warm light</h3>
+        <div class="heart-row">
+          <span class="code">WK1218-B1</span>
+          <button type="button" class="heart" data-code="WK1218-B1" aria-pressed="false" aria-label="Heart WK1218-B1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/wk1218-b1-greenfingers-identity.webp" alt="Four images of the GreenFingers identity: a white wordmark over a warm orange and deep green gradient, dark green product cards for a canopy light sensor, orange luggage tags with the striped mark, a poster reading How much light reaches the crop? and a grid of social posts" width="1200" height="752" style="aspect-ratio: 1200 / 752;" loading="lazy" decoding="async">
+          <figcaption>Grid of the post&#x27;s images; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@berriel (Victor Berriel)</dd></div>
+          <div><dt>Date</dt><dd>16 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>216 likes · 62 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Images</dd></div>
+          </dl>
+          <p>A work in progress from berriel: the GreenFingers identity, built around soft gradients of warm orange light over deep green.</p>
+          <p>The images show the wordmark with a small striped mark, dark green product cards for a canopy light sensor, orange luggage tags, a poster asking How much light reaches the crop? with a sensor among plants, and a set of social posts about daylight and the crop.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/berriel/status/2132938543806697488" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1218-b1-greenfingers-identity.webp" width="1200" height="752" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">#wip</span><span class="link-meta">x.com · @berriel · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators this week</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/jh3yy" target="_blank" rel="noopener noreferrer">@jh3yy</a></li>
+        <li><a href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer">@andreaskruszaki</a></li>
+        <li><a href="https://x.com/stolinski" target="_blank" rel="noopener noreferrer">@stolinski</a></li>
+        <li><a href="https://x.com/AadiChowdhury7" target="_blank" rel="noopener noreferrer">@AadiChowdhury7</a></li>
+        <li><a href="https://x.com/sucodeee" target="_blank" rel="noopener noreferrer">@sucodeee</a></li>
+        <li><a href="https://x.com/mesqme" target="_blank" rel="noopener noreferrer">@mesqme</a></li>
+        <li><a href="https://x.com/berriel" target="_blank" rel="noopener noreferrer">@berriel</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>
