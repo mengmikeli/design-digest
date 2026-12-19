@@ -67,7 +67,25 @@
   --radius-lg: var(--radius-card);         /* legacy name: the bar is a card-radius surface */
   --radius-pill: 999px;                    /* capsules: controls, pills, badges (always circular ends) */
   --corner: round;                         /* corner-shape of the non-pill radii above: R1, circular (see the R2 block below) */
-  /* Concentric rule: inner radius = outer radius - inset (never below --radius-xs / 4px). */
+  --radius-min: 4px;                       /* floor for nested radii */
+  --border-w: 1px;                         /* card border, part of every inset */
+  /* Concentric rule: inner radius = outer radius - inset (inset includes the outer border), never below --radius-min.
+     Nested tokens (v32), each one outer radius minus the measured inset of that surface: */
+  --inset-stats: calc(var(--space-4h) + var(--border-w));        /* masthead -> stats well: 20 + 1 */
+  --radius-stats: max(var(--radius-min), calc(var(--radius-card) - var(--inset-stats)));
+  --inset-liked: calc(var(--space-3) + var(--border-w));         /* liked card -> thumbnail: 12 + 1 */
+  --radius-liked-thumb: max(var(--radius-min), calc(var(--radius-card) - var(--inset-liked)));
+  --inset-taught: calc(var(--space-4h) + var(--border-w));       /* taught card -> list well: 20 + 1 */
+  --radius-taught-well: max(var(--radius-min), calc(var(--radius-card) - var(--inset-taught)));
+  --radius-taught-row: max(var(--radius-min), calc(var(--radius-taught-well) - var(--well-inset)));
+  --inset-creators: calc(var(--space-4) + var(--border-w) - var(--space-1)); /* creators card -> list well: 16 + 1 - 4 pull */
+  --radius-creators-well: max(var(--radius-min), calc(var(--radius-card) - var(--inset-creators)));
+  --inset-feedback: calc(var(--space-3) + var(--border-w));      /* Tune card -> wells and note box: 12 + 1 */
+  --radius-fb-well: max(var(--radius-min), calc(var(--radius-card) - var(--inset-feedback)));
+  --fb-well-inset: 4px;                                          /* Tune well padding */
+  --radius-fb-row: max(var(--radius-min), calc(var(--radius-fb-well) - var(--fb-well-inset)));
+  --inset-fb-chip: 4px;                                          /* Tune row -> thumbnail chip (nearest edge) */
+  --radius-fb-chip: max(var(--radius-min), calc(var(--radius-fb-row) - var(--inset-fb-chip)));
 
   /* -- Type scale */
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -162,14 +180,26 @@
     --radius-card: 24px;
     --corner: superellipse(1.8);
   }
-  figure, figure :is(img, video, iframe),
-  .topbar-inner, .topbar-inner::before, .topbar-inner::after,
-  .tab, .tab-pill, .tab-pill::after,
-  .masthead, .report-card, .liked-card, .lib-card, .taught, .empty-state,
-  .report-card::after, .liked-card::after, .lib-card::after, .taught::after, .empty-state::after, .glass-2::after, .glass-3::after,
-  .liked-thumb, .skeleton, .mast-stats, .link-list, .link-list li, .lib-card figure img, .lib-card figure video, .lib-card figure iframe, .taught ul, .taught li,
-  .dd-auth a:not(.btn-primary):focus-visible, .link-list a:focus-visible, .liked-actions a:focus-visible,
-  .glass-1, .glass-2, .glass-3 { corner-shape: var(--corner); }
+  /* Default: every box and pseudo-element takes the squircle, so a new component can never be
+     missed by a selector list. Controls (the capsule family) opt back to circular corners below. */
+  *, *::before, *::after { corner-shape: var(--corner); }
+  /* Capsule family: top bar and its tabs, hover glide, liquid pills, search, filters, hearts,
+     badges, chips, tags, pill links, sign-in, Tune toggle/buttons/maker pills, toast. */
+  :is(.topbar-inner, .tab, .tab-pill, .dd-glide, .lq-pill,
+      .tab-badge, .badge, .chip, .nd-tag,
+      .search, .filter, .load-more, .heart, .pill-link, .subtabs, .subtab,
+      .btn-primary, .fb-toggle, .fb-btn, .fb-save, .fb-maker,
+      .dd-toast, .dd-toast-dot),
+  :is(.topbar-inner, .tab, .tab-pill, .dd-glide, .lq-pill,
+      .tab-badge, .badge, .chip, .nd-tag,
+      .search, .filter, .load-more, .heart, .pill-link, .subtabs, .subtab,
+      .btn-primary, .fb-toggle, .fb-btn, .fb-save, .fb-maker,
+      .dd-toast, .dd-toast-dot)::before,
+  :is(.topbar-inner, .tab, .tab-pill, .dd-glide, .lq-pill,
+      .tab-badge, .badge, .chip, .nd-tag,
+      .search, .filter, .load-more, .heart, .pill-link, .subtabs, .subtab,
+      .btn-primary, .fb-toggle, .fb-btn, .fb-save, .fb-maker,
+      .dd-toast, .dd-toast-dot)::after { corner-shape: round; }
 }
 /* A damped spring (zeta 0.66, about 6% overshoot) sampled into linear(); older engines keep ease-out. */
 @supports (transition-timing-function: linear(0, 1)) {
@@ -363,7 +393,7 @@ footer {
   align-items: center;
   gap: var(--space-3);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);       /* capsule, like every control */
   background: rgba(0, 0, 0, 0.65);         /* overridden by tier 3 */
 }
 
@@ -393,8 +423,7 @@ footer {
   background: transparent;
   color: var(--dim);
   border: 0;
-  /* concentric: bar radius minus bar inset */
-  border-radius: calc(var(--radius-lg) - var(--bar-inset));
+  border-radius: var(--radius-pill);       /* capsule inside the capsule bar */
   padding: var(--space-2) var(--space-3);
   margin: 0;
   cursor: pointer;
@@ -484,7 +513,7 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
   pointer-events: none;
   visibility: hidden;                      /* until liquid.js has placed it: no animation on first paint */
   transform-origin: 0 50%;
-  border-radius: calc(var(--radius-lg) - var(--bar-inset));
+  border-radius: var(--radius-pill);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)), rgba(255, 255, 255, 0.02);
   -webkit-backdrop-filter: blur(2px) saturate(150%) brightness(1.08);
   backdrop-filter: blur(2px) saturate(150%) brightness(1.08);
@@ -723,7 +752,7 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
 .mast-stats {                                                  /* the figures sit in a well */
   display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-stats);      /* concentric: card radius - (20 side padding + 1 border) */
   background: var(--well-bg);
   box-shadow: var(--well-shadow);
 }
@@ -802,8 +831,8 @@ a.report-card:hover { border-color: var(--line-hover); text-decoration: none; co
   width: 100%;
   height: 88px;
   object-fit: cover;
-  /* concentric: card radius 20 - card inset 12 = 8 */
-  border-radius: calc(var(--radius-card) - var(--space-3));
+  /* concentric: card radius - (12 card inset + 1 border) */
+  border-radius: var(--radius-liked-thumb);
   border: 1px solid var(--line);
   background: var(--card);
 }
@@ -831,11 +860,11 @@ a.report-card:hover { border-color: var(--line-hover); text-decoration: none; co
   margin: var(--space-3) 0 0;
   padding: var(--well-inset);
   list-style: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-taught-well);   /* concentric: card radius - (20 side padding + 1 border) */
   background: var(--well-bg);
   box-shadow: var(--well-shadow);
 }
-.taught li { padding: var(--space-3); border-radius: var(--well-row); color: var(--muted); transition: background-color var(--dur-base) var(--ease); }
+.taught li { padding: var(--space-3); border-radius: var(--radius-taught-row); color: var(--muted); transition: background-color var(--dur-base) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .taught li:hover { background: var(--well-hover); } }
 .taught li:focus-within { background: var(--well-hover); }
 
@@ -875,7 +904,7 @@ article.piece {
 article.piece.lib-card,
 section.lib-card {
   --lib-inset: var(--space-4);
-  --lib-inner: max(var(--radius-xs), calc(var(--radius-card) - var(--lib-inset)));
+  --lib-inner: max(var(--radius-min), calc(var(--radius-card) - var(--lib-inset) - var(--border-w)));
   position: relative;
   margin: 0 0 var(--space-4);
   padding: var(--lib-inset) var(--lib-inset) var(--space-4h);
@@ -899,7 +928,7 @@ section.lib-card {
   margin: 0 0 var(--space-4);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
-  border-radius: var(--lib-inner, var(--radius-sm));
+  border-radius: max(var(--radius-min), calc(var(--radius-card) - var(--lib-inset) - var(--space-1) - var(--border-w)));   /* concentric: card - (16 + 4 body inset + 1 border) */
   background: var(--accent-soft);
   color: var(--ink);
   max-width: var(--measure-text);
@@ -929,8 +958,8 @@ section.lib-card {
 }
 .block > h2 + .lib-card { margin-top: var(--space-3); }
 .block > h2 { margin-bottom: var(--space-3); }
-.lib-card.creators .link-list { margin-top: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-.lib-card.creators .link-list li { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+.lib-card.creators .link-list { border-radius: var(--radius-creators-well); margin-top: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.lib-card.creators .link-list li { border-radius: max(var(--radius-min), calc(var(--radius-creators-well) - var(--well-inset))); flex-direction: row; align-items: baseline; gap: var(--space-2); }
 #library-list > .lib-card:first-child { margin-top: var(--space-4); }
 .heart-row {
   display: flex;
@@ -1002,8 +1031,8 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   overflow: hidden;
 }
 .lp:hover .lp-title { color: var(--link-hover); text-decoration: underline; }
-.lp:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
-.link-list a:focus-visible, .liked-actions a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
+.lp:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: inherit; }
+.link-list a:focus-visible, .liked-actions a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: inherit; }
 .weekly-editions { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
 .weekly-editions li { padding: var(--space-4) 0; }                     /* spacing, no rules */
 .weekly-editions .date {
@@ -1439,11 +1468,11 @@ html.dd-fb-owner .tuned-note { display: none; }
 .fb-intro { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--muted); }
 .fb-topics, .fb-makers {
   margin: var(--space-2) 0 0; padding: var(--well-inset); list-style: none;
-  border-radius: var(--radius-sm); background: var(--well-bg); box-shadow: var(--well-shadow);
+  border-radius: var(--radius-fb-well); background: var(--well-bg); box-shadow: var(--well-shadow);   /* concentric: card - (12 + 1) */
 }
 .fb-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-3); border-radius: var(--well-row);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-fb-row);   /* concentric: well - 4 */
 }
 .fb-line { margin: 0; font-size: var(--fs-md); line-height: 1.4; color: var(--muted); }
 .fb-dir { display: inline-block; margin-right: var(--space-2); font-size: var(--fs-2xs); font-weight: 600; color: var(--dim); white-space: nowrap; }
@@ -1452,7 +1481,7 @@ html.dd-fb-owner .tuned-note { display: none; }
 .fb-text { color: var(--text); }
 .fb-ctrl { display: flex; align-items: center; gap: var(--space-2); }
 .fb-chips { display: inline-flex; gap: var(--space-1); }
-.fb-chip { display: block; width: 28px; height: 28px; border-radius: var(--radius-xs); overflow: hidden; border: 1px solid var(--line); background: var(--surface-raised); }
+.fb-chip { display: block; width: 28px; height: 28px; border-radius: var(--radius-fb-chip); overflow: hidden; border: 1px solid var(--line); background: var(--surface-raised); }
 .fb-chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fb-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .fb-choices { display: inline-flex; gap: var(--space-1); }
@@ -1465,7 +1494,7 @@ html.dd-fb-owner .tuned-note { display: none; }
 .fb-note { margin: 0; }
 .fb-note-text {
   display: block; width: 100%; box-sizing: border-box; margin: var(--space-2) 0 0; resize: vertical; min-height: 56px;
-  padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-fb-well);   /* concentric with the wells beside it */
   background: var(--well-bg); color: var(--text); font: var(--fs-md)/1.4 var(--sans);
 }
 .fb-note-text:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -1586,7 +1615,6 @@ html.dd-fb-owner .tuned-note { display: none; }
       height 320ms var(--ease-out),
       opacity 140ms var(--ease-out);
   }
-  .tabs > .dd-glide { border-radius: calc(var(--radius-lg) - var(--bar-inset)); }
   .dd-glide.is-on { opacity: 1; }
   /* Appearing (or reappearing) lands in place instead of flying in from the last spot. */
   .dd-glide.is-jump { transition-property: opacity; }
