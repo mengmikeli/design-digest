@@ -24,13 +24,31 @@
     return n;
   }
 
+  /* Saved / Cleared / Note saved / errors go to the shared toast (liquid.js), which pauses while
+     hovered or focused. The inline status stays as the fallback when the toast is unavailable. */
   function status(text, isError) {
+    if (window.ddToast) { window.ddToast(text, isError); return; }
     var s = root.querySelector(".fb-status");
     if (!s) return;
     s.textContent = text;
     s.classList.toggle("error", !!isError);
     window.clearTimeout(statusTimer);
     if (!isError) statusTimer = window.setTimeout(function () { s.textContent = ""; }, 1800);
+  }
+
+  /* Show and Hide stacked in one grid cell (stable-label-swap), so the toggle keeps one width. */
+  function setToggleLabel(toggle, open) {
+    var stack = toggle.querySelector(".label-stack");
+    if (!stack) {
+      toggle.textContent = "";
+      stack = el("span", { class: "label-stack", "aria-hidden": "true" }, [
+        el("span", { "data-on": "false", text: "Hide" }),
+        el("span", { "data-on": "false", text: "Show" })
+      ]);
+      toggle.appendChild(stack);
+    }
+    stack.children[0].setAttribute("data-on", open ? "true" : "false");
+    stack.children[1].setAttribute("data-on", open ? "false" : "true");
   }
 
   function post(payload) {
@@ -77,7 +95,8 @@
     root.textContent = "";
     var collapsed = false;
     try { collapsed = localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (e) {}
-    var toggle = el("button", { type: "button", class: "fb-toggle", "aria-expanded": collapsed ? "false" : "true", "aria-controls": "fb-body", text: collapsed ? "Show" : "Hide" });
+    var toggle = el("button", { type: "button", class: "fb-toggle", "aria-expanded": collapsed ? "false" : "true", "aria-controls": "fb-body" });
+    setToggleLabel(toggle, !collapsed);
     var head = el("div", { class: "fb-head" }, [
       el("h2", { id: "fb-title", text: data.title || "Tune next week" }),
       el("p", { class: "fb-intro", text: data.intro || "" }),
@@ -90,7 +109,7 @@
       var open = body.hidden;
       body.hidden = !open;
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      toggle.textContent = open ? "Hide" : "Show";
+      setToggleLabel(toggle, open);
       try { localStorage.setItem(COLLAPSE_KEY, open ? "0" : "1"); } catch (e) {}
     });
 

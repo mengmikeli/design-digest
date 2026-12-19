@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
-  <script>try{var n=performance.getEntriesByType("navigation")[0];if(document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))document.documentElement.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=30">
-  <script src="/halftone.js?v=30" defer></script>
-  <script src="/glass.js?v=30" defer></script>
-  <script src="/liquid.js?v=30" defer></script>
-  <script src="/owner-key.js?v=30"></script>
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="stylesheet" href="/theme.css?v=31">
+  <script src="/halftone.js?v=31" defer></script>
+  <script src="/glass.js?v=31" defer></script>
+  <script src="/liquid.js?v=31" defer></script>
+  <script src="/owner-key.js?v=31"></script>
 </head>
 <body>
   <header class="topbar">
@@ -167,7 +167,6 @@
       let likedShown = 0;
       let likedRendered = 0;
       let likedMatches = [];
-      const timers = new Map();
       let hashTimer = 0;
       let suppressHash = false;
       const lastSeenAt = (function () {
@@ -494,9 +493,31 @@
         });
       }
 
+      /* Heart and Hearted stacked in one grid cell (stable-label-swap): the button keeps one width. */
+      function setHeartLabel(label, on) {
+        if (!label) return;
+        let stack = label.querySelector(".label-stack");
+        if (!stack) {
+          label.textContent = "";
+          stack = document.createElement("span");
+          stack.className = "label-stack";
+          stack.setAttribute("aria-hidden", "true");
+          ["Heart", "Hearted"].forEach(function (word) {
+            const s = document.createElement("span");
+            s.setAttribute("data-on", "false");
+            s.textContent = word;
+            stack.appendChild(s);
+          });
+          label.appendChild(stack);
+        }
+        const words = stack.children;
+        words[0].setAttribute("data-on", on ? "false" : "true");
+        words[1].setAttribute("data-on", on ? "true" : "false");
+      }
+
       function heartButtonHtml(code, on) {
         return '<button type="button" class="heart' + (on ? " is-liked" : "") + '" data-code="' + escapeHtml(code) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (on ? "Hearted " : "Heart ") + escapeHtml(code) + '">' +
-          HEART_SVG + '<span class="heart-label">' + (on ? "Hearted" : "Heart") + "</span></button>";
+          HEART_SVG + '<span class="heart-label"><span class="label-stack" aria-hidden="true"><span data-on="' + (on ? 'false' : 'true') + '">Heart</span><span data-on="' + (on ? 'true' : 'false') + '">Hearted</span></span></span></button>';
       }
 
       // Small pill links for a piece's GitHub repo and its markdown implementation guide.
@@ -881,8 +902,7 @@
           btn.classList.toggle("is-liked", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
           btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
-          const label = btn.querySelector(".heart-label");
-          if (label) label.textContent = on ? "Hearted" : "Heart";
+          setHeartLabel(btn.querySelector(".heart-label"), on);
         });
       }
 
@@ -1003,25 +1023,21 @@
         });
       }
 
+      /* Confirmation goes to the shared toast (liquid.js): it pauses while hovered or focused. */
       function flash(btn, text, isError) {
+        if (window.ddToast) { window.ddToast(text, isError); return; }
         const row = btn.closest(".heart-row") || btn.parentElement;
-        if (!row) return;
-        let msg = row.querySelector(".save-msg");
+        const msg = row && row.querySelector(".save-msg");
         if (!msg) return;
         msg.hidden = false;
         msg.textContent = text;
         msg.classList.toggle("error", !!isError);
         msg.classList.add("show");
-        const prev = timers.get(btn);
-        if (prev) window.clearTimeout(prev);
-        timers.set(btn, window.setTimeout(function () {
-          msg.classList.remove("show");
-        }, 1600));
       }
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=30");
+          const pr = await fetch("/link-previews.json?v=31");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

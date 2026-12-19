@@ -4,8 +4,7 @@
   const codes = buttons.map(function (b) { return b.dataset.code; });
   const total = codes.length;
   let liked = new Set();
-  const timers = new Map();
-
+  
   function render() {
     const n = codes.filter(function (c) { return liked.has(c); }).length;
     document.getElementById("liked-count").textContent = n + " / " + total;
@@ -14,20 +13,42 @@
       btn.classList.toggle("is-liked", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
-      btn.querySelector(".heart-label").textContent = on ? "Hearted" : "Heart";
+      setHeartLabel(btn.querySelector(".heart-label"), on);
     });
   }
 
+  /* Heart and Hearted stacked in one grid cell (stable-label-swap): the button keeps one width. */
+  function setHeartLabel(label, on) {
+    if (!label) return;
+    let stack = label.querySelector(".label-stack");
+    if (!stack) {
+      label.textContent = "";
+      stack = document.createElement("span");
+      stack.className = "label-stack";
+      stack.setAttribute("aria-hidden", "true");
+      ["Heart", "Hearted"].forEach(function (word) {
+        const s = document.createElement("span");
+        s.dataset.on = "false";
+        s.textContent = word;
+        stack.appendChild(s);
+      });
+      label.appendChild(stack);
+    }
+    const words = stack.children;
+    words[0].dataset.on = on ? "false" : "true";
+    words[1].dataset.on = on ? "true" : "false";
+  }
+
+  /* Confirmation goes to the shared toast (liquid.js): it pauses while hovered or focused. */
   function flash(btn, text, isError) {
+    if (window.ddToast) { window.ddToast(text, isError); return; }
     const row = btn.closest(".heart-row");
-    const msg = row.querySelector(".save-msg");
+    const msg = row && row.querySelector(".save-msg");
+    if (!msg) return;
     msg.hidden = false;
     msg.textContent = text;
     msg.classList.toggle("error", !!isError);
     msg.classList.add("show");
-    const prev = timers.get(btn);
-    if (prev) window.clearTimeout(prev);
-    timers.set(btn, window.setTimeout(function () { msg.classList.remove("show"); }, 1600));
   }
 
   /* The shared top bar. Its New badge comes from what the home page last showed

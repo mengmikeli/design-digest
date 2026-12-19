@@ -1278,14 +1278,19 @@ a.report-card:hover::after,
    prefers-reduced-motion. A panel is never faded as a whole: an ancestor with
    opacity would cut the glass off from the field behind it.
    ========================================================================== */
+/* v31: --dd-enter-scale (set by the head script from the visit count: 1, 0.65, 0.35) scales the
+   travel, the fade and the timing of the entrance, so it gets shorter on each return visit. */
 @keyframes dd-rise {
-  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  from {
+    opacity: calc(1 - var(--dd-enter-scale, 1));
+    transform: translateY(calc(14px * var(--dd-enter-scale, 1))) scale(calc(1 - 0.03 * var(--dd-enter-scale, 1)));
+  }
   to { opacity: 1; transform: none; }
 }
 .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
 .wrap > :is(.masthead, h1, .deck, .taught) {
-  animation: dd-rise var(--dur-enter) var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger));
+  animation: dd-rise calc(var(--dur-enter) * var(--dd-enter-scale, 1)) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger) * var(--dd-enter-scale, 1));
 }
 .wrap > .masthead { --i: 0; }
 .wrap > h1 { --i: 1; }
@@ -1534,4 +1539,138 @@ html.dd-fb-owner .tuned-note { display: none; }
 }
 @media (max-width: 640px) {
   .fb-makers { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   v31: craft from the library's own implementation guides
+   ========================================================================== */
+
+/* -- Stable labels (stable-label-swap): every state of a changing label sits in one grid
+   cell, so the control is as wide as its widest state and its neighbours never move. ---- */
+.label-stack { display: inline-grid; justify-items: center; align-items: center; }
+.label-stack > [data-on] {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: opacity 160ms var(--ease-out);
+}
+.label-stack > [data-on="false"] { opacity: 0; }
+
+/* The inline "Saved" note is replaced by the toast; it stays in the markup, out of the layout. */
+.heart-row .save-msg { display: none !important; }
+
+/* -- Hover glide (magnetic-bento-hover): one soft pill per tab bar or filter row that follows
+   the pointer (or keyboard focus) with CSS anchor positioning. The selected option keeps its
+   own liquid pill underneath. ------------------------------------------------------------- */
+@supports (anchor-name: --dd-a) {
+  .tabs,
+  .filter-group { anchor-scope: --dd-glide; }
+  .dd-glide {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    pointer-events: none;
+    position-anchor: --dd-glide;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    opacity: 0;
+    transition:
+      top 320ms var(--ease-out),
+      left 320ms var(--ease-out),
+      width 320ms var(--ease-out),
+      height 320ms var(--ease-out),
+      opacity 140ms var(--ease-out);
+  }
+  .tabs > .dd-glide { border-radius: calc(var(--radius-lg) - var(--bar-inset)); }
+  .dd-glide.is-on { opacity: 1; }
+  /* Appearing (or reappearing) lands in place instead of flying in from the last spot. */
+  .dd-glide.is-jump { transition-property: opacity; }
+  .tabs.has-glide > .tab:hover,
+  .filter-group.has-glide > .filter:hover { anchor-name: --dd-glide; }
+  .tabs.has-glide > .tab:focus-visible,
+  .filter-group.has-glide > .filter:focus-visible { anchor-name: --dd-glide; }
+  .tabs.has-glide > .tab:hover,
+  .filter-group.has-glide > .filter:hover { background-color: transparent; }
+  .filter-group.has-glide > .filter { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .dd-glide { transition: opacity 140ms var(--ease-out); }
+  }
+}
+
+/* -- Toast (toast-pause-on-hover + exit-faster-than-enter): frosted confirmation at the
+   bottom. Its countdown is a CSS animation on the progress bar; hovering or focusing the
+   toast pauses it, and the toast leaves when the animation ends. Arrives in 240ms, leaves
+   in 140ms. -------------------------------------------------------------------------- */
+.dd-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 16px 11px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font: 500 var(--fs-sm)/1.3 var(--sans);
+  background: var(--glass-bg-3);
+  -webkit-backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-3)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow-3);
+  opacity: 0;
+  transform: translate(-50%, 10px) scale(0.98);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 140ms cubic-bezier(0.4, 0, 1, 1),
+    transform 140ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 140ms;
+}
+.dd-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    visibility 0s linear 0s;
+}
+.dd-toast.is-error { color: #fda4af; }
+.dd-toast .dd-toast-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--heart);
+}
+.dd-toast.is-error .dd-toast-dot { background: #fda4af; }
+.dd-toast .dd-toast-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-toast .dd-toast-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.38);
+  transform-origin: left center;
+}
+.dd-toast.is-visible .dd-toast-timer {
+  animation: dd-toast-countdown var(--dd-toast-duration, 3200ms) linear forwards;
+}
+.dd-toast.is-visible:hover .dd-toast-timer,
+.dd-toast.is-visible:focus-within .dd-toast-timer { animation-play-state: paused; }
+@keyframes dd-toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-toast, .dd-toast.is-visible { transform: translate(-50%, 0); transition-property: opacity, visibility; }
 }

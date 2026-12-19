@@ -408,4 +408,114 @@
   });
   api.remeasure = remeasureAll;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+/* ---- v31: hover glide (magnetic-bento-hover) --------------------------------------------
+   One soft pill per tab bar (.tabs) and filter row (.filter-group). CSS anchor positioning
+   ties it to whichever option is hovered or keyboard-focused (anchor-name in theme.css) and
+   transitions its box, so it glides from option to option. This script only adds the pill and
+   fades it in on enter and out on leave; a pill that was hidden lands in place (is-jump)
+   instead of flying in from wherever it was last. Without anchor positioning nothing is added. */
+(function () {
+  if (!(window.CSS && CSS.supports && CSS.supports("anchor-name: --dd-a"))) return;
+  var hoverable = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : { matches: true };
+  var touchHover = false;
+  var OPTION = ".tab, .filter";
+  function optionOf(node, box) {
+    var el = node && node.closest ? node.closest(OPTION) : null;
+    return el && el.parentElement === box ? el : null;
+  }
+  function setup(box) {
+    if (box.__ddGlide) return;
+    box.__ddGlide = true;
+    var pill = document.createElement("span");
+    pill.className = "dd-glide";
+    pill.setAttribute("aria-hidden", "true");
+    box.appendChild(pill);
+    box.classList.add("has-glide");
+    var hideTimer = 0;
+    function current() {
+      var hovered = null;
+      if (!touchHover) {
+        try { hovered = box.querySelector(":scope > :hover"); } catch (e) {}
+        if (hovered && !hovered.matches(OPTION)) hovered = null;
+      }
+      if (hovered) return hovered;
+      var focused = null;
+      try { focused = box.querySelector(":scope > :focus-visible"); } catch (e) {}
+      return focused;
+    }
+    function sync() {
+      window.clearTimeout(hideTimer);
+      if (current()) {
+        if (!pill.classList.contains("is-on")) {
+          pill.classList.add("is-jump");
+          pill.classList.add("is-on");
+          requestAnimationFrame(function () { requestAnimationFrame(function () { pill.classList.remove("is-jump"); }); });
+        }
+      } else {
+        /* a short grace period so moving between neighbouring options never blinks */
+        hideTimer = window.setTimeout(function () { if (!current()) pill.classList.remove("is-on"); }, 40);
+      }
+    }
+    /* A tap leaves :hover stuck on touch screens; ignore hover there until a real pointer moves. */
+    box.addEventListener("pointerdown", function (ev) { touchHover = ev.pointerType === "touch"; });
+    box.addEventListener("pointermove", function (ev) { if (ev.pointerType !== "touch" && touchHover) { touchHover = false; sync(); } });
+    box.addEventListener("pointerover", sync);
+    box.addEventListener("pointerout", sync);
+    box.addEventListener("pointerleave", sync);
+    box.addEventListener("focusin", sync);
+    box.addEventListener("focusout", function () { window.setTimeout(sync, 0); });
+  }
+  function scan() { document.querySelectorAll(".tabs, .filter-group").forEach(setup); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
+})();
+
+/* ---- v31: toast (toast-pause-on-hover, exit-faster-than-enter) --------------------------
+   window.ddToast(text, isError) shows a small frosted confirmation. The progress bar's CSS
+   animation is the timer: animationend dismisses the toast, and :hover / :focus-within pause
+   the animation, so reading it never cuts it short. One toast is reused; a new message
+   restarts the countdown. */
+(function () {
+  var toast = null, timer = null, textEl = null;
+  var DURATION = 3200;
+  function ensure() {
+    if (toast) return;
+    toast = document.createElement("div");
+    toast.className = "dd-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.setAttribute("tabindex", "-1");
+    var dot = document.createElement("span");
+    dot.className = "dd-toast-dot";
+    dot.setAttribute("aria-hidden", "true");
+    textEl = document.createElement("span");
+    textEl.className = "dd-toast-text";
+    timer = document.createElement("span");
+    timer.className = "dd-toast-timer";
+    timer.setAttribute("aria-hidden", "true");
+    toast.appendChild(dot);
+    toast.appendChild(textEl);
+    toast.appendChild(timer);
+    timer.addEventListener("animationend", function (ev) {
+      if (ev.target === timer) hide();
+    });
+    document.body.appendChild(toast);
+  }
+  function hide() {
+    if (!toast) return;
+    toast.classList.remove("is-visible");
+    if (toast.contains(document.activeElement)) { try { document.activeElement.blur(); } catch (e) {} }
+  }
+  window.ddToast = function (text, isError) {
+    if (!document.body) return;
+    ensure();
+    textEl.textContent = text;
+    toast.classList.toggle("is-error", !!isError);
+    toast.style.setProperty("--dd-toast-duration", (isError ? DURATION + 1600 : DURATION) + "ms");
+    toast.classList.add("is-visible");
+    timer.style.animation = "none";
+    void timer.offsetWidth;
+    timer.style.animation = "";
+  };
+  window.ddToastHide = hide;
+})();
 })();
