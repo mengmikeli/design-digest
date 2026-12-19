@@ -18,7 +18,10 @@
  *    expands a little (wider, slightly flatter), contracts past rest and settles, then takes a
  *    small symmetric squash when the pill lands. Scale only, no shift.
  *
- * Only transform moves (translate + scale): no layout work, no new lens map per frame
+ * Filter pills move by translate only; since v33 their width and height are laid out at the painted
+ * size each frame, so the capsule ends stay circular (a sideways scale turns them into ellipses, and
+ * the box snapping back to the new width at rest made the ends jump on the last frame). The tab pill
+ * still moves by translate + scale: no layout work, no new lens map per frame
  * (glass.js builds maps from layout size). Reduced motion: pills jump, nothing bounces.
  *
  * The spring model is written for this site. The idea of a glass lens that travels between
@@ -188,7 +191,24 @@
       /* the squash widens it too: keep the right edge inside the rim as well */
       var maxR = boxW + slackR;
       if (cx + baseW * sx > maxR && maxR > cx) sx = (maxR - cx) / baseW;
-      pill.style.transform = "translate3d(" + cx.toFixed(2) + "px," + Y.x.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      /* v33: a filter pill's size is its layout box, not a scale. Scaling a capsule sideways turns its
+         circular ends into ellipses, and because the box kept the previous option's width until the
+         spring came to rest, the ends snapped back to circles on the final frame (All 41px -> Insight
+         66px settled at scale 1.61, then jumped to 1). Laying the box out at the painted size keeps the
+         ends circular and the rim an even 1px on every frame, and the last frame changes nothing.
+         Same geometry as before: left edge at cx, width baseW * sx, height scaled about the middle.
+         The tab pill keeps the transform scale: its options are equal in width, so it rests at scale 1
+         with no snap, and it is lensed (glass.js rebuilds the lens map whenever its layout size changes). */
+      if (isTabs) {
+        pill.style.transform = "translate3d(" + cx.toFixed(2) + "px," + Y.x.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      } else {
+        var pw = Math.max(1, baseW * sx), ph = Math.max(1, baseH * sy);
+        var py = Y.x + (baseH - ph) / 2;
+        var ws = pw.toFixed(2) + "px", hs = ph.toFixed(2) + "px";
+        if (pill.style.width !== ws) pill.style.width = ws;
+        if (pill.style.height !== hs) pill.style.height = hs;
+        pill.style.transform = "translate3d(" + cx.toFixed(2) + "px," + py.toFixed(2) + "px,0)";
+      }
       if (stretch > st.peakStretch) st.peakStretch = stretch;
       if (q > st.peakSquash) st.peakSquash = q;
     }
