@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep the page still while a dialog&#x27;s list scrolls · Design Craft, 20 Dec 2026</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2026-12-20.md">
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="stylesheet" href="/theme.css?v=33">
+  <script src="/halftone.js?v=33" defer></script>
+  <script src="/glass.js?v=33" defer></script>
+  <script src="/liquid.js?v=33" defer></script>
+  <script src="/owner-key.js?v=33"></script>
+  <script src="/report.js?v=33" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Daily</span>
+        <span>20 Dec 2026</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">18–19 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">8</div></div>
+        <div class="stat"><div class="stat-label">Insight / Web / Mobile / Graphics / Design</div><div class="stat-value">2 / 2 / 1 / 1 / 2</div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 8</div></div>
+      </div>
+    </header>
+
+    <h1>Keep the page still while a dialog&#x27;s list scrolls</h1>
+    <p class="deck">Eight new pieces. Two short lessons open the edition: a dialog whose list should stop scrolling at its end instead of dragging the page behind it, and scrolling titles that should move at the same speed rather than share the same duration. Then a dialog that slides down a funnel instead of stretching, a password strength meter built as a fantasy film prop, a username picker that hatches a pixel pet, a mouse stealing crumbs from under an Esc key, PLANT&#x27;s letters decorated far too much, and jshguo&#x27;s micrographics posters of grids and surfaces.</p>
+
+    <section class="taught" id="taught">
+      <h2>From the hearts</h2>
+      <ul>
+        <li>The 19 Dec Insight heart went to a rule shown side by side with the default, so lessons with a before-and-after comparison rank first.</li>
+        <li>Controls you can play with remain a stated favourite, and the smash-to-browse glass gallery was hearted.</li>
+      </ul>
+    </section>
+
+    <section id="insight" class="block">
+      <h2>Insight</h2>
+      <article id="d1220-i1" class="piece lib-card" data-code="D1220-I1">
+        <header class="lib-head">
+        <h3>Keep the page still while a dialog&#x27;s list scrolls</h3>
+        <div class="heart-row">
+          <span class="code">D1220-I1</span>
+          <button type="button" class="heart" data-code="D1220-I1" aria-pressed="false" aria-label="Heart D1220-I1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-i1-dialog-overscroll-contain.webp" alt="Silent loop of two changelog pages side by side, each with an Add people dialog holding a scrolling list of names. On the left, labelled Before overscroll-behavior auto, the list reaches its end and the page behind the dialog scrolls on, moving the background. On the right, labelled After overscroll-behavior contain, the list stops at its end and the page behind stays still" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@andreaskruszaki (Andreas)</dd></div>
+          <div><dt>Date</dt><dd>19 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>147 likes · 102 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> A scroll that reaches the end of a list inside a dialog can chain to the page behind it; overscroll-behavior: contain on the list stops the scroll there and keeps the background still.</p>
+          <p>Andreas&#x27;s design engineering tip: keep the page still while a dialog&#x27;s list scrolls. When a scrollable list inside a dialog reaches its end, the leftover scroll can chain to the page behind, so the background slides away under the dialog.</p>
+          <p>The clip puts the two behaviours side by side on the same Add people dialog over a changelog. With the default, overscroll-behavior: auto, the page behind moves once the list runs out; with overscroll-behavior: contain on the list, the scroll stops at the end and the page stays put.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2134234791503614328" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-i1-dialog-overscroll-contain.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Design engineering tip: keep the page still while a dialog&#x27;s list scrolls</span><span class="link-meta">x.com · @andreaskruszaki · 19 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1220-i2" class="piece lib-card" data-code="D1220-I2">
+        <header class="lib-head">
+        <h3>Scrolling titles should share a speed, not a duration</h3>
+        <div class="heart-row">
+          <span class="code">D1220-I2</span>
+          <button type="button" class="heart" data-code="D1220-I2" aria-pressed="false" aria-label="Heart D1220-I2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-i2-same-speed-marquee.webp" alt="Silent loop of two dark Up next music lists side by side. On the left, labelled Same duration, a long song title scrolls across quickly while a short one barely moves; on the right, labelled Same speed, every overflowing title scrolls at the same steady pace" width="560" height="560" style="aspect-ratio: 560 / 560;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@diegohaz (Haz)</dd></div>
+          <div><dt>Date</dt><dd>19 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>311 likes · 180 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> When moving elements travel different distances, give them the same speed rather than the same duration: set each duration from its distance (distance divided by speed), so long and short titles scroll at one pace.</p>
+          <p>Haz points out that CSS has no way to set an animation speed in pixels per second. When elements have to travel different distances but share one animation duration, they end up moving at different speeds, and asks for something like animation-speed: 75px/s.</p>
+          <p>The clip compares two Up next lists of song titles. On the left, Same duration, a long title such as Everything We Left Behind races across while shorter titles crawl; on the right, Same speed, each title scrolls at the same pace whatever its length.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/diegohaz/status/2134117069759410607" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-i2-same-speed-marquee.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">It&#x27;s too bad CSS doesn&#x27;t support animation speed in pixels per second</span><span class="link-meta">x.com · @diegohaz · 19 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="d1220-w1" class="piece lib-card" data-code="D1220-W1">
+        <header class="lib-head">
+        <h3>A dialog that slides down a funnel instead of stretching</h3>
+        <div class="heart-row">
+          <span class="code">D1220-W1</span>
+          <button type="button" class="heart" data-code="D1220-W1" aria-pressed="false" aria-label="Heart D1220-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-w1-dialog-funnel-mesh.webp" alt="Silent loop of a before and after comparison of a demo request dialog opening from a dock icon. Before, the dialog is stretched into a funnel shape as it opens; after, it keeps its shape and slides down through the funnel, with a blue wireframe mesh drawn over the transition" width="640" height="480" style="aspect-ratio: 640 / 480;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@jh3yy (Jhey)</dd></div>
+          <div><dt>Date</dt><dd>18 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>763 likes · 527 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>Jhey shows a before and after of a demo request dialog opening from the dock. Before, the dialog is stretched into a funnel as it grows; after, it slides down through the funnel and keeps its own shape, like the macOS genie effect it revisits.</p>
+          <p>The difference, he notes, is in how the mesh is treated in WebGL, and the blue wireframe drawn over the transition shows how the surface bends. It follows his genie dialog v2 experiment.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/jh3yy/status/2133909826623181186" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-w1-dialog-funnel-mesh.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">before vs. after: the dialog slides through the funnel instead of stretching</span><span class="link-meta">x.com · @jh3yy · 18 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/jh3yy/status/2133655627071148449" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1218-w1-genie-dialog-v2.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">genie dialog v2</span><span class="link-meta">x.com · @jh3yy · 17 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1220-w2" class="piece lib-card" data-code="D1220-W2">
+        <header class="lib-head">
+        <h3>A password strength meter as a fantasy film prop</h3>
+        <div class="heart-row">
+          <span class="code">D1220-W2</span>
+          <button type="button" class="heart" data-code="D1220-W2" aria-pressed="false" aria-label="Heart D1220-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-w2-fellowship-password-strength.webp" alt="Silent loop of a dark fantasy password screen with a fiery balrog-like figure under the words You shall not pass. As a password is typed, the meter below fills and its label changes from Weak to Good to Strong, and later the screen zooms out to a board of illustrated fantasy controls" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@crtvTeknologist (FinkTheArtist)</dd></div>
+          <div><dt>Date</dt><dd>18 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>24 likes · 16 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>FinkTheArtist adds a password strength indicator to the Fellowship set, 24 UI controls built as fantasy film props. Under a fiery figure and the words You shall not pass, the meter fills as you type and its label moves from Weak to Good to Strong.</p>
+          <p>The set is open source and free to use, with one custom element per file and no dependencies, and the demo and code are linked from the post.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/finktheartist/fellowship-ui" target="_blank" rel="noopener noreferrer">Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/crtvTeknologist/status/2134036756102099194" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-w2-fellowship-password-strength.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">I added an essential password strength indicator to the Fellowship set</span><span class="link-meta">x.com · @crtvTeknologist · 18 Dec</span></span></a></li>
+            <li><a href="https://fellowship-ui.vercel.app" target="_blank" rel="noopener noreferrer">The Fellowship demo</a><span class="link-meta">vercel.app · demo</span></li>
+            <li><a href="https://github.com/finktheartist/fellowship-ui" target="_blank" rel="noopener noreferrer">finktheartist/fellowship-ui</a><span class="link-meta">github.com · code</span></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="d1220-m1" class="piece lib-card" data-code="D1220-M1">
+        <header class="lib-head">
+        <h3>A username picker that hatches a pixel pet</h3>
+        <div class="heart-row">
+          <span class="code">D1220-M1</span>
+          <button type="button" class="heart" data-code="D1220-M1" aria-pressed="false" aria-label="Heart D1220-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-m1-pixel-pet-username.webp" alt="Silent loop of a username picker card: an egg sits in a pale panel, letters are typed into the Choose a username field, and a pixel pet appears for the name, a brown bear for moc, a pink bunny marked Taken for mochi, and an orange cat with flowers for mochicat, which is marked Available" width="520" height="520" style="aspect-ratio: 520 / 520;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@AadiChowdhury7 (aadi)</dd></div>
+          <div><dt>Date</dt><dd>19 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>28 likes · 13 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>Aadi shares a username picker with randomly generated pixel pets. An egg waits in the panel above the Choose a username field, and as a name is typed a pixel pet appears for it.</p>
+          <p>Each name gets its own creature: a brown bear for moc, a pink bunny for mochi, which is marked Taken, and an orange cat among flowers for mochicat, marked Available, so the check of a name comes with a small character.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/AadiChowdhury7/status/2134207571540246798" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-m1-pixel-pet-username.webp" width="520" height="520" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">username picker with randomly generated pixel pets</span><span class="link-meta">x.com · @AadiChowdhury7 · 19 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="d1220-g1" class="piece lib-card" data-code="D1220-G1">
+        <header class="lib-head">
+        <h3>A mouse stealing crumbs from under an Esc key</h3>
+        <div class="heart-row">
+          <span class="code">D1220-G1</span>
+          <button type="button" class="heart" data-code="D1220-G1" aria-pressed="false" aria-label="Heart D1220-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-g1-crumb-thief-mouse.webp" alt="Silent loop of a warm close-up of a keyboard: a small grey mouse peeks out from under a red Esc keycap, pulls a biscuit crumb beneath it, then comes out to hold and nibble the crumb beside the key" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@zavrenn (Zavrenn), shared by @threejs</dd></div>
+          <div><dt>Date</dt><dd>19 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>76 likes · 22 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>Three.js shares Crumb Thief by Zavrenn: a warm, softly lit close-up of a keyboard where a small grey mouse lives under a red Esc key.</p>
+          <p>The mouse peeks out, drags a biscuit crumb into its hiding place, then climbs out to hold and nibble it beside the key, a tiny living scene staged on an everyday object.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2134089537681018889" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-g1-crumb-thief-mouse.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Three.js shares Crumb Thief</span><span class="link-meta">x.com · @threejs · 19 Dec</span></span></a></li>
+            <li><a href="https://x.com/zavrenn/status/2134012975031996734" target="_blank" rel="noopener noreferrer">Original post by @zavrenn</a><span class="link-meta">x.com · @zavrenn</span></li>
+            <li><a href="https://crumb-thief.zavrenn.workers.dev/" target="_blank" rel="noopener noreferrer">Crumb Thief</a><span class="link-meta">workers.dev · demo</span></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="design" class="block">
+      <h2>Design beyond code</h2>
+      <article id="d1220-b1" class="piece lib-card" data-code="D1220-B1">
+        <header class="lib-head">
+        <h3>Please do not feed the letters</h3>
+        <div class="heart-row">
+          <span class="code">D1220-B1</span>
+          <button type="button" class="heart" data-code="D1220-B1" aria-pressed="false" aria-label="Heart D1220-B1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-b1-plant-decorative-letters.webp" alt="Silent loop of full-screen posters of oversized display type: fuzzy, colourful letters spelling Please do not feed the letters on pink, the same words in red outlined type over wavy black and white stripes, and logo posters reading Make it bigger and Error 404 manners not found. The post warns of flashing images" width="360" height="640" style="aspect-ratio: 360 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X; contains flashing images</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@PLANT_UEKI (Shun Ueki, PLANT)</dd></div>
+          <div><dt>Date</dt><dd>19 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>7 likes · 2 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Video</dd></div>
+          </dl>
+          <p>Shun Ueki of PLANT presents the Excessively Decorative Font Creation Club, a browser tool for making type that does far too much, which generates and edits animated Latin display faces and exports them as .ttf.</p>
+          <p>The lettering in the film started there: fuzzy, soft-edged letters in bright colours, striped and outlined display type, and posters that shout Please do not feed the letters, Make it bigger and Error 404 manners not found. The post warns that the film contains flashing images.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/PLANT_UEKI/status/2134195098137341968" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-b1-plant-decorative-letters.webp" width="360" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Please do not feed the letters.</span><span class="link-meta">x.com · @PLANT_UEKI · 19 Dec</span></span></a></li>
+            <li><a href="https://type-edfc.club" target="_blank" rel="noopener noreferrer">Excessively Decorative Font Creation Club</a><span class="link-meta">type-edfc.club · tool</span></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1220-b2" class="piece lib-card" data-code="D1220-B2">
+        <header class="lib-head">
+        <h3>Micrographics VII: grids, spirals and surfaces <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">D1220-B2</span>
+          <button type="button" class="heart" data-code="D1220-B2" aria-pressed="false" aria-label="Heart D1220-B2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1220-b2-jshguo-micrographics-vii.webp" alt="Four posters from Micrographics Part VII in black and white: a dotted phyllotaxis seed spiral labelled process proof, a ring of dots labelled Lattice, spherical grid, a wireframe column of stacked rings labelled spatial grid, and a folded wireframe surface labelled Pleat, each with small index numbers, axis angles and grid marks" width="800" height="999" style="aspect-ratio: 800 / 999;" loading="lazy" decoding="async">
+          <figcaption>Four of eight posters; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props">
+          <div><dt>Author</dt><dd>@jshguo (Joshua Guo)</dd></div>
+          <div><dt>Date</dt><dd>19 Dec 2026</dd></div>
+          <div><dt>Engagement</dt><dd>252 likes · 103 bookmarks</dd></div>
+          <div><dt>Format</dt><dd>Images</dd></div>
+          </dl>
+          <p>Joshua Guo posts Micrographics Part VII, eight black and white posters of geometric studies laid out like technical plates.</p>
+          <p>A dotted phyllotaxis seed spiral, a lattice of dots on a spherical grid, a wireframe column, a pleated surface, a height-field surface, a globe and a torus are each framed by tiny labels, index numbers, axis angles and grid marks.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/jshguo/status/2134248987167490303" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1220-b2-jshguo-micrographics-vii.webp" width="800" height="999" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title">Micrographics. Part. VII</span><span class="link-meta">x.com · @jshguo · 19 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators today</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer">@andreaskruszaki</a></li>
+        <li><a href="https://x.com/diegohaz" target="_blank" rel="noopener noreferrer">@diegohaz</a></li>
+        <li><a href="https://x.com/jh3yy" target="_blank" rel="noopener noreferrer">@jh3yy</a></li>
+        <li><a href="https://x.com/crtvTeknologist" target="_blank" rel="noopener noreferrer">@crtvTeknologist</a></li>
+        <li><a href="https://x.com/AadiChowdhury7" target="_blank" rel="noopener noreferrer">@AadiChowdhury7</a></li>
+        <li><a href="https://x.com/zavrenn" target="_blank" rel="noopener noreferrer">@zavrenn</a></li>
+        <li><a href="https://x.com/PLANT_UEKI" target="_blank" rel="noopener noreferrer">@PLANT_UEKI</a></li>
+        <li><a href="https://x.com/jshguo" target="_blank" rel="noopener noreferrer">@jshguo</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>

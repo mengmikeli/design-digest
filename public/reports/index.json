@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-20",
+    "title": "Keep the page still while a dialog's list scrolls",
+    "type": "daily",
+    "topic": "Daily design craft, 18–19 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-20.html",
+    "count": 8,
+    "note": "Eight new pieces: a dialog list that stops scrolling at its end instead of moving the page, marquees that scroll at the same speed instead of the same duration, a dialog that slides down a funnel, a fantasy password strength meter, a username picker with pixel pets, a mouse stealing crumbs under an Esc key, PLANT's over-decorated letters and jshguo's micrographics posters."
+  },
+  {
     "date": "2026-12-19",
     "title": "When a menu flips above its button, its animation should flip too",
     "type": "daily",
