@@ -46,6 +46,9 @@
   --button-bg-hover: #e4e4e7;
   /* -- Color: liked / heart (warm rose) */
   --heart: #f43f5e;
+  /* -- Color: marked for site (warm amber) */
+  --adopt: #f59e0b;
+  --adopt-text: #fcd34d;
 
   /* -- Spacing scale (4px base) */
   --space-1: 4px;
@@ -1067,6 +1070,8 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
 
 /* -- Heart (always solid, never glass) ----------------------------------------------------- */
 .heart {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -1082,14 +1087,152 @@ dl.props { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) va
   font-size: var(--fs-sm);
   font-weight: 500;
   line-height: 1.3;
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .heart:hover { color: var(--heart); border-color: var(--heart); }
-.heart:active { transform: scale(0.95); }
+.heart:active { transform: scale(0.97); }
 .heart:focus-visible { outline: 2px solid var(--heart); outline-offset: 2px; }
 .heart.is-liked { color: var(--heart); border-color: var(--heart); }
-.heart.is-liked .heart-icon path { fill: var(--heart); stroke: var(--heart); }
+
+/* Hold-to-mark progress fill (hold-to-delete pattern): GPU-composited scaleX clipped to capsule. */
+.heart-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(251, 191, 36, 0.28);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 0;
+}
+.heart.is-unadopting .heart-fill {
+  background: rgba(255, 255, 255, 0.14);
+}
+.heart.is-draining .heart-fill {
+  transition: transform 160ms var(--ease-out);
+}
+.heart.is-holding {
+  border-color: rgba(251, 191, 36, 0.68);
+}
+.heart.is-holding.is-unadopting {
+  border-color: var(--line-strong);
+}
+
+/* Glyph wrapper + center-out rose fill + faster-exit subtle rose halo. */
+.heart-glyph {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.heart-label {
+  position: relative;
+  z-index: 1;
+}
+.heart-icon {
+  display: block;
+  overflow: visible;
+  transform-origin: center;
+}
 .heart-icon path { stroke: currentColor; }
+.heart-icon .heart-stroke {
+  stroke: currentColor;
+  fill: none;
+  transition: stroke 160ms var(--ease-out);
+}
+.heart-icon .heart-fill-path {
+  fill: var(--heart);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 130ms ease-in, opacity 110ms ease-in;
+}
+.heart.is-liked .heart-icon path:not(.heart-fill-path) { stroke: var(--heart); }
+.heart.is-liked .heart-icon .heart-fill-path {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 260ms cubic-bezier(0.22, 1.35, 0.36, 1), opacity 140ms var(--ease-out);
+}
+/* Fallback for un-enhanced static SVG if JS has not run yet */
+.heart.is-liked .heart-icon path:only-child { fill: var(--heart); stroke: var(--heart); }
+
+.heart-halo {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--heart);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.55);
+}
+.heart.is-popping .heart-icon {
+  animation: dd-heart-pop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.heart.is-popping .heart-halo {
+  animation: dd-heart-halo 320ms var(--ease-out);
+}
+.heart.is-unliking .heart-icon {
+  animation: dd-heart-unlike 140ms var(--ease-out);
+}
+.heart.is-adopt-pop .heart-glyph {
+  animation: dd-adopt-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dd-heart-pop {
+  0%   { transform: scale(0.76); }
+  42%  { transform: scale(1.26); }
+  68%  { transform: scale(0.94); }
+  86%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes dd-heart-halo {
+  0%   { transform: scale(0.55); opacity: 0; }
+  32%  { transform: scale(1.12); opacity: 0.52; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes dd-heart-unlike {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(0.84); }
+  100% { transform: scale(1); }
+}
+@keyframes dd-adopt-pop {
+  0%   { transform: scale(0.88); }
+  45%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* Marked for our site ("For site"): warm amber capsule rim & soft tint, rose heart stays vivid. */
+.heart.is-adopted {
+  color: var(--adopt-text);
+  border-color: rgba(251, 191, 36, 0.58);
+  background: rgba(251, 191, 36, 0.11);
+}
+.heart.is-adopted:hover {
+  color: var(--adopt-text);
+  border-color: rgba(251, 191, 36, 0.85);
+  background: rgba(251, 191, 36, 0.16);
+}
+.heart.is-adopted:focus-visible {
+  outline-color: var(--adopt);
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart.is-popping .heart-icon,
+  .heart.is-popping .heart-halo,
+  .heart.is-unliking .heart-icon,
+  .heart.is-adopt-pop .heart-glyph { animation: none; }
+  .heart-icon .heart-fill-path,
+  .heart.is-liked .heart-icon .heart-fill-path,
+  .heart.is-draining .heart-fill { transition: none; }
+}
 .save-msg {
   font-family: var(--sans);
   font-size: var(--fs-xs);

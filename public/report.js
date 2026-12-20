@@ -1,32 +1,25 @@
-/* Design Digest report page behavior: heart buttons and the liked count. Loaded by every report page. */
+/* Design Digest report page behavior: heart buttons, hold-to-mark ("For site"), and liked count. Loaded by every report page. */
 (function () {
   const buttons = Array.from(document.querySelectorAll("button.heart[data-code]"));
   const codes = buttons.map(function (b) { return b.dataset.code; });
   const total = codes.length;
   let liked = new Set();
-  
-  function render() {
-    const n = codes.filter(function (c) { return liked.has(c); }).length;
-    document.getElementById("liked-count").textContent = n + " / " + total;
-    buttons.forEach(function (btn) {
-      const on = liked.has(btn.dataset.code);
-      btn.classList.toggle("is-liked", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
-      setHeartLabel(btn.querySelector(".heart-label"), on);
-    });
-  }
+  let adopted = new Set();
 
-  /* Heart and Hearted stacked in one grid cell (stable-label-swap): the button keeps one width. */
-  function setHeartLabel(label, on) {
+  /* Fallback 3-state stacked label if liquid.js hasn't loaded yet. */
+  function setHeartLabel(label, on, isAdopted) {
+    if (window.ddHeart && window.ddHeart.setLabel) {
+      window.ddHeart.setLabel(label, on, isAdopted);
+      return;
+    }
     if (!label) return;
     let stack = label.querySelector(".label-stack");
-    if (!stack) {
+    if (!stack || stack.children.length < 3) {
       label.textContent = "";
       stack = document.createElement("span");
       stack.className = "label-stack";
       stack.setAttribute("aria-hidden", "true");
-      ["Heart", "Hearted"].forEach(function (word) {
+      ["Heart", "Hearted", "For site"].forEach(function (word) {
         const s = document.createElement("span");
         s.dataset.on = "false";
         s.textContent = word;
@@ -35,8 +28,29 @@
       label.appendChild(stack);
     }
     const words = stack.children;
-    words[0].dataset.on = on ? "false" : "true";
-    words[1].dataset.on = on ? "true" : "false";
+    words[0].dataset.on = !on && !isAdopted ? "true" : "false";
+    words[1].dataset.on = on && !isAdopted ? "true" : "false";
+    words[2].dataset.on = isAdopted ? "true" : "false";
+  }
+
+  function render() {
+    const n = codes.filter(function (c) { return liked.has(c); }).length;
+    const countEl = document.getElementById("liked-count");
+    if (countEl) countEl.textContent = n + " / " + total;
+    buttons.forEach(function (btn) {
+      const code = btn.dataset.code;
+      const on = liked.has(code);
+      const isAd = adopted.has(code);
+      if (window.ddHeart && window.ddHeart.syncButton) {
+        window.ddHeart.syncButton(btn, on, isAd);
+      } else {
+        btn.classList.toggle("is-liked", on);
+        btn.classList.toggle("is-adopted", isAd);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.setAttribute("aria-label", (isAd ? "Marked for site " : (on ? "Hearted " : "Heart ")) + code);
+        setHeartLabel(btn.querySelector(".heart-label"), on, isAd);
+      }
+    });
   }
 
   /* Confirmation goes to the shared toast (liquid.js): it pauses while hovered or focused. */
@@ -51,11 +65,7 @@
     msg.classList.add("show");
   }
 
-  /* The shared top bar. Its New badge comes from what the home page last showed
-     (localStorage "dd-tabs"), so the bar reads the same on both pages. A click on a tab leaves a one-shot note for the
-     home page ("dd-via-report"): it starts its pill on Reports and glides to the target, and a
-     return to Reports puts the list back where you left it. Plain links, so modifier clicks,
-     new tabs and no-JS all still work. */
+  /* The shared top bar. */
   function tabState() {
     try { return JSON.parse(localStorage.getItem("dd-tabs") || "null") || {}; } catch (e) { return {}; }
   }
@@ -72,11 +82,20 @@
   });
 
   async function loadLikes() {
-    const res = await fetch("/api/likes", { cache: "no-store" });
-    if (!res.ok) throw new Error("load failed");
-    const data = await res.json();
+    const [likesRes, adoptRes] = await Promise.all([
+      fetch("/api/likes", { cache: "no-store" }),
+      fetch("/api/adoptions", { cache: "no-store" }).catch(function () { return null; })
+    ]);
+    if (!likesRes.ok) throw new Error("load failed");
+    const data = await likesRes.json();
     const savedCodes = Array.isArray(data.liked) ? data.liked : [];
     liked = new Set(savedCodes.filter(function (c) { return codes.indexOf(c) !== -1; }));
+    if (adoptRes && adoptRes.ok) {
+      const ad = await adoptRes.json();
+      if (ad && ad.owner && Array.isArray(ad.adopted)) {
+        adopted = new Set(ad.adopted.filter(function (c) { return codes.indexOf(c) !== -1; }));
+      }
+    }
     render();
   }
 
@@ -85,6 +104,7 @@
     const prev = liked.has(code);
     if (next) liked.add(code); else liked.delete(code);
     render();
+    if (window.ddHeart && window.ddHeart.animateLike) window.ddHeart.animateLike(btn, next);
     try {
       const res = await fetch("/api/like", {
         method: "POST",
@@ -100,11 +120,58 @@
     }
   }
 
-  buttons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      setLike(btn, !liked.has(btn.dataset.code));
+  async function setAdopt(btn, next) {
+    const code = btn.dataset.code;
+    const prevAdopted = adopted.has(code);
+    const prevLiked = liked.has(code);
+    if (next) {
+      adopted.add(code);
+      liked.add(code);
+    } else {
+      adopted.delete(code);
+    }
+    render();
+    if (window.ddHeart) {
+      if (next && !prevLiked && window.ddHeart.animateLike) window.ddHeart.animateLike(btn, true);
+      if (window.ddHeart.animateAdopt) window.ddHeart.animateAdopt(btn, next);
+    }
+    try {
+      const res = await fetch("/api/adopt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code, adopt: next })
+      });
+      if (!res.ok) throw new Error("save failed");
+      const data = await res.json();
+      if (Array.isArray(data.adopted_codes)) {
+        adopted = new Set(data.adopted_codes.filter(function (c) { return codes.indexOf(c) !== -1; }));
+      }
+      if (Array.isArray(data.liked_codes)) {
+        liked = new Set(data.liked_codes.filter(function (c) { return codes.indexOf(c) !== -1; }));
+      }
+      render();
+      flash(btn, next ? (prevLiked ? "Marked for site" : "Hearted & marked for site") : "Removed from site list", false);
+    } catch (err) {
+      if (prevAdopted) adopted.add(code); else adopted.delete(code);
+      if (prevLiked) liked.add(code); else liked.delete(code);
+      render();
+      flash(btn, "Couldn't save", true);
+    }
+  }
+
+  if (window.ddHeart && window.ddHeart.bindHold) {
+    window.ddHeart.bindHold(document, {
+      onLike: function (btn) { setLike(btn, !liked.has(btn.dataset.code)); },
+      onAdopt: function (btn) { setAdopt(btn, !adopted.has(btn.dataset.code)); }
     });
-  });
+  } else {
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setLike(btn, !liked.has(btn.dataset.code));
+      });
+    });
+  }
+
   /* Media: images load as they come near the viewport and animated WebPs are unloaded once they are well past it
      (the box keeps its size, so nothing shifts), so a long report never has every loop decoding at once. Link-preview
      thumbnails often reuse the same animated file and get the same treatment. */

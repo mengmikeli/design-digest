@@ -6,11 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=35">
-  <script src="/halftone.js?v=35" defer></script>
-  <script src="/glass.js?v=35" defer></script>
-  <script src="/liquid.js?v=35" defer></script>
-  <script src="/owner-key.js?v=35"></script>
+  <link rel="stylesheet" href="/theme.css?v=36">
+  <script src="/halftone.js?v=36" defer></script>
+  <script src="/glass.js?v=36" defer></script>
+  <script src="/liquid.js?v=36" defer></script>
+  <script src="/owner-key.js?v=36"></script>
 </head>
 <body>
   <header class="topbar">
@@ -147,6 +147,7 @@
       const HEART_SVG = '<svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>';
 
       let liked = new Set();
+      let adopted = new Set();
       let allPieces = [];
       let libraryMeta = { volumes: {} };
       let reports = [];
@@ -493,16 +494,20 @@
         });
       }
 
-      /* Heart and Hearted stacked in one grid cell (stable-label-swap): the button keeps one width. */
-      function setHeartLabel(label, on) {
+      /* Heart / Hearted / For site stacked in one grid cell (stable-label-swap): 0px neighbour shift. */
+      function setHeartLabel(label, on, isAdopted) {
+        if (window.ddHeart && window.ddHeart.setLabel) {
+          window.ddHeart.setLabel(label, on, isAdopted);
+          return;
+        }
         if (!label) return;
         let stack = label.querySelector(".label-stack");
-        if (!stack) {
+        if (!stack || stack.children.length < 3) {
           label.textContent = "";
           stack = document.createElement("span");
           stack.className = "label-stack";
           stack.setAttribute("aria-hidden", "true");
-          ["Heart", "Hearted"].forEach(function (word) {
+          ["Heart", "Hearted", "For site"].forEach(function (word) {
             const s = document.createElement("span");
             s.setAttribute("data-on", "false");
             s.textContent = word;
@@ -511,13 +516,17 @@
           label.appendChild(stack);
         }
         const words = stack.children;
-        words[0].setAttribute("data-on", on ? "false" : "true");
-        words[1].setAttribute("data-on", on ? "true" : "false");
+        words[0].setAttribute("data-on", !on && !isAdopted ? "true" : "false");
+        words[1].setAttribute("data-on", on && !isAdopted ? "true" : "false");
+        words[2].setAttribute("data-on", isAdopted ? "true" : "false");
       }
 
       function heartButtonHtml(code, on) {
-        return '<button type="button" class="heart' + (on ? " is-liked" : "") + '" data-code="' + escapeHtml(code) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (on ? "Hearted " : "Heart ") + escapeHtml(code) + '">' +
-          HEART_SVG + '<span class="heart-label"><span class="label-stack" aria-hidden="true"><span data-on="' + (on ? 'false' : 'true') + '">Heart</span><span data-on="' + (on ? 'true' : 'false') + '">Hearted</span></span></span></button>';
+        const isAd = adopted.has(code);
+        return '<button type="button" class="heart' + (on ? " is-liked" : "") + (isAd ? " is-adopted" : "") + '" data-code="' + escapeHtml(code) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (isAd ? "Marked for site " : (on ? "Hearted " : "Heart ")) + escapeHtml(code) + '" title="' + (isAd ? "Tap to heart · Hold to remove from site list" : "Tap to heart · Hold to mark for site") + '">' +
+          '<span class="heart-fill" aria-hidden="true"></span>' +
+          '<span class="heart-glyph" aria-hidden="true">' + HEART_SVG + '<span class="heart-halo" aria-hidden="true"></span></span>' +
+          '<span class="heart-label"><span class="label-stack" aria-hidden="true"><span data-on="' + (!on && !isAd ? 'true' : 'false') + '">Heart</span><span data-on="' + (on && !isAd ? 'true' : 'false') + '">Hearted</span><span data-on="' + (isAd ? 'true' : 'false') + '">For site</span></span></span></button>';
       }
 
       // Small pill links for a piece's GitHub repo and its markdown implementation guide.
@@ -910,11 +919,18 @@
         const reportsEl = document.getElementById("reports-count");
         if (reportsEl && reportsLoaded) reportsEl.textContent = String(reports.length);
         document.querySelectorAll("button.heart[data-code]").forEach(function (btn) {
-          const on = liked.has(btn.dataset.code);
-          btn.classList.toggle("is-liked", on);
-          btn.setAttribute("aria-pressed", on ? "true" : "false");
-          btn.setAttribute("aria-label", (on ? "Hearted " : "Heart ") + btn.dataset.code);
-          setHeartLabel(btn.querySelector(".heart-label"), on);
+          const code = btn.dataset.code;
+          const on = liked.has(code);
+          const isAd = adopted.has(code);
+          if (window.ddHeart && window.ddHeart.syncButton) {
+            window.ddHeart.syncButton(btn, on, isAd);
+          } else {
+            btn.classList.toggle("is-liked", on);
+            btn.classList.toggle("is-adopted", isAd);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            btn.setAttribute("aria-label", (isAd ? "Marked for site " : (on ? "Hearted " : "Heart ")) + code);
+            setHeartLabel(btn.querySelector(".heart-label"), on, isAd);
+          }
         });
       }
 
@@ -1050,7 +1066,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=35");
+          const pr = await fetch("/link-previews.json?v=36");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
@@ -1088,6 +1104,61 @@
         restoreReturn();
       }
 
+      function loadAdoptions() {
+        return fetch("/api/adoptions", { cache: "no-store" })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (!data || !data.owner || !Array.isArray(data.adopted)) return;
+            adopted = new Set(data.adopted);
+            renderCounts();
+          })
+          .catch(function () {});
+      }
+
+      async function setAdopt(btn, next) {
+        const code = btn.dataset.code;
+        const prevAdopted = adopted.has(code);
+        const prevLiked = liked.has(code);
+        const piece = allPieces.filter(function (p) { return p.code === code; })[0];
+        if (next) {
+          adopted.add(code);
+          liked.add(code);
+          if (piece) {
+            piece.liked = true;
+            piece.liked_at = piece.liked_at || new Date().toISOString().slice(0, 10);
+          }
+        } else {
+          adopted.delete(code);
+        }
+        renderCounts();
+        if (window.ddHeart) {
+          if (next && !prevLiked && window.ddHeart.animateLike) window.ddHeart.animateLike(btn, true);
+          if (window.ddHeart.animateAdopt) window.ddHeart.animateAdopt(btn, next);
+        }
+        if (parseHash().main === "liked") renderLiked(true);
+        try {
+          const res = await fetch("/api/adopt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: code, adopt: next })
+          });
+          if (!res.ok) throw new Error("save failed");
+          const data = await res.json();
+          if (Array.isArray(data.adopted_codes)) adopted = new Set(data.adopted_codes);
+          if (Array.isArray(data.liked_codes)) liked = new Set(data.liked_codes);
+          renderCounts();
+          if (parseHash().main === "liked") renderLiked(true);
+          flash(btn, next ? (prevLiked ? "Marked for site" : "Hearted & marked for site") : "Removed from site list", false);
+        } catch (err) {
+          if (prevAdopted) adopted.add(code); else adopted.delete(code);
+          if (prevLiked) liked.add(code); else liked.delete(code);
+          if (piece) piece.liked = prevLiked;
+          renderCounts();
+          if (parseHash().main === "liked") renderLiked(true);
+          flash(btn, "Couldn't save", true);
+        }
+      }
+
       async function setLike(btn, next) {
         const code = btn.dataset.code;
         const prev = liked.has(code);
@@ -1098,6 +1169,7 @@
           piece.liked_at = next ? (piece.liked_at || new Date().toISOString().slice(0, 10)) : piece.liked_at;
         }
         renderCounts();
+        if (window.ddHeart && window.ddHeart.animateLike) window.ddHeart.animateLike(btn, next);
         const state = parseHash();
         if (state.main === "liked") renderLiked(true);
         try {
@@ -1205,16 +1277,26 @@
         if (likedSent) moreIO.observe(likedSent);
       }
 
-      document.getElementById("library-list").addEventListener("click", function (ev) {
-        const btn = ev.target.closest && ev.target.closest("button.heart");
-        if (!btn) return;
-        setLike(btn, !liked.has(btn.dataset.code));
-      });
-      document.getElementById("liked-list").addEventListener("click", function (ev) {
-        const btn = ev.target.closest && ev.target.closest("button.heart");
-        if (!btn) return;
-        setLike(btn, !liked.has(btn.dataset.code));
-      });
+      function bindHeartLists() {
+        ["library-list", "liked-list"].forEach(function (id) {
+          const listEl = document.getElementById(id);
+          if (!listEl) return;
+          if (window.ddHeart && window.ddHeart.bindHold) {
+            window.ddHeart.bindHold(listEl, {
+              onLike: function (btn) { setLike(btn, !liked.has(btn.dataset.code)); },
+              onAdopt: function (btn) { setAdopt(btn, !adopted.has(btn.dataset.code)); }
+            });
+          } else {
+            listEl.addEventListener("click", function (ev) {
+              const btn = ev.target.closest && ev.target.closest("button.heart");
+              if (!btn) return;
+              setLike(btn, !liked.has(btn.dataset.code));
+            });
+          }
+        });
+      }
+      if (window.ddHeart && window.ddHeart.bindHold) bindHeartLists();
+      else document.addEventListener("DOMContentLoaded", bindHeartLists);
 
       window.addEventListener("hashchange", function () {
         if (suppressHash) return;
@@ -1272,6 +1354,7 @@
           liked = new Set(data.liked);
           renderCounts();
         }).catch(function () {});
+        loadAdoptions();
       });
 
       renderCounts();
@@ -1293,6 +1376,7 @@
           if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", handOff); else handOff();
         }
       }
+      loadAdoptions();
       loadPieces().catch(function () {
         return fetch("/api/likes", { cache: "no-store" }).then(function (res) {
           if (!res.ok) throw new Error("likes failed");

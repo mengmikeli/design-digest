@@ -105,6 +105,19 @@ async function handle(request, env) {
     return await postFeedback(request, env);
   }
 
+  if (path === "/api/adoptions" && request.method === "GET") {
+    return await getAdoptions(request, env);
+  }
+
+  if (path === "/api/adopt" && request.method === "GET") {
+    return json({ error: "POST only" }, 405);
+  }
+
+  if (path === "/api/adopt" && request.method === "POST") {
+    if (!(await ownerOk(request, env))) return json({ error: "unauthorized" }, 401);
+    return await postAdopt(request, env);
+  }
+
   if (path.startsWith("/api/")) {
     return json({ error: "not found" }, 404);
   }
@@ -246,6 +259,83 @@ async function postFeedback(request, env) {
     ).bind(week, kind, key, value, meta, nowIso()).run();
   }
   return json({ ok: true, week, kind, key, value }, 200, { "Cache-Control": "no-store" });
+}
+
+/* -- Owner site-adoption marks ("For site" via hold-to-mark on heart) ------------------------
+   Table adoptions(code PRIMARY KEY, adopted_at). Owner-only writes (401 for visitors);
+   GET returns { owner: false } for visitors and never leaks private site-planning marks. */
+async function ensureAdoptionsTable(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS adoptions (code TEXT PRIMARY KEY, adopted_at TEXT NOT NULL)"
+  ).run();
+}
+
+async function getAdoptions(request, env) {
+  const owner = await ownerOk(request, env);
+  if (!owner) return json({ owner: false }, 200, { "Cache-Control": "no-store" });
+  await ensureAdoptionsTable(env);
+  const res = await env.DB.prepare("SELECT code, adopted_at FROM adoptions ORDER BY adopted_at DESC").all();
+  const rows = res.results || [];
+  return json(
+    { owner: true, adopted: rows.map((r) => r.code), rows },
+    200,
+    { "Cache-Control": "no-store" }
+  );
+}
+
+async function postAdopt(request, env) {
+  const length = Number(request.headers.get("content-length") || "0");
+  if (length < 0 || length > 4096) return json({ error: "invalid body" }, 400);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid json" }, 400);
+  }
+  const code = typeof body.code === "string" ? body.code.trim() : "";
+  const adopt = body.adopt;
+  if (!code || !/^[A-Za-z0-9_-]{1,32}$/.test(code)) return json({ error: "bad code" }, 400);
+  if (typeof adopt !== "boolean") return json({ error: "adopt must be a boolean" }, 400);
+
+  const ledger = await loadLedger(env);
+  const piece = (ledger.pieces || []).find((p) => p && p.code === code);
+  if (!piece) return json({ error: "unknown code" }, 400);
+
+  let likedChanged = false;
+  if (adopt && !piece.liked) {
+    applyLike(ledger, code, true);
+    await saveLedger(env, ledger);
+    likedChanged = true;
+  }
+
+  await ensureAdoptionsTable(env);
+  const now = nowIso();
+  if (adopt) {
+    await env.DB.prepare(
+      "INSERT INTO adoptions (code, adopted_at) VALUES (?, ?) " +
+        "ON CONFLICT(code) DO UPDATE SET adopted_at = excluded.adopted_at"
+    ).bind(code, now).run();
+  } else {
+    await env.DB.prepare("DELETE FROM adoptions WHERE code = ?").bind(code).run();
+  }
+
+  const res = await env.DB.prepare("SELECT code FROM adoptions ORDER BY adopted_at DESC").all();
+  const adoptedCodes = (res.results || []).map((r) => r.code);
+  const codes = likedCodes(ledger);
+  return json(
+    {
+      ok: true,
+      code,
+      adopted: adopt,
+      liked: Boolean(piece.liked),
+      liked_changed: likedChanged,
+      adopted_codes: adoptedCodes,
+      liked_codes: codes,
+      count: codes.length,
+    },
+    200,
+    { "Cache-Control": "no-store" }
+  );
 }
 
 async function piecesPayload(env, params) {
@@ -870,11 +960,11 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=35">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=35" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=35" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=35" defer></script>');
-  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=35"></script>');
+  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=36">');
+  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=36" defer></script>');
+  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=36" defer></script>');
+  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=36" defer></script>');
+  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=36"></script>');
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);

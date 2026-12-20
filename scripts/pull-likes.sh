@@ -118,3 +118,5 @@ PY
 echo "wrote $LEDGER"
 # Owner feedback from the weekly panel (explicit signal), merged into the same ledger.
 "$ROOT/scripts/pull-feedback.sh" || echo "pull-feedback failed (likes were still merged)" >&2
+# Owner "For site" adoption marks, saved privately to $PREFS/site-adoptions.json.
+"$ROOT/scripts/pull-adoptions.sh" || echo "pull-adoptions failed (likes were still merged)" >&2

@@ -341,19 +341,23 @@
   var PRESS_SEL = ".heart, .pill-link, .load-more, .dd-auth a.btn-primary";
   var presses = new WeakMap();
   function Press(el) {
+    var isHeart = el.classList.contains("heart");
     var P = { x: 0, v: 0 }, H = { x: 0, v: 0 }, pt = 0, ht = 0;
     var self = { el: el };
     el.classList.add("lq-press");
     function paint() {
       var p = Math.max(-0.5, Math.min(1.2, P.x)), h = Math.max(-0.5, Math.min(1.5, H.x));
       if (Math.abs(p) < 0.0005 && Math.abs(h) < 0.0005) { el.style.transform = ""; return; }
-      var s = 1 + BTN_HOVER * h;
-      el.style.transform = "scale(" + (s * (1 - BTN_PRESS_X * p)).toFixed(4) + "," + (s * (1 - BTN_PRESS_Y * p)).toFixed(4) + ")";
+      var s = 1 + (isHeart ? 0.015 : BTN_HOVER) * h;
+      var px = isHeart ? 0.025 : BTN_PRESS_X;
+      var py = isHeart ? 0.06 : BTN_PRESS_Y;
+      el.style.transform = "scale(" + (s * (1 - px * p)).toFixed(4) + "," + (s * (1 - py * p)).toFixed(4) + ")";
     }
     self.step = function (dt, steps, h) {
+      var relZ = isHeart ? 0.88 : BTN_RELEASE_ZETA;
       for (var i = 0; i < steps; i++) {
-        spring(P, pt, pt ? cfg.wp : 26, pt ? cfg.zp : BTN_RELEASE_ZETA, h);
-        spring(H, ht, 16, 0.42, h);
+        spring(P, pt, pt ? cfg.wp : 28, pt ? cfg.zp : relZ, h);
+        spring(H, ht, 16, isHeart ? 0.7 : 0.42, h);
       }
       var rest = still(P, pt, 0.002) && still(H, ht, 0.002);
       if (rest) { P.x = pt; P.v = 0; H.x = ht; H.v = 0; el.style.willChange = ""; }
@@ -401,15 +405,7 @@
     var el = e.target.closest(PRESS_SEL), p = el && presses.get(el);
     if (p && !(e.relatedTarget && el.contains(e.relatedTarget))) p.hover(0);
   }, { passive: true });
-  /* a heart turning liked pops outward */
-  new MutationObserver(function (list) {
-    list.forEach(function (m) {
-      var el = m.target;
-      if (!el.classList || !el.classList.contains("heart")) return;
-      var was = (m.oldValue || "").split(/\s+/).indexOf("is-liked") >= 0;
-      if (!was && el.classList.contains("is-liked")) { var p = pressFor(el); if (p && !document.hidden) p.pop(); }
-    });
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true });
+  /* Heart glyph spring + halo now runs on the icon itself via window.ddHeart (v36). */
 
   /* ---- start --------------------------------------------------------------------------- */
   function init() {
@@ -655,4 +651,271 @@
   };
   window.ddToastHide = hide;
 })();
+
+/* ---- v36: Heart glyph spring + halo + hold-to-mark ("For site") --------------------------
+   Tap toggles Heart (glyph spring + center-out rose fill + faster-exit rose halo, quiet release
+   on un-heart). Hold (~600ms, after 120ms threshold so quick taps never flash) fills the capsule
+   left-to-right and toggles the owner's "For site" mark. Shift+Click / Shift+Enter / Shift+Space
+   provides a keyboard equivalent. */
+(function () {
+  var HEART_D = "M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z";
+  var HOLD_DELAY = 120;
+  var HOLD_FILL = 480;
+  var MOVE_SLOP = 8;
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+  function vibrate(pattern) {
+    try {
+      if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+
+  function enhance(btn) {
+    if (!btn || btn.__ddHeartEnhanced) return btn;
+    btn.__ddHeartEnhanced = true;
+    if (!btn.querySelector(".heart-fill")) {
+      var fill = document.createElement("span");
+      fill.className = "heart-fill";
+      fill.setAttribute("aria-hidden", "true");
+      btn.insertBefore(fill, btn.firstChild);
+    }
+    var icon = btn.querySelector("svg.heart-icon");
+    if (icon) {
+      var parent = icon.parentNode;
+      if (!parent || !parent.classList || !parent.classList.contains("heart-glyph")) {
+        var wrap = document.createElement("span");
+        wrap.className = "heart-glyph";
+        wrap.setAttribute("aria-hidden", "true");
+        icon.parentNode.insertBefore(wrap, icon);
+        wrap.appendChild(icon);
+        var halo = document.createElement("span");
+        halo.className = "heart-halo";
+        halo.setAttribute("aria-hidden", "true");
+        wrap.appendChild(halo);
+      }
+      var strokePath = icon.querySelector("path");
+      if (strokePath && !strokePath.classList.contains("heart-stroke")) {
+        strokePath.classList.add("heart-stroke");
+        strokePath.setAttribute("fill", "none");
+      }
+      if (!icon.querySelector(".heart-fill-path")) {
+        var fp = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        fp.setAttribute("class", "heart-fill-path");
+        fp.setAttribute("d", (strokePath && strokePath.getAttribute("d")) || HEART_D);
+        icon.insertBefore(fp, icon.firstChild);
+      }
+    }
+    return btn;
+  }
+
+  /* 3-state stable-label-swap: Heart / Hearted / For site in one grid cell -> 0px shift. */
+  function setLabel(label, liked, adopted) {
+    if (!label) return;
+    var stack = label.querySelector(".label-stack");
+    if (!stack || stack.children.length < 3) {
+      label.textContent = "";
+      stack = document.createElement("span");
+      stack.className = "label-stack";
+      stack.setAttribute("aria-hidden", "true");
+      ["Heart", "Hearted", "For site"].forEach(function (word) {
+        var s = document.createElement("span");
+        s.setAttribute("data-on", "false");
+        s.textContent = word;
+        stack.appendChild(s);
+      });
+      label.appendChild(stack);
+    }
+    var w = stack.children;
+    w[0].setAttribute("data-on", !liked && !adopted ? "true" : "false");
+    w[1].setAttribute("data-on", liked && !adopted ? "true" : "false");
+    w[2].setAttribute("data-on", adopted ? "true" : "false");
+  }
+
+  function syncButton(btn, isLiked, isAdopted) {
+    if (!btn) return;
+    enhance(btn);
+    var code = btn.dataset.code || "";
+    btn.classList.toggle("is-liked", !!isLiked);
+    btn.classList.toggle("is-adopted", !!isAdopted);
+    btn.setAttribute("aria-pressed", isLiked ? "true" : "false");
+    var stateLabel = isAdopted ? "Marked for site " : (isLiked ? "Hearted " : "Heart ");
+    btn.setAttribute("aria-label", stateLabel + code);
+    btn.setAttribute("aria-description", isAdopted
+      ? "Hold or Shift-click to remove from site list"
+      : "Hold or Shift-click to mark for our site");
+    btn.title = isAdopted
+      ? "Tap to heart · Hold to remove from site list"
+      : "Tap to heart · Hold to mark for site";
+    setLabel(btn.querySelector(".heart-label"), !!isLiked, !!isAdopted);
+  }
+
+  function animateLike(btn, nextLiked) {
+    if (!btn) return;
+    enhance(btn);
+    if (nextLiked) vibrate(12);
+    if (reduce.matches || document.hidden) return;
+    btn.classList.remove("is-popping", "is-unliking");
+    void btn.offsetWidth;
+    clearTimeout(btn.__ddHeartAnimTimer);
+    if (nextLiked) {
+      btn.classList.add("is-popping");
+      btn.__ddHeartAnimTimer = setTimeout(function () { btn.classList.remove("is-popping"); }, 460);
+    } else {
+      btn.classList.add("is-unliking");
+      btn.__ddHeartAnimTimer = setTimeout(function () { btn.classList.remove("is-unliking"); }, 180);
+    }
+  }
+
+  function animateAdopt(btn, nextAdopted) {
+    if (!btn) return;
+    enhance(btn);
+    vibrate(nextAdopted ? [12, 36, 18] : 10);
+    if (reduce.matches || document.hidden) return;
+    btn.classList.remove("is-adopt-pop");
+    void btn.offsetWidth;
+    clearTimeout(btn.__ddAdoptAnimTimer);
+    btn.classList.add("is-adopt-pop");
+    btn.__ddAdoptAnimTimer = setTimeout(function () { btn.classList.remove("is-adopt-pop"); }, 360);
+  }
+
+  function isOwnerAllowed() {
+    return !(window.DDOwner && typeof window.DDOwner.isOwner === "function") || window.DDOwner.isOwner();
+  }
+
+  function bindHold(rootEl, handlers) {
+    if (!rootEl || rootEl.__ddHeartBound) return;
+    rootEl.__ddHeartBound = true;
+    var hold = null;
+
+    function setFill(btn, ratio, drain) {
+      var fill = btn && btn.querySelector(".heart-fill");
+      if (!fill) return;
+      btn.classList.toggle("is-draining", !!drain);
+      fill.style.transform = "scaleX(" + Math.max(0, Math.min(1, ratio)).toFixed(4) + ")";
+    }
+
+    function stopHold(suppressIfActive) {
+      if (!hold) return;
+      var h = hold;
+      hold = null;
+      if (h.raf) cancelAnimationFrame(h.raf);
+      if (h.active || h.completed) {
+        if (suppressIfActive) h.btn.__ddSuppressNextClick = true;
+        h.btn.classList.remove("is-holding", "is-unadopting");
+        setFill(h.btn, 0, true);
+      } else {
+        setFill(h.btn, 0, false);
+      }
+    }
+
+    function tick(now) {
+      if (!hold) return;
+      var elapsed = now - hold.startTime;
+      if (!hold.active) {
+        if (elapsed >= HOLD_DELAY) {
+          hold.active = true;
+          hold.btn.classList.add("is-holding");
+          hold.btn.classList.toggle("is-unadopting", hold.btn.classList.contains("is-adopted"));
+        } else {
+          hold.raf = requestAnimationFrame(tick);
+          return;
+        }
+      }
+      var progress = Math.min(1, (elapsed - HOLD_DELAY) / HOLD_FILL);
+      setFill(hold.btn, progress, false);
+      if (progress >= 1) {
+        var btn = hold.btn;
+        hold.completed = true;
+        btn.__ddSuppressNextClick = true;
+        stopHold(true);
+        if (handlers && typeof handlers.onAdopt === "function") handlers.onAdopt(btn);
+        return;
+      }
+      hold.raf = requestAnimationFrame(tick);
+    }
+
+    rootEl.addEventListener("pointerdown", function (ev) {
+      if (ev.button > 0 || ev.shiftKey || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var btn = ev.target && ev.target.closest && ev.target.closest("button.heart[data-code]");
+      if (!btn || !rootEl.contains(btn) || !isOwnerAllowed()) return;
+      enhance(btn);
+      btn.__ddSuppressNextClick = false;
+      stopHold(false);
+      hold = {
+        btn: btn,
+        pointerId: ev.pointerId,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        startTime: performance.now(),
+        active: false,
+        completed: false,
+        raf: 0
+      };
+      hold.raf = requestAnimationFrame(tick);
+    });
+
+    rootEl.addEventListener("pointermove", function (ev) {
+      if (!hold || ev.pointerId !== hold.pointerId) return;
+      var dx = ev.clientX - hold.startX;
+      var dy = ev.clientY - hold.startY;
+      if (dx * dx + dy * dy > MOVE_SLOP * MOVE_SLOP) stopHold(true);
+    }, { passive: true });
+
+    rootEl.addEventListener("pointerleave", function (ev) {
+      if (!hold || ev.pointerId !== hold.pointerId) return;
+      if (ev.target === hold.btn || !hold.btn.contains(ev.relatedTarget)) stopHold(true);
+    }, true);
+
+    window.addEventListener("pointerup", function (ev) {
+      if (!hold || ev.pointerId !== hold.pointerId) return;
+      stopHold(true);
+    }, { passive: true });
+
+    window.addEventListener("pointercancel", function (ev) {
+      if (!hold || ev.pointerId !== hold.pointerId) return;
+      stopHold(true);
+    }, { passive: true });
+
+    rootEl.addEventListener("contextmenu", function (ev) {
+      var btn = ev.target && ev.target.closest && ev.target.closest("button.heart[data-code]");
+      if (btn && rootEl.contains(btn)) ev.preventDefault();
+    });
+
+    rootEl.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest && ev.target.closest("button.heart[data-code]");
+      if (!btn || !rootEl.contains(btn)) return;
+      if (btn.__ddSuppressNextClick) {
+        btn.__ddSuppressNextClick = false;
+        ev.preventDefault();
+        return;
+      }
+      if (ev.shiftKey && isOwnerAllowed()) {
+        ev.preventDefault();
+        if (handlers && typeof handlers.onAdopt === "function") handlers.onAdopt(btn);
+        return;
+      }
+      if (handlers && typeof handlers.onLike === "function") handlers.onLike(btn);
+    });
+
+    rootEl.addEventListener("keydown", function (ev) {
+      if (!ev.shiftKey || (ev.key !== "Enter" && ev.key !== " ")) return;
+      var btn = ev.target && ev.target.closest && ev.target.closest("button.heart[data-code]");
+      if (!btn || !rootEl.contains(btn) || !isOwnerAllowed()) return;
+      ev.preventDefault();
+      if (handlers && typeof handlers.onAdopt === "function") handlers.onAdopt(btn);
+    });
+  }
+
+  window.ddHeart = {
+    enhance: enhance,
+    setLabel: setLabel,
+    syncButton: syncButton,
+    animateLike: animateLike,
+    animateAdopt: animateAdopt,
+    bindHold: bindHold,
+    HOLD_DELAY: HOLD_DELAY,
+    HOLD_FILL: HOLD_FILL
+  };
+})();
+
 })();
