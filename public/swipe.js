@@ -332,6 +332,29 @@
   /* ---- flip ------------------------------------------------------------------------------- */
   function flipEl(card) { return card && card.querySelector(".sw-flip"); }
 
+  /* Drop any inline flip transform/transition so the card can only rest at 0deg or 180deg. */
+  function healFlip(card) {
+    if (!card) card = S.cards && S.cards[0];
+    if (!card) return;
+    var f = flipEl(card);
+    card.classList.remove("is-flipping-drag");
+    card.style.setProperty("--flip-p", "0");
+    if (!f) return;
+    if (f.style.transform || f.style.transition === "none") {
+      f.style.transition = "";
+      f.style.transform = "";
+    }
+  }
+
+  function scheduleFlipHeal(card) {
+    clearTimeout(S.flipHeal);
+    S.flipHeal = setTimeout(function () {
+      var c = card || (S.cards && S.cards[0]);
+      if (!c || c.classList.contains("is-flipping-drag")) return;
+      healFlip(c);
+    }, 580);
+  }
+
   function setFlipped(on, instant) {
     var card = S.cards[0];
     S.flipped = !!on && !!card;
@@ -342,6 +365,7 @@
     f.style.transform = "";
     card.classList.toggle("is-flipped", S.flipped);
     card.classList.remove("is-flipping-drag");
+    scheduleFlipHeal(card);
     var back = card.querySelector(".sw-back"), front = card.querySelector(".sw-front");
     back.setAttribute("aria-hidden", S.flipped ? "false" : "true");
     front.setAttribute("aria-hidden", S.flipped ? "true" : "false");
@@ -391,6 +415,7 @@
       f.style.transform = "";
       card.style.setProperty("--flip-p", "0");
       if (toFront) flipBack();
+      else healFlip(card);
     }
     back.addEventListener("pointerdown", function (ev) {
       if (!S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
@@ -438,10 +463,20 @@
     }
     back.addEventListener("pointerup", function (ev) { end(ev, false); });
     back.addEventListener("pointercancel", function (ev) {
-      /* Touch scrolling cancels the pointer stream; the touch handlers below keep the pull-down. */
+      /* Touch scrolling cancels the pointer stream; the touch handlers below keep the pull-down.
+         A sideways flip-back drag has no touch fallback, so a cancel must settle the angle
+         instead of leaving the inline rotateY frozen mid-flip. */
       if (ev.pointerType === "touch") {
-        if (touchPull || axis === "y") { pid = null; return; }
+        if (touchPull) { pid = null; return; }
+        if (axis === "y") { pid = null; return; }
+        if (axis === "x" || card.classList.contains("is-flipping-drag")) {
+          pid = null;
+          axis = null;
+          settle(progress >= 0.5);
+          return;
+        }
         pid = null; axis = null;
+        healFlip(card);
         return;
       }
       if (touchPull) return;
@@ -497,9 +532,18 @@
     }
     back.addEventListener("touchend", touchEnd);
     back.addEventListener("touchcancel", function () {
-      if (!touchPull) { tAxis = null; return; }
+      if (!touchPull) {
+        tAxis = null;
+        if (axis === "x" || card.classList.contains("is-flipping-drag") || f.style.transform) {
+          pid = null; axis = null;
+          settle(progress >= 0.5);
+        } else {
+          healFlip(card);
+        }
+        return;
+      }
       touchPull = false; tAxis = null;
-      settle(progress > 0.5);
+      settle(progress >= 0.5);
     });
     back.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
   }
@@ -644,13 +688,21 @@
   function decide(dx, dy, vx, vy) {
     var owner = isOwner();
     var up = -dy, upV = -vy;
-    var horiz = Math.max(Math.abs(dx), Math.abs(vx) * 160);
-    if (owner && up > 0 && up > Math.abs(dx) * 1.1 && (up > DIST || (upV > VEL && up > 28))) return "site";
-    if (Math.abs(dx) >= Math.abs(dy) * 0.9 || !owner) {
-      if (dx > DIST || (vx > VEL && dx > 28)) return "heart";
-      if (dx < -DIST || (vx < -VEL && dx < -28)) return "next";
+    var ax = Math.abs(dx), ay = Math.abs(dy);
+    /* Same commit distance and a similarly wide direction cone for up, left and right.
+       Up used to need a stricter near-vertical cone (up > |dx| * 1.1) than sideways swipes. */
+    var upIntent = owner && up > 0 && up >= ax * 0.8;
+    var sideIntent = ax >= ay * 0.8 || !owner;
+    if (upIntent && up >= ax && (up > DIST || (upV > VEL && up > 24))) return "site";
+    if (sideIntent && ax >= up) {
+      if (dx > DIST || (vx > VEL && dx > 24)) return "heart";
+      if (dx < -DIST || (vx < -VEL && dx < -24)) return "next";
     }
-    if (owner && up > DIST * 0.9 && up >= horiz) return "site";
+    if (upIntent && (up > DIST || (upV > VEL && up > 24))) return "site";
+    if (sideIntent) {
+      if (dx > DIST || (vx > VEL && dx > 24)) return "heart";
+      if (dx < -DIST || (vx < -VEL && dx < -24)) return "next";
+    }
     return null;
   }
 
@@ -658,10 +710,12 @@
     var rot = clamp(dx * 0.055, -16, 16);
     card.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)";
     var owner = isOwner();
-    var pSite = owner && dy < 0 ? clamp(-dy / DIST, 0, 1.25) : 0;
+    /* Site stamp ramps in from the first ~16px of upward travel, matching the side stamps. */
+    var pSite = owner && dy < 0 ? clamp((-dy - 6) / (DIST * 0.62), 0, 1.25) : 0;
     var pHeart = dx > 0 ? clamp(dx / DIST, 0, 1.25) : 0;
     var pNext = dx < 0 ? clamp(-dx / DIST, 0, 1.25) : 0;
-    if (pSite > Math.max(pHeart, pNext) * 1.1) { pHeart = 0; pNext = 0; } else { pSite = 0; }
+    if (pSite > 0 && -dy >= Math.abs(dx) * 0.8) { pHeart = 0; pNext = 0; }
+    else { pSite = 0; }
     card.style.setProperty("--p-heart", pHeart.toFixed(3));
     card.style.setProperty("--p-next", pNext.toFixed(3));
     card.style.setProperty("--p-site", pSite.toFixed(3));
@@ -733,8 +787,46 @@
       }
     }
     card.addEventListener("pointerup", function (ev) { release(ev, false); });
-    card.addEventListener("pointercancel", function (ev) { release(ev, true); });
-    card.addEventListener("lostpointercapture", function (ev) { if (pid !== null) release(ev, true); });
+    /* iOS can cancel the pointer stream mid-gesture (vertical pans especially) while the
+       finger is still down. Keep the drag alive on touch events and decide on touch end. */
+    var touchHeld = false;
+    card.addEventListener("touchstart", function (ev) {
+      if (ev.touches.length === 1) touchHeld = true;
+    }, { passive: true });
+    card.addEventListener("touchmove", function (ev) {
+      if (!touchHeld || pid === null || ev.touches.length !== 1) return;
+      if (ev.cancelable) ev.preventDefault();
+      var t = ev.touches[0];
+      dx = t.clientX - sx; dy = t.clientY - sy;
+      if (!dragging && dx * dx + dy * dy > SLOP * SLOP) {
+        dragging = true;
+        card.classList.add("is-dragging");
+        for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.add("is-following");
+      }
+      if (!dragging) return;
+      samples.push({ t: performance.now(), x: t.clientX, y: t.clientY });
+      paintDrag(card, dx, dy);
+    }, { passive: false });
+    function touchFinish(ev, cancelled) {
+      touchHeld = false;
+      if (pid === null) return;
+      var t = ev.changedTouches && ev.changedTouches[0];
+      if (t) {
+        dx = t.clientX - sx; dy = t.clientY - sy;
+        samples.push({ t: performance.now(), x: t.clientX, y: t.clientY });
+      }
+      release({ pointerId: pid }, cancelled);
+    }
+    card.addEventListener("touchend", function (ev) { touchFinish(ev, false); });
+    card.addEventListener("touchcancel", function (ev) { touchFinish(ev, false); });
+    card.addEventListener("pointercancel", function (ev) {
+      if (ev.pointerType === "touch" && touchHeld && pid !== null) return;
+      release(ev, true);
+    });
+    card.addEventListener("lostpointercapture", function (ev) {
+      if (ev.pointerType === "touch" && touchHeld && pid !== null) return;
+      if (pid !== null) release(ev, true);
+    });
     card.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
   }
 
@@ -774,7 +866,10 @@
     else if (k === "z" || k === "Z" || k === "Backspace") { ev.preventDefault(); undo(); }
   });
 
-  /* ---- boot ------------------------------------------------------------------------------- */
+  window.addEventListener("blur", function () { if (S.open) healFlip(S.cards && S.cards[0]); });
+  document.addEventListener("visibilitychange", function () { if (S.open && document.hidden) healFlip(S.cards && S.cards[0]); });
+
+  /* ---- boot  ------------------------------------------------------------------------------- */
   function boot() {
     if (!document.querySelector("article.piece[data-code]")) return;
     ensureLauncher();
