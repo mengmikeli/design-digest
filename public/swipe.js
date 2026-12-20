@@ -399,12 +399,11 @@
       if (h.action === "site") S.passSite[entry.code] = true;
     });
     /* wait for this swipe's own save to settle first, then revert only what it changed */
-    Promise.resolve(entry.job).then(function () {
-      var step = Promise.resolve();
-      if (entry.adoptedChanged && r.isAdopted(entry.code) !== entry.prevAdopted) step = r.setAdopted(entry.code, entry.prevAdopted);
-      return step.then(function () {
-        if (entry.likedChanged && r.isLiked(entry.code) !== entry.prevLiked) return r.setLiked(entry.code, entry.prevLiked);
-      });
+    /* state reverts on screen at once; the saves themselves stay ordered per piece in report.js */
+    var step = Promise.resolve();
+    if (entry.adoptedChanged && r.isAdopted(entry.code) !== entry.prevAdopted) step = r.setAdopted(entry.code, entry.prevAdopted);
+    step.then(function () {
+      if (entry.likedChanged && r.isLiked(entry.code) !== entry.prevLiked) return r.setLiked(entry.code, entry.prevLiked);
     }).then(function () { afterStateChange(entry.code); });
     S.index = entry.index;
     var from = { next: "translate3d(-60%, 4%, 0) rotate(-14deg)", heart: "translate3d(60%, 4%, 0) rotate(14deg)", site: "translate3d(0, -50%, 0) rotate(0deg)" }[entry.action];

@@ -209,6 +209,7 @@
   /* Writes for one piece run strictly in order, so an Undo that follows a swipe can never
      reach the server before the swipe's own save (which would otherwise land last and win). */
   const chains = {};
+  const seqs = {};
   function enqueue(code, job) {
     const prev = chains[code] || Promise.resolve();
     const next = prev.then(job, job);
@@ -222,17 +223,22 @@
     isAdopted: function (code) { return adopted.has(code); },
     refresh: function () { render(); },
     setLiked: function (code, next) {
+      const prev = liked.has(code);
+      if (prev === next) return Promise.resolve(true);
+      seqs[code] = (seqs[code] || 0) + 1;
+      if (next) liked.add(code); else liked.delete(code);
+      render();
       return enqueue(code, function () { return setLikedNow(code, next); });
     },
     setAdopted: function (code, next) {
+      seqs[code] = (seqs[code] || 0) + 1;
+      if (next) { adopted.add(code); liked.add(code); } else { adopted.delete(code); }
+      render();
       return enqueue(code, function () { return setAdoptedNow(code, next); });
     }
   };
   function setLikedNow(code, next) {
-      const prev = liked.has(code);
-      if (prev === next) return Promise.resolve(true);
-      if (next) liked.add(code); else liked.delete(code);
-      render();
+      const seq = seqs[code];
       return fetch("/api/like", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -241,17 +247,16 @@
         if (!res.ok) throw new Error("save failed");
         return true;
       }).catch(function () {
-        if (prev) liked.add(code); else liked.delete(code);
+        if (seqs[code] !== seq) return false;
+        if (next) liked.delete(code); else liked.add(code);
         render();
         if (window.ddToast) window.ddToast("Couldn't save", true);
         return false;
       });
   }
   function setAdoptedNow(code, next) {
-      const prevAdopted = adopted.has(code);
+      const seq = seqs[code];
       const prevLiked = liked.has(code);
-      if (next) { adopted.add(code); liked.add(code); } else { adopted.delete(code); }
-      render();
       return fetch("/api/adopt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -260,6 +265,7 @@
         if (!res.ok) throw new Error("save failed");
         return res.json();
       }).then(function (data) {
+        if (seqs[code] !== seq) return true;
         if (Array.isArray(data.adopted_codes)) {
           adopted = new Set(data.adopted_codes.filter(function (c) { return codes.indexOf(c) !== -1; }));
         }
@@ -269,8 +275,9 @@
         render();
         return true;
       }).catch(function () {
-        if (prevAdopted) adopted.add(code); else adopted.delete(code);
-        if (prevLiked) liked.add(code); else liked.delete(code);
+        if (seqs[code] !== seq) return false;
+        if (next) adopted.delete(code); else adopted.add(code);
+        if (next && !prevLiked) liked.delete(code);
         render();
         if (window.ddToast) window.ddToast("Couldn't save", true);
         return false;
