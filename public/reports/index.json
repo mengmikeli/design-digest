@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-21",
+    "title": "Turn scroll position into the value the UI depends on",
+    "type": "daily",
+    "topic": "Daily design craft, 19–20 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-21.html",
+    "count": 7,
+    "note": "Seven new pieces: a SwiftUI rule for turning scroll position into an index, calmer flight-status banners, a Paper app remake, a keyboard turned into a koi pond, a first-person cat making a mess, a claw machine for souls, and Yax's Seccora identity."
+  },
+  {
     "date": "2026-12-20",
     "title": "Keep the page still while a dialog's list scrolls",
     "type": "daily",
