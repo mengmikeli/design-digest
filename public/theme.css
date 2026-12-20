@@ -520,14 +520,14 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
     inset 0 -8px 12px -10px rgba(0, 0, 0, 0.42),
-    0 0 0 1px var(--glass-outline),
+    inset 0 0 0 1px var(--glass-outline),   /* v35: inside the box (was outside), keeps the painted edge on the tab edge */
     0 6px 16px rgba(0, 0, 0, 0.34);
 }
 .tab-pill.is-placed { visibility: visible; }
 .tab-pill::after {
   content: "";
   position: absolute;
-  inset: -1px;
+  inset: 0;                                 /* v35: rim inside the pill box, so it never spills onto the next tab */
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
@@ -1350,6 +1350,13 @@ a.report-card:active { transform: translateY(0) scale(0.985); transition-duratio
   animation-duration: var(--dur-view);
   animation-timing-function: var(--ease-out);
 }
+
+/* v35: same-page tab switch: only the new panel fades in, the top bar stays live. */
+@keyframes dd-tab-fade { from { opacity: 0; } to { opacity: 1; } }
+.panel.is-tab-fade { animation: dd-tab-fade var(--dur-view) var(--ease-out) both; }
+.panel.is-tab-fade :is(.summary, .toolbar, .show-status),
+.panel.is-tab-fade :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .panel.is-tab-fade { animation: none; } }
 
 /* During a tab view transition the cross-fade replaces the entrance animation. */
 .vt-tab .panel.is-entering :is(.summary, .toolbar, .show-status),

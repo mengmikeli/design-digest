@@ -6,11 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=34">
-  <script src="/halftone.js?v=34" defer></script>
-  <script src="/glass.js?v=34" defer></script>
-  <script src="/liquid.js?v=34" defer></script>
-  <script src="/owner-key.js?v=34"></script>
+  <link rel="stylesheet" href="/theme.css?v=35">
+  <script src="/halftone.js?v=35" defer></script>
+  <script src="/glass.js?v=35" defer></script>
+  <script src="/liquid.js?v=35" defer></script>
+  <script src="/owner-key.js?v=35"></script>
 </head>
 <body>
   <header class="topbar">
@@ -703,10 +703,15 @@
         if (stale) stale.remove();
       }
 
+      /* v35: a tab switch into Library builds only the first few cards before the next paint and the
+         rest a few per frame, so one long task no longer stalls the tab pill's spring. */
+      const LIBRARY_CHUNK = 4;
+      let libraryChunkEnd = Infinity;
+      let libraryChunked = false;
       function appendLibraryPage() {
         const list = document.getElementById("library-list");
         if (!list) return;
-        const end = Math.min(libraryShown, libraryMatches.length);
+        const end = Math.min(libraryShown, libraryMatches.length, libraryChunkEnd);
         const frag = document.createDocumentFragment();
         const wrap = document.createElement("div");
         for (let i = libraryRendered; i < end; i++) {
@@ -718,6 +723,13 @@
         list.appendChild(frag);
         watchMedia(list);
         libraryRendered = end;
+        /* v35: finish a chunked first render on the following frames */
+        if (libraryRendered < Math.min(libraryShown, libraryMatches.length)) {
+          libraryChunkEnd = Math.min(libraryShown, libraryMatches.length, libraryRendered + LIBRARY_CHUNK);
+          requestAnimationFrame(function () { if (!document.getElementById("panel-library").hidden) { appendLibraryPage(); updateLibraryStatus(); } });
+          return;
+        }
+        libraryChunkEnd = Infinity;
         if (end >= libraryMatches.length && libraryMatches.length) {
           if (!document.getElementById("library-creators")) renderLibraryCreators(list, libraryMatches);
         }
@@ -941,23 +953,18 @@
       function showView(state, updateHash) {
         const target = MAIN.indexOf(state.main) === -1 ? "reports" : state.main;
         const changed = target !== currentMain;
-        if (changed && !firstShow && document.startViewTransition && !reduceMotion.matches && document.visibilityState === "visible") {
-          const root = document.documentElement;
-          root.classList.add("vt-tab");
-          let t;
-          try {
-            t = document.startViewTransition(function () { showViewNow(state, updateHash); });
-          } catch (e) {
-            root.classList.remove("vt-tab");
-            showViewNow(state, updateHash);
-            enter(target);
-            return;
+        /* v35: same-page tab switches fade only the content below the top bar (CSS .is-tab-fade), not the
+           whole page through a view transition, so the top bar is never frozen under a snapshot and the
+           tab pill starts sliding on the next frame. */
+        if (changed && !firstShow && !reduceMotion.matches && document.visibilityState === "visible") {
+          showViewNow(state, updateHash);
+          const panel = document.getElementById("panel-" + target);
+          if (panel) {
+            panel.classList.remove("is-tab-fade");
+            void panel.offsetWidth;
+            panel.classList.add("is-tab-fade");
+            window.setTimeout(function () { panel.classList.remove("is-tab-fade"); }, 400);
           }
-          const done = function () { root.classList.remove("vt-tab"); };
-          t.finished.then(done, done);
-          /* a rapid second switch skips the first transition: that is expected, not an error */
-          if (t.ready) t.ready.catch(function () {});
-          if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
           return;
         }
         showViewNow(state, updateHash);
@@ -996,7 +1003,13 @@
         });
         if (state.main === "library") {
           syncLibraryFilters();
-          renderLibrary(true);
+          /* v35: building the Library cards blocked the main thread for ~100ms inside the click, so the
+             tab pill could not draw its first frames. On a tab switch render them right after the next
+             frame is painted, once the pill has started moving. */
+          if (switching && !state.piece) {
+            libraryChunkEnd = LIBRARY_CHUNK;
+            renderLibrary(true);
+          } else { libraryChunkEnd = Infinity; renderLibrary(true); }
         } else {
           pauseLibraryMedia();
         }
@@ -1037,7 +1050,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=34");
+          const pr = await fetch("/link-previews.json?v=35");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

@@ -238,24 +238,8 @@
       if (goal.w > 0) { pill.classList.add("is-placed"); placed = true; } else { pill.classList.remove("is-placed"); placed = false; }
       arrived = true; st.snaps++;
     }
-    /* v34: a tab switch cross-fades the page with a view transition; while it runs the page (top bar
-       included) is shown as snapshots, so the first ~250-400ms of the pill's travel, where it stretches,
-       happened out of sight and the pill seemed to start late and move flatly. Hold the pill (and the
-       bar's bounce) at its starting box until the transition finishes, then play the whole spring live. */
-    var held = false, heldAt = 0, pendingKick = 0, sawVT = false;
-    function vtActive() { return !!(isTabs && document.activeViewTransition); }
-    var vtExpected = !!(document.startViewTransition);
     st.step = function (dt, steps, h) {
       st.frames++;
-      if (held) {
-        /* the transition starts a few ms after the click (after the DOM update and the snapshot), so
-           keep holding briefly while it has not started yet */
-        var waited = performance.now() - heldAt;
-        if (vtActive()) sawVT = true;
-        if (waited < 1200 && (vtActive() || (!sawVT && waited < 160 && vtExpected))) return false;
-        held = false; sawVT = false;
-        if (bar && pendingKick) { bar.kick(pendingKick); pendingKick = 0; }
-      }
       var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R;
       var lg = dir > 0 ? goal.r : goal.l, tg = dir > 0 ? goal.l : goal.r;
       var prevSide = Math.sign(lead.x - lg);
@@ -310,8 +294,9 @@
       dir = toC >= fromC ? 1 : -1;
       arrived = false; landT = 0; homeT = 0; st.moves++;
       var kick = Math.abs(toC - fromC) / Math.max(1, boxW * 0.5);
-      if (isTabs && !reduce.matches) { held = true; heldAt = performance.now(); pendingKick = kick; sawVT = false; }
-      else if (bar) bar.kick(kick);
+      /* v35: no hold. Same-page tab switches no longer run a view transition, so the spring starts on the
+         next frame and the whole bounce is live. */
+      if (bar) bar.kick(kick);
       lift(); wake(st);
     }
     st.moveTo = moveTo;
@@ -493,10 +478,23 @@
         try { hovered = box.querySelector(":scope > :hover"); } catch (e) {}
         if (hovered && !hovered.matches(OPTION)) hovered = null;
       }
+      if (hovered && isActiveTab(hovered)) hovered = null;
       if (hovered) return hovered;
       var focused = null;
       try { focused = box.querySelector(":scope > :focus-visible"); } catch (e) {}
+      if (focused && isActiveTab(focused)) focused = null;
       return focused;
+    }
+    /* v35: on the tab bar the hover outline is not drawn on the tab that already holds the active pill
+       (hovering it, or clicking a hovered tab, which becomes active), so the two never show as a double
+       outline. Filter rows keep their own behaviour. */
+    var glideTabs = box.classList.contains("tabs");
+    var pressHidden = null;
+    function isActiveTab(el) {
+      if (!glideTabs || !el) return false;
+      var v = el.getAttribute("aria-selected");
+      if (v === "true") return true;
+      return el.getAttribute("aria-current") === "page";
     }
     /* v34: a tab switch runs a view transition, and while it shows snapshots the real tabs are not
        hit-tested, so :hover drops and the hover outline collapsed to a point, faded out and then faded
@@ -528,6 +526,7 @@
     document.addEventListener("pointerdown", function (e) { px = e.clientX; py = e.clientY; ptype = e.pointerType; }, { passive: true, capture: true });
     function pointerStillOn() {
       if (!lastHover || !lastHover.matches) return false;
+      if (isActiveTab(lastHover)) return false;
       try { if (lastHover.matches(":hover")) return true; } catch (e) {}
       try { if (lastHover.matches(":focus-visible")) return true; } catch (e) {}
       /* after a view transition Chrome may not restore :hover until the pointer moves again, so fall
@@ -556,6 +555,10 @@
       if (isTabBar && frozen) unpin();
       var cur = current();
       if (isTabBar && !cur && lastHover && pointerStillOn()) cur = lastHover;
+      if (pressHidden) {
+        if (cur === pressHidden && !isActiveTab(pressHidden)) cur = null;
+        else pressHidden = null;
+      }
       if (cur) lastHover = cur;
       if (cur) {
         if (!pill.classList.contains("is-on")) {
@@ -574,11 +577,30 @@
     /* A tap leaves :hover stuck on touch screens; ignore hover there until a real pointer moves. */
     box.addEventListener("pointerdown", function (ev) { touchHover = ev.pointerType === "touch"; });
     box.addEventListener("pointermove", function (ev) { if (ev.pointerType !== "touch" && touchHover) { touchHover = false; sync(); } });
+    /* v35: pressing a tab that is not the active one: fade its hover outline out straight away, so the
+       active pill slides into a clear slot instead of landing under a second outline. A press does not
+       always end in a click (drag off), so restore it on release/cancel if the tab is still hovered. */
+    box.addEventListener("pointerdown", function (ev) {
+      if (!glideTabs || ev.button !== 0) return;
+      var t = ev.target.closest && ev.target.closest(OPTION);
+      if (!t || t.parentNode !== box || isActiveTab(t)) return;
+      window.clearTimeout(hideTimer);
+      pill.classList.remove("is-on");
+      pressHidden = t;
+    });
+    var releasePress = function () { if (pressHidden) { pressHidden = null; window.setTimeout(sync, 0); } };
+    window.addEventListener("pointerup", releasePress, { passive: true });
+    window.addEventListener("pointercancel", releasePress, { passive: true });
     box.addEventListener("pointerover", sync);
     box.addEventListener("pointerout", sync);
     box.addEventListener("pointerleave", sync);
     box.addEventListener("focusin", sync);
     box.addEventListener("focusout", function () { window.setTimeout(sync, 0); });
+    /* v35: a click (or keyboard) makes the hovered tab the active one without a pointer event, so
+       re-check when the selection attributes change and fade the outline if it sits on the active tab. */
+    if (glideTabs && window.MutationObserver) {
+      new MutationObserver(sync).observe(box, { attributes: true, subtree: true, attributeFilter: ["aria-selected", "aria-current"] });
+    }
   }
   function scan() { document.querySelectorAll(".tabs, .filter-group").forEach(setup); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
