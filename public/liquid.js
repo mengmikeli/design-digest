@@ -171,9 +171,26 @@
     function current() { return items().filter(function (b) { var v = b.getAttribute(attr); return v === "true" || (isNav && v === "page"); })[0] || null; }
     function measure(btn) {
       boxW = box.clientWidth;
-      slackR = isTabs ? Math.max(0, (parseFloat(getComputedStyle(box.parentNode).paddingRight) || 0) - 2) : 4;
-      goal.l = btn.offsetLeft; goal.w = btn.offsetWidth; goal.r = goal.l + goal.w;
-      goal.h = btn.offsetHeight; goal.top = btn.offsetTop;
+      if (isTabs) {
+        /* v34: the pill may overshoot into the bar's padding on both sides (it used to stop 4px left and
+           padding - 2 right, which cut the bounce short when landing on Reports or Liked) */
+        var pcs = getComputedStyle(box.parentNode);
+        slackL = Math.max(0, parseFloat(pcs.paddingLeft) || 0);
+        slackR = Math.max(0, parseFloat(pcs.paddingRight) || 0);
+      }
+      /* v34: sub-pixel geometry. offsetLeft/offsetWidth are rounded to whole pixels, so on desktop the tab
+         pill was up to ~0.7px narrower than its tab and sat up to ~0.3px off; the hover outline (anchor
+         positioning) follows the tab exactly. Measure the tab's painted box instead, in layout pixels. */
+      var br = btn.getBoundingClientRect(), xr = box.getBoundingClientRect();
+      var sc = box.offsetWidth && xr.width ? xr.width / box.offsetWidth : 1;   /* undo the bar's bounce scale */
+      if (br.width > 0 && sc > 0) {
+        goal.l = (br.left - xr.left) / sc - box.clientLeft; goal.w = br.width / sc;
+        goal.top = (br.top - xr.top) / sc - box.clientTop; goal.h = br.height / sc;
+      } else {
+        goal.l = btn.offsetLeft; goal.w = btn.offsetWidth;
+        goal.top = btn.offsetTop; goal.h = btn.offsetHeight;
+      }
+      goal.r = goal.l + goal.w;
     }
     function sizePill() {
       pill.style.width = goal.w + "px"; pill.style.height = goal.h + "px";
@@ -199,9 +216,9 @@
          Same geometry as before: left edge at cx, width baseW * sx, height scaled about the middle.
          The tab pill keeps the transform scale: its options are equal in width, so it rests at scale 1
          with no snap, and it is lensed (glass.js rebuilds the lens map whenever its layout size changes). */
-      if (isTabs) {
-        pill.style.transform = "translate3d(" + cx.toFixed(2) + "px," + Y.x.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
-      } else {
+      {
+        /* v34: the tab pill is laid out at its painted size too (v33 did this for filter pills), so a sideways
+           scale never turns its circular ends into ellipses while it stretches or lands on a rounded width. */
         var pw = Math.max(1, baseW * sx), ph = Math.max(1, baseH * sy);
         var py = Y.x + (baseH - ph) / 2;
         var ws = pw.toFixed(2) + "px", hs = ph.toFixed(2) + "px";
@@ -221,8 +238,24 @@
       if (goal.w > 0) { pill.classList.add("is-placed"); placed = true; } else { pill.classList.remove("is-placed"); placed = false; }
       arrived = true; st.snaps++;
     }
+    /* v34: a tab switch cross-fades the page with a view transition; while it runs the page (top bar
+       included) is shown as snapshots, so the first ~250-400ms of the pill's travel, where it stretches,
+       happened out of sight and the pill seemed to start late and move flatly. Hold the pill (and the
+       bar's bounce) at its starting box until the transition finishes, then play the whole spring live. */
+    var held = false, heldAt = 0, pendingKick = 0, sawVT = false;
+    function vtActive() { return !!(isTabs && document.activeViewTransition); }
+    var vtExpected = !!(document.startViewTransition);
     st.step = function (dt, steps, h) {
       st.frames++;
+      if (held) {
+        /* the transition starts a few ms after the click (after the DOM update and the snapshot), so
+           keep holding briefly while it has not started yet */
+        var waited = performance.now() - heldAt;
+        if (vtActive()) sawVT = true;
+        if (waited < 1200 && (vtActive() || (!sawVT && waited < 160 && vtExpected))) return false;
+        held = false; sawVT = false;
+        if (bar && pendingKick) { bar.kick(pendingKick); pendingKick = 0; }
+      }
       var lead = dir > 0 ? R : L, trail = dir > 0 ? L : R;
       var lg = dir > 0 ? goal.r : goal.l, tg = dir > 0 ? goal.l : goal.r;
       var prevSide = Math.sign(lead.x - lg);
@@ -276,7 +309,9 @@
       if (Math.abs(toC - fromC) < 0.5 && Math.abs(goal.w - (R.x - L.x)) < 0.5 && Math.abs(goal.top - Y.x) < 0.5) return;
       dir = toC >= fromC ? 1 : -1;
       arrived = false; landT = 0; homeT = 0; st.moves++;
-      if (bar) bar.kick(Math.abs(toC - fromC) / Math.max(1, boxW * 0.5));
+      var kick = Math.abs(toC - fromC) / Math.max(1, boxW * 0.5);
+      if (isTabs && !reduce.matches) { held = true; heldAt = performance.now(); pendingKick = kick; sawVT = false; }
+      else if (bar) bar.kick(kick);
       lift(); wake(st);
     }
     st.moveTo = moveTo;
@@ -463,9 +498,66 @@
       try { focused = box.querySelector(":scope > :focus-visible"); } catch (e) {}
       return focused;
     }
+    /* v34: a tab switch runs a view transition, and while it shows snapshots the real tabs are not
+       hit-tested, so :hover drops and the hover outline collapsed to a point, faded out and then faded
+       back in after the transition, out of step with the active pill. For the tab bar, remember the last
+       hovered tab and, while a transition runs, keep the outline on that tab (its box pinned inline,
+       since its anchor is gone). It fades only when the pointer really leaves. */
+    var isTabBar = box.classList.contains("tabs");
+    var lastHover = null, frozen = false, watch = 0;
+    function pin() {
+      if (frozen || !lastHover || lastHover.parentNode !== box) return;
+      frozen = true;
+      var lr = lastHover.getBoundingClientRect(), br = box.getBoundingClientRect();
+      pill.style.left = (lr.left - br.left + box.scrollLeft - box.clientLeft) + "px";
+      pill.style.top = (lr.top - br.top + box.scrollTop - box.clientTop) + "px";
+      pill.style.width = lr.width + "px";
+      pill.style.height = lr.height + "px";
+      pill.classList.add("is-frozen", "is-on");
+    }
+    function unpin() {
+      if (!frozen) return;
+      frozen = false;
+      pill.classList.add("is-jump");
+      pill.classList.remove("is-frozen");
+      pill.style.left = pill.style.top = pill.style.width = pill.style.height = "";
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (!frozen) pill.classList.remove("is-jump"); }); });
+    }
+    var px = -1, py = -1, ptype = "";
+    document.addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; ptype = e.pointerType; }, { passive: true, capture: true });
+    document.addEventListener("pointerdown", function (e) { px = e.clientX; py = e.clientY; ptype = e.pointerType; }, { passive: true, capture: true });
+    function pointerStillOn() {
+      if (!lastHover || !lastHover.matches) return false;
+      try { if (lastHover.matches(":hover")) return true; } catch (e) {}
+      try { if (lastHover.matches(":focus-visible")) return true; } catch (e) {}
+      /* after a view transition Chrome may not restore :hover until the pointer moves again, so fall
+         back to the last known mouse position */
+      if (ptype === "mouse" && px >= 0) {
+        var r = lastHover.getBoundingClientRect();
+        return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
+      }
+      return false;
+    }
+    function watchVT() {
+      window.cancelAnimationFrame(watch);
+      var tick = function () {
+        if (document.activeViewTransition) { watch = window.requestAnimationFrame(tick); return; }
+        if (pointerStillOn() || current()) { unpin(); sync(); }
+        else { unpin(); pill.classList.remove("is-on"); lastHover = null; }
+      };
+      watch = window.requestAnimationFrame(tick);
+    }
     function sync() {
       window.clearTimeout(hideTimer);
-      if (current()) {
+      if (isTabBar && document.activeViewTransition) {
+        if (lastHover && pill.classList.contains("is-on")) { pin(); watchVT(); }
+        return;
+      }
+      if (isTabBar && frozen) unpin();
+      var cur = current();
+      if (isTabBar && !cur && lastHover && pointerStillOn()) cur = lastHover;
+      if (cur) lastHover = cur;
+      if (cur) {
         if (!pill.classList.contains("is-on")) {
           pill.classList.add("is-jump");
           pill.classList.add("is-on");
@@ -473,7 +565,10 @@
         }
       } else {
         /* a short grace period so moving between neighbouring options never blinks */
-        hideTimer = window.setTimeout(function () { if (!current()) pill.classList.remove("is-on"); }, 40);
+        hideTimer = window.setTimeout(function () {
+          if (isTabBar && document.activeViewTransition) { if (lastHover) { pin(); watchVT(); } return; }
+          if (!current() && !(isTabBar && pointerStillOn())) { pill.classList.remove("is-on"); if (isTabBar) lastHover = null; }
+        }, 40);
       }
     }
     /* A tap leaves :hover stuck on touch screens; ignore hover there until a real pointer moves. */

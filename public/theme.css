@@ -1616,6 +1616,8 @@ html.dd-fb-owner .tuned-note { display: none; }
       opacity 140ms var(--ease-out);
   }
   .dd-glide.is-on { opacity: 1; }
+  /* v34: pinned to the remembered tab while a tab view transition hides the real hover state. */
+  .dd-glide.is-frozen { position-anchor: none; transition-property: opacity; }
   /* Appearing (or reappearing) lands in place instead of flying in from the last spot. */
   .dd-glide.is-jump { transition-property: opacity; }
   .tabs.has-glide > .tab:hover,
