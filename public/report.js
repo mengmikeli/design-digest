@@ -200,4 +200,75 @@
   }
   render();
   loadLikes().catch(function () {});
+
+  /* v37: shared state API for the swipe review deck (swipe.js). Same save paths as the heart buttons,
+     so the report page and the deck always agree. Each returns a promise of success. */
+  function ownerNow() {
+    return !(window.DDOwner && typeof window.DDOwner.isOwner === "function") || window.DDOwner.isOwner();
+  }
+  window.ddReport = {
+    codes: codes.slice(),
+    isOwner: function () { return ownerNow() && !document.documentElement.classList.contains("dd-no-owner"); },
+    isLiked: function (code) { return liked.has(code); },
+    isAdopted: function (code) { return adopted.has(code); },
+    refresh: function () { render(); },
+    setLiked: function (code, next) {
+      const prev = liked.has(code);
+      if (prev === next) return Promise.resolve(true);
+      if (next) liked.add(code); else liked.delete(code);
+      render();
+      return fetch("/api/like", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code, liked: next })
+      }).then(function (res) {
+        if (!res.ok) throw new Error("save failed");
+        return true;
+      }).catch(function () {
+        if (prev) liked.add(code); else liked.delete(code);
+        render();
+        if (window.ddToast) window.ddToast("Couldn't save", true);
+        return false;
+      });
+    },
+    setAdopted: function (code, next) {
+      const prevAdopted = adopted.has(code);
+      const prevLiked = liked.has(code);
+      if (next) { adopted.add(code); liked.add(code); } else { adopted.delete(code); }
+      render();
+      return fetch("/api/adopt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code, adopt: next })
+      }).then(function (res) {
+        if (!res.ok) throw new Error("save failed");
+        return res.json();
+      }).then(function (data) {
+        if (Array.isArray(data.adopted_codes)) {
+          adopted = new Set(data.adopted_codes.filter(function (c) { return codes.indexOf(c) !== -1; }));
+        }
+        if (Array.isArray(data.liked_codes)) {
+          liked = new Set(data.liked_codes.filter(function (c) { return codes.indexOf(c) !== -1; }));
+        }
+        render();
+        return true;
+      }).catch(function () {
+        if (prevAdopted) adopted.add(code); else adopted.delete(code);
+        if (prevLiked) liked.add(code); else liked.delete(code);
+        render();
+        if (window.ddToast) window.ddToast("Couldn't save", true);
+        return false;
+      });
+    }
+  };
+
+  /* v37: swipe review deck, report pages only. */
+  (function () {
+    const s = document.createElement("script");
+    const me = document.querySelector('script[src*="/report.js"]');
+    const v = me && (me.getAttribute("src").match(/\?v=\d+/) || [""])[0];
+    s.src = "/swipe.js" + (v || "");
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
 })();
