@@ -1,8 +1,12 @@
-/* Design Digest v37: swipe review deck for report pages (daily and weekly).
+/* Design Digest swipe review deck for report pages (daily and weekly).
    Loaded by report.js. Owner-only, like the heart buttons: visitors never see the launcher.
-   Swipe left = Next, right = Heart, up = For site (owner). Tap = expand. Undo restores the last card
-   and its prior Heart / For site state. All state changes go through report.js (ddReport), so the
-   report page underneath always shows the same Heart / For site state. */
+   Swipe left = Next, right = Heart, up = For site (owner). Tap = flip the card in 3D to its back
+   face with the full piece; swipe sideways, pull down at the top, tap Flip back, or press
+   Space/Enter/Esc to flip back. Undo restores the last card and its prior Heart / For site state.
+   All state changes go through report.js (ddReport), so the report page underneath always shows
+   the same Heart / For site state.
+   v39: summary buttons fixed (the summary inherited pointer-events:none from the stacked-card rule),
+   in-place 3D flip replaces the popup sheet, editorial facelift. */
 (function () {
   "use strict";
   if (window.__ddSwipe) return;
@@ -17,12 +21,16 @@
     heart: '<svg class="sw-heart-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="' + HEART_D + '"/></svg>',
     site: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>',
     close: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-    expand: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>'
+    flip: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6"/><path d="M20 4v4.6h-4.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.4"/><path d="M4 20v-4.6h4.6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>'
   };
   var SLOP = 8;            /* movement before a press counts as a drag */
   var DIST = 92;           /* commit distance, px */
   var VEL = 0.55;          /* commit velocity, px/ms */
   var FLY_MS = 340;
+  var FLIP_BACK_X = 55;    /* horizontal drag on the back face that flips back */
+  var FLIP_BACK_Y = 60;    /* pull-down at scroll top that flips back */
+  var FLICK = 0.45;        /* px/ms */
 
   function vibrate(p) { try { if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(p); } catch (e) {} }
   function el(tag, cls, html) {
@@ -37,6 +45,9 @@
     var r = report();
     if (r && r.isOwner) return r.isOwner();
     return !!(window.DDOwner && window.DDOwner.isOwner && window.DDOwner.isOwner());
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
 
   /* ---- pieces from the report DOM -------------------------------------------------------- */
@@ -62,8 +73,7 @@
         section: h2 ? h2.textContent.trim() : "",
         title: h3 ? h3.textContent.trim() : art.dataset.code,
         src: src,
-        alt: img ? img.getAttribute("alt") || "" : "",
-        ratio: img && img.getAttribute("width") && img.getAttribute("height") ? img.getAttribute("width") + " / " + img.getAttribute("height") : "",
+        ratio: img && img.getAttribute("width") && img.getAttribute("height") ? Number(img.getAttribute("width")) / Number(img.getAttribute("height")) : 0,
         takeaway: take ? take.textContent.replace(/^\s*What you learn\s*/i, "").trim() : "",
         author: author
       };
@@ -74,8 +84,8 @@
   var S = {
     open: false, pieces: [], index: 0, history: [],
     passHeart: {}, passSite: {},
-    root: null, stage: null, cards: [], expanded: null, launcher: null,
-    busy: false, lastFocus: null, scrollY: 0
+    root: null, stage: null, cards: [], flipped: false,
+    busy: false, lastFocus: null, scrollY: 0, launcher: null
   };
 
   /* ---- launcher --------------------------------------------------------------------------- */
@@ -117,6 +127,7 @@
           '<button type="button" class="sw-act sw-next" data-act="next" aria-label="Next, skip without changing" title="Next (Left arrow)">' + ICON.next + '</button>' +
           '<button type="button" class="sw-act sw-heart" data-act="heart" aria-label="Heart and go to next" title="Heart (Right arrow)">' + ICON.heart + '</button>' +
           '<button type="button" class="sw-act sw-site" data-act="site" aria-label="Mark for site and go to next" title="For site (Up arrow)">' + ICON.site + '</button>' +
+          '<button type="button" class="sw-pill sw-flipback-bar" data-act="flipback">' + ICON.flip + '<span>Flip back</span></button>' +
         '</div>' +
         '<p class="sw-hint"></p>' +
       '</div>' +
@@ -126,13 +137,30 @@
     S.stage = root.querySelector(".sw-stage");
     root.querySelector(".sw-close").addEventListener("click", close);
     root.querySelector(".sw-scrim").addEventListener("click", close);
-    root.querySelectorAll(".sw-act").forEach(function (b) {
+    root.querySelectorAll("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () {
         var a = b.dataset.act;
         if (a === "undo") undo();
+        else if (a === "flipback") flipBack();
         else commit(a, null);
       });
     });
+  }
+
+  function backFaceHtml(piece) {
+    var clone = piece.article.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    clone.querySelectorAll("button.heart, .save-msg").forEach(function (n) { n.remove(); });
+    clone.querySelectorAll("img").forEach(function (img) {
+      var src = img.getAttribute("data-src");
+      if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+      img.loading = "eager";
+      img.removeAttribute("data-src");
+    });
+    var holder = el("div");
+    holder.appendChild(clone);
+    return holder.innerHTML;
   }
 
   function cardFor(piece, depth) {
@@ -140,32 +168,44 @@
     card.dataset.code = piece.code;
     card.dataset.depth = String(depth);
     var media = piece.src
-      ? '<div class="sw-media"' + (piece.ratio ? ' style="aspect-ratio:' + piece.ratio + '"' : "") + '><img src="' + piece.src + '" alt="" decoding="async" draggable="false"></div>'
+      ? '<div class="sw-media' + (piece.ratio && piece.ratio < 1.15 ? " is-tall" : "") + '"><img src="' + piece.src + '" alt="" decoding="async" draggable="false"></div>'
       : '<div class="sw-media sw-media-empty" aria-hidden="true"></div>';
-    card.innerHTML =
-      media +
-      '<div class="sw-body">' +
-        '<p class="sw-meta"><span class="sw-code">' + escapeHtml(piece.code) + "</span>" +
-          (piece.section ? '<span class="sw-sec">' + escapeHtml(piece.section) + "</span>" : "") +
-          (piece.author ? '<span class="sw-author">' + escapeHtml(piece.author) + "</span>" : "") +
-        "</p>" +
-        '<h3 class="sw-title">' + escapeHtml(piece.title) + "</h3>" +
-        (piece.takeaway ? '<p class="sw-take"><span class="sw-take-label">What you learn</span> ' + escapeHtml(piece.takeaway) + "</p>" : "") +
-        '<p class="sw-state"></p>' +
-      "</div>" +
-      '<div class="sw-stamps" aria-hidden="true">' +
-        '<span class="sw-stamp sw-stamp-next">Next</span>' +
-        '<span class="sw-stamp sw-stamp-heart">' + ICON.heart + 'Heart</span>' +
-        '<span class="sw-stamp sw-stamp-site">' + ICON.site + 'For site</span>' +
-      "</div>" +
-      '<span class="sw-tint" aria-hidden="true"></span>' +
-      '<span class="sw-expand-hint" aria-hidden="true">' + ICON.expand + "</span>";
+    var front =
+      '<div class="sw-face sw-front">' +
+        media +
+        '<div class="sw-body">' +
+          '<p class="sw-meta"><span class="sw-code">' + escapeHtml(piece.code) + "</span>" +
+            (piece.section ? '<span class="sw-sec">' + escapeHtml(piece.section) + "</span>" : "") +
+            (piece.author ? '<span class="sw-author">' + escapeHtml(piece.author) + "</span>" : "") +
+          "</p>" +
+          '<h3 class="sw-title">' + escapeHtml(piece.title) + "</h3>" +
+          (piece.takeaway ? '<div class="sw-learn"><span class="sw-learn-label">What you learn</span><p>' + escapeHtml(piece.takeaway) + "</p></div>" : "") +
+        "</div>" +
+        '<div class="sw-foot">' +
+          '<span class="sw-state" hidden></span>' +
+          '<span class="sw-flip-hint">' + ICON.flip + '<span>Tap to flip</span></span>' +
+        "</div>" +
+        '<div class="sw-stamps" aria-hidden="true">' +
+          '<span class="sw-stamp sw-stamp-next">Next</span>' +
+          '<span class="sw-stamp sw-stamp-heart">' + ICON.heart + 'Heart</span>' +
+          '<span class="sw-stamp sw-stamp-site">' + ICON.site + 'For site</span>' +
+        "</div>" +
+      "</div>";
+    var back =
+      '<div class="sw-face sw-back" aria-hidden="true">' +
+        '<div class="sw-back-bar">' +
+          '<span class="sw-back-id"><span class="sw-code">' + escapeHtml(piece.code) + "</span>" +
+            (piece.section ? '<span class="sw-sec">' + escapeHtml(piece.section) + "</span>" : "") + "</span>" +
+          '<button type="button" class="sw-pill sw-flipback" tabindex="-1">' + ICON.flip + "<span>Flip back</span></button>" +
+        "</div>" +
+        '<div class="sw-back-scroll">' + backFaceHtml(piece) + "</div>" +
+        '<p class="sw-back-hint" aria-hidden="true">Swipe sideways or pull down to flip back</p>' +
+      "</div>";
+    card.innerHTML = '<div class="sw-flip-stage"><div class="sw-flip">' + front + back + "</div></div>";
     paintState(card, piece.code);
     return card;
   }
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
-  }
+
   function paintState(card, code) {
     var r = report();
     var st = card.querySelector(".sw-state");
@@ -173,23 +213,25 @@
     var liked = r.isLiked(code), ad = r.isAdopted(code);
     card.classList.toggle("is-liked", liked);
     card.classList.toggle("is-adopted", ad);
-    st.textContent = ad ? "Already marked for site" : liked ? "Already hearted" : "";
+    st.textContent = ad ? "For site" : liked ? "Hearted" : "";
     st.hidden = !st.textContent;
   }
 
   function depthStyle(card, depth, t) {
     /* depth 0 = top; t (0..1) = progress of the top card toward leaving, which pulls the cards behind forward */
     var d = Math.max(0, depth - t);
-    var scale = 1 - 0.05 * d;
-    var y = 14 * d;
-    var op = d <= 2 ? 1 - 0.22 * d : 0;
+    var scale = 1 - 0.045 * d;
+    var y = 13 * d;
+    var op = d <= 2.2 ? 1 : 0;
     card.style.transform = "translate3d(0," + y.toFixed(2) + "px,0) scale(" + scale.toFixed(4) + ")";
     card.style.opacity = op.toFixed(3);
     card.style.zIndex = String(10 - depth);
+    card.style.setProperty("--depth", d.toFixed(3));
   }
 
   function renderStack(enterFrom) {
     var stage = S.stage;
+    setFlipped(false, true);
     Array.prototype.slice.call(stage.querySelectorAll(".sw-card, .sw-summary")).forEach(function (n) { n.remove(); });
     S.cards = [];
     var total = S.pieces.length;
@@ -203,7 +245,7 @@
       depthStyle(card, depth, 0);
       card.classList.toggle("is-top", depth === 0);
       card.setAttribute("aria-hidden", depth === 0 ? "false" : "true");
-      if (depth === 0) { card.tabIndex = 0; bindDrag(card); }
+      if (depth === 0) { card.tabIndex = 0; bindDrag(card); bindBack(card); }
       S.cards[depth] = card;
     }
     if (enterFrom && S.cards[0] && !reduce.matches) {
@@ -222,21 +264,28 @@
 
   function renderSummary() {
     var reviewed = S.history.length;
-    var hearted = Object.keys(S.passHeart).length;
-    var site = Object.keys(S.passSite).length;
+    var hearted = 0, site = 0, skipped = 0;
+    S.history.forEach(function (h) {
+      if (h.action === "site") { site++; hearted++; }
+      else if (h.action === "heart") hearted++;
+      else skipped++;
+    });
     var box = el("div", "sw-card sw-summary");
     box.innerHTML =
-      '<p class="sw-summary-kicker">Review complete</p>' +
-      '<h3 class="sw-summary-title">' + reviewed + " of " + S.pieces.length + " reviewed</h3>" +
-      '<dl class="sw-tally">' +
-        '<div><dt>Hearted</dt><dd>' + hearted + "</dd></div>" +
-        (isOwner() ? '<div><dt>For site</dt><dd>' + site + "</dd></div>" : "") +
-        '<div><dt>Skipped</dt><dd>' + Math.max(0, reviewed - hearted) + "</dd></div>" +
-      "</dl>" +
-      '<div class="sw-summary-actions">' +
-        '<button type="button" class="sw-pill" data-sum="undo">Undo last</button>' +
-        '<button type="button" class="sw-pill" data-sum="again">Review again</button>' +
-        '<button type="button" class="sw-pill sw-pill-strong" data-sum="back">Back to report</button>' +
+      '<div class="sw-summary-inner">' +
+        '<span class="sw-summary-mark" aria-hidden="true">' + ICON.check + "</span>" +
+        '<p class="sw-summary-kicker">Review complete</p>' +
+        '<h3 class="sw-summary-title">' + reviewed + " of " + S.pieces.length + " reviewed</h3>" +
+        '<dl class="sw-tally">' +
+          '<div class="sw-tally-heart"><dt>Hearted</dt><dd>' + hearted + "</dd></div>" +
+          (isOwner() ? '<div class="sw-tally-site"><dt>For site</dt><dd>' + site + "</dd></div>" : "") +
+          '<div class="sw-tally-skip"><dt>Skipped</dt><dd>' + skipped + "</dd></div>" +
+        "</dl>" +
+        '<div class="sw-summary-actions">' +
+          '<button type="button" class="sw-pill sw-pill-strong" data-sum="back">Back to report</button>' +
+          '<button type="button" class="sw-pill" data-sum="again">' + ICON.flip + '<span>Review again</span></button>' +
+          '<button type="button" class="sw-pill" data-sum="undo">' + ICON.undo + '<span>Undo last</span></button>' +
+        "</div>" +
       "</div>";
     if (!S.history.length) box.querySelector('[data-sum="undo"]').hidden = true;
     box.querySelector('[data-sum="undo"]').addEventListener("click", undo);
@@ -261,16 +310,198 @@
       else b.disabled = done;
     });
     S.root.classList.toggle("is-owner", isOwner());
+    S.root.classList.toggle("is-done", done);
+    updateHint();
+  }
+
+  function updateHint() {
     var hint = S.root.querySelector(".sw-hint");
     var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (S.flipped) { hint.textContent = fine ? "Space or Esc flips back" : "Swipe sideways or pull down to flip back"; return; }
+    if (S.index >= S.pieces.length) { hint.textContent = ""; return; }
     hint.textContent = fine
-      ? (isOwner() ? "← Next · → Heart · ↑ For site · Z Undo · Space Expand" : "← Next · → Heart · Z Undo · Space Expand")
-      : (isOwner() ? "Swipe left to skip · right to heart · up for site · tap to expand" : "Swipe left to skip · right to heart · tap to expand");
+      ? (isOwner() ? "← Next · → Heart · ↑ For site · Z Undo · Space Flip" : "← Next · → Heart · Z Undo · Space Flip")
+      : (isOwner() ? "Swipe left to skip · right to heart · up for site · tap to flip" : "Swipe left to skip · right to heart · tap to flip");
   }
 
   function focusTop() {
     var t = S.cards[0];
     if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  /* ---- flip ------------------------------------------------------------------------------- */
+  function flipEl(card) { return card && card.querySelector(".sw-flip"); }
+
+  function setFlipped(on, instant) {
+    var card = S.cards[0];
+    S.flipped = !!on && !!card;
+    if (S.root) S.root.classList.toggle("is-flipped", S.flipped);
+    if (!card) return;
+    var f = flipEl(card);
+    f.style.transition = instant || reduce.matches ? "none" : "";
+    f.style.transform = "";
+    card.classList.toggle("is-flipped", S.flipped);
+    card.classList.remove("is-flipping-drag");
+    var back = card.querySelector(".sw-back"), front = card.querySelector(".sw-front");
+    back.setAttribute("aria-hidden", S.flipped ? "false" : "true");
+    front.setAttribute("aria-hidden", S.flipped ? "true" : "false");
+    var fb = back.querySelector(".sw-flipback");
+    if (fb) fb.tabIndex = S.flipped ? 0 : -1;
+    if (instant) { void f.offsetWidth; f.style.transition = ""; }
+  }
+
+  function flipToBack() {
+    var card = S.cards[0];
+    if (!S.open || S.busy || S.flipped || !card || S.index >= S.pieces.length) return;
+    setFlipped(true);
+    vibrate(6);
+    var p = current();
+    if (p) S.root.querySelector(".sw-live").textContent = "Showing details for " + p.title;
+    updateHint();
+  }
+
+  function flipBack() {
+    if (!S.flipped) return;
+    var card = S.cards[0];
+    setFlipped(false);
+    vibrate(6);
+    updateHint();
+    if (card) { try { card.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function toggleFlip() { if (S.flipped) flipBack(); else flipToBack(); }
+
+  /* Back face gestures: horizontal drag rotates the card back toward the front; pulling down at the
+     top of the scrolled content does the same. Vertical drags otherwise scroll the content. */
+  function bindBack(card) {
+    var back = card.querySelector(".sw-back");
+    var scroll = card.querySelector(".sw-back-scroll");
+    var f = flipEl(card);
+    var pid = null, sx = 0, sy = 0, axis = null, fromTop = false, samples = [], progress = 0, sign = 1;
+    back.querySelector(".sw-flipback").addEventListener("click", function (ev) { ev.stopPropagation(); flipBack(); });
+
+    function setAngle(p) {
+      progress = clamp(p, 0, 1);
+      f.style.transform = "rotateY(" + (180 - 180 * progress * (sign || 1)).toFixed(2) + "deg)";
+      card.style.setProperty("--flip-p", progress.toFixed(3));
+    }
+    function settle(toFront) {
+      card.classList.remove("is-flipping-drag");
+      f.style.transition = "";
+      f.style.transform = "";
+      card.style.setProperty("--flip-p", "0");
+      if (toFront) flipBack();
+    }
+    back.addEventListener("pointerdown", function (ev) {
+      if (!S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      if (ev.target.closest && ev.target.closest("button, a")) return;
+      pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; axis = null;
+      fromTop = scroll.scrollTop <= 0;
+      samples = [{ t: performance.now(), x: sx, y: sy }];
+    });
+    back.addEventListener("pointermove", function (ev) {
+      if (pid === null || ev.pointerId !== pid) return;
+      var dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!axis) {
+        if (dx * dx + dy * dy < SLOP * SLOP) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.15) axis = "x";
+        else if (dy > 0 && fromTop && scroll.scrollTop <= 0 && Math.abs(dy) > Math.abs(dx) * 1.15) axis = "y";
+        else { axis = "scroll"; }
+        if (axis === "x" || axis === "y") {
+          card.classList.add("is-flipping-drag");
+          f.style.transition = "none";
+          try { back.setPointerCapture(pid); } catch (e) {}
+        }
+      }
+      if (axis !== "x" && axis !== "y") return;
+      ev.preventDefault();
+      var now = performance.now();
+      samples.push({ t: now, x: ev.clientX, y: ev.clientY });
+      while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
+      var w = card.offsetWidth || 360;
+      if (axis === "x") { sign = dx >= 0 ? 1 : -1; setAngle(Math.abs(dx) / (w * 0.62)); }
+      else { sign = 1; setAngle(Math.max(0, dy) / (w * 0.7)); }
+    }, { passive: false });
+    function end(ev, cancelled) {
+      if (pid === null || (ev && ev.pointerId !== pid)) return;
+      var wasAxis = axis;
+      pid = null;
+      if (wasAxis !== "x" && wasAxis !== "y") { axis = null; return; }
+      var dx = (ev ? ev.clientX : sx) - sx, dy = (ev ? ev.clientY : sy) - sy;
+      var a = samples[0], b = samples[samples.length - 1];
+      var dt = Math.max(1, b.t - a.t);
+      var v = wasAxis === "x" ? Math.abs(b.x - a.x) / dt : (b.y - a.y) / dt;
+      var dist = wasAxis === "x" ? Math.abs(dx) : dy;
+      var threshold = wasAxis === "x" ? FLIP_BACK_X : FLIP_BACK_Y;
+      axis = null;
+      settle(!cancelled && (dist > threshold || (v > FLICK && dist > 24) || progress > 0.5));
+    }
+    back.addEventListener("pointerup", function (ev) { end(ev, false); });
+    back.addEventListener("pointercancel", function (ev) {
+      /* Touch scrolling cancels the pointer stream; the touch handlers below keep the pull-down. */
+      if (ev.pointerType === "touch") {
+        if (touchPull || axis === "y") { pid = null; return; }
+        pid = null; axis = null;
+        return;
+      }
+      if (touchPull) return;
+      end(ev, true);
+    });
+
+    /* Pull down at the top: on touch, the browser claims the vertical pan (touch-action: pan-y)
+       and cancels pointer events, so track that gesture with touch events instead. */
+    var touchPull = false, tStartScroll = 0, tLastY = 0, tAxis = null, tFromTop = false, tSX = 0, tSY = 0;
+    back.addEventListener("touchstart", function (ev) {
+      if (!S.flipped || ev.touches.length !== 1) return;
+      if (ev.target.closest && ev.target.closest("button, a")) return;
+      var t = ev.touches[0];
+      tSX = t.clientX; tSY = t.clientY; tLastY = t.clientY;
+      tFromTop = scroll.scrollTop <= 0; tStartScroll = scroll.scrollTop;
+      tAxis = null; touchPull = false;
+    }, { passive: true });
+    back.addEventListener("touchmove", function (ev) {
+      if (!S.flipped || ev.touches.length !== 1) return;
+      var t = ev.touches[0];
+      var dx = t.clientX - tSX, dy = t.clientY - tSY;
+      if (!tAxis) {
+        if (dx * dx + dy * dy < SLOP * SLOP) return;
+        if (dy > 0 && tFromTop && scroll.scrollTop <= 0 && Math.abs(dy) > Math.abs(dx) * 1.15) tAxis = "y";
+        else tAxis = "other";
+        if (tAxis === "y") {
+          touchPull = true;
+          pid = null; axis = null;
+          card.classList.add("is-flipping-drag");
+          f.style.transition = "none";
+          samples = [{ t: performance.now(), x: tSX, y: tSY }];
+        }
+      }
+      if (tAxis !== "y") return;
+      if (ev.cancelable) ev.preventDefault();
+      var now = performance.now();
+      samples.push({ t: now, x: t.clientX, y: t.clientY });
+      while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
+      sign = 1;
+      setAngle(Math.max(0, dy) / ((card.offsetWidth || 360) * 0.7));
+      tLastY = t.clientY;
+    }, { passive: false });
+    function touchEnd(ev) {
+      if (!touchPull) { tAxis = null; return; }
+      touchPull = false;
+      var t = (ev.changedTouches && ev.changedTouches[0]) || { clientX: tSX, clientY: tLastY };
+      var dy = t.clientY - tSY;
+      var a = samples[0], b = samples[samples.length - 1];
+      var dt = Math.max(1, b.t - a.t);
+      var v = (b.y - a.y) / dt;
+      tAxis = null;
+      settle(dy > FLIP_BACK_Y || (v > FLICK && dy > 24) || progress > 0.5);
+    }
+    back.addEventListener("touchend", touchEnd);
+    back.addEventListener("touchcancel", function () {
+      if (!touchPull) { tAxis = null; return; }
+      touchPull = false; tAxis = null;
+      settle(progress > 0.5);
+    });
+    back.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
   }
 
   /* ---- open / close ----------------------------------------------------------------------- */
@@ -306,7 +537,7 @@
 
   function close() {
     if (!S.open) return;
-    closeExpanded();
+    if (S.flipped) setFlipped(false, true);
     S.open = false;
     S.root.hidden = true;
     S.root.classList.remove("is-in");
@@ -328,7 +559,7 @@
   }
 
   function commit(action, release) {
-    if (!S.open || S.busy || S.expanded) return;
+    if (!S.open || S.busy || S.flipped) return;
     var piece = current();
     if (!piece) return;
     if (action === "site" && !isOwner()) return;
@@ -363,7 +594,6 @@
       if (S.index < S.pieces.length) focusTop();
     };
     if (!top || reduce.matches) { finish(); return; }
-    /* promote the cards behind while the top card flies off */
     for (var d = 1; d < S.cards.length; d++) {
       if (!S.cards[d]) continue;
       S.cards[d].classList.add("is-settling");
@@ -387,18 +617,16 @@
   }
 
   function undo() {
-    if (!S.open || S.busy || S.expanded || !S.history.length) return;
+    if (!S.open || S.busy || S.flipped || !S.history.length) return;
     var entry = S.history.pop();
     var r = report();
     delete S.passHeart[entry.code];
     delete S.passSite[entry.code];
-    /* earlier swipes in this pass may also have hearted / marked it */
     S.history.forEach(function (h) {
       if (h.code !== entry.code) return;
       if (h.action === "heart" || h.action === "site") S.passHeart[entry.code] = true;
       if (h.action === "site") S.passSite[entry.code] = true;
     });
-    /* wait for this swipe's own save to settle first, then revert only what it changed */
     /* state reverts on screen at once; the saves themselves stay ordered per piece in report.js */
     var step = Promise.resolve();
     if (entry.adoptedChanged && r.isAdopted(entry.code) !== entry.prevAdopted) step = r.setAdopted(entry.code, entry.prevAdopted);
@@ -412,7 +640,7 @@
     S.root.querySelector(".sw-live").textContent = "Undid " + entry.action + " on " + entry.code;
   }
 
-  /* ---- drag ------------------------------------------------------------------------------- */
+  /* ---- drag (front face) ------------------------------------------------------------------ */
   function decide(dx, dy, vx, vy) {
     var owner = isOwner();
     var up = -dy, upV = -vy;
@@ -450,7 +678,7 @@
   function bindDrag(card) {
     var pid = null, sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, samples = [], startT = 0;
     card.addEventListener("pointerdown", function (ev) {
-      if (S.busy || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      if (S.busy || S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
       pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; dx = 0; dy = 0; dragging = false;
       startT = performance.now();
       samples = [{ t: startT, x: sx, y: sy }];
@@ -479,7 +707,7 @@
       card.classList.remove("is-dragging");
       for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.remove("is-following");
       if (!wasDrag) {
-        if (!cancelled && performance.now() - startT < 600) openExpanded(current());
+        if (!cancelled && performance.now() - startT < 600) flipToBack();
         return;
       }
       var a = samples[0], b = samples[samples.length - 1];
@@ -491,7 +719,6 @@
         commit(action, { dx: dx, dy: dy, vx: vx, vy: vy });
         return;
       }
-      /* below threshold: damped spring back */
       clearDragPaint(card);
       if (reduce.matches) card.style.transform = "translate3d(0,0,0)";
       else {
@@ -511,75 +738,41 @@
     card.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
   }
 
-  /* ---- expanded view ---------------------------------------------------------------------- */
-  function openExpanded(piece) {
-    if (!piece || S.expanded || !S.open) return;
-    var sheet = el("div", "sw-expand");
-    sheet.setAttribute("role", "dialog");
-    sheet.setAttribute("aria-modal", "true");
-    sheet.setAttribute("aria-label", piece.title);
-    var panel = el("div", "sw-expand-panel");
-    var bar = el("div", "sw-expand-bar");
-    bar.innerHTML = '<span class="sw-code">' + escapeHtml(piece.code) + "</span>";
-    var back = el("button", "sw-pill sw-expand-close", ICON.close + "<span>Back to deck</span>");
-    back.type = "button";
-    back.addEventListener("click", closeExpanded);
-    bar.appendChild(back);
-    var content = el("div", "sw-expand-content");
-    var clone = piece.article.cloneNode(true);
-    clone.removeAttribute("id");
-    clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
-    clone.querySelectorAll("button.heart, .save-msg").forEach(function (n) { n.remove(); });
-    clone.querySelectorAll("img").forEach(function (img) {
-      var src = img.getAttribute("data-src");
-      if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
-      img.loading = "eager";
-    });
-    content.appendChild(clone);
-    panel.appendChild(bar);
-    panel.appendChild(content);
-    sheet.appendChild(panel);
-    sheet.addEventListener("click", function (ev) { if (ev.target === sheet) closeExpanded(); });
-    S.root.appendChild(sheet);
-    S.expanded = sheet;
-    if (!reduce.matches) { void sheet.offsetWidth; sheet.classList.add("is-in"); }
-    back.focus({ preventScroll: true });
-  }
-  function closeExpanded() {
-    if (!S.expanded) return;
-    var s = S.expanded;
-    S.expanded = null;
-    s.remove();
-    focusTop();
-  }
-
   /* ---- keyboard --------------------------------------------------------------------------- */
   document.addEventListener("keydown", function (ev) {
     if (!S.open) return;
-    if (ev.key === "Escape") { ev.preventDefault(); if (S.expanded) closeExpanded(); else close(); return; }
+    if (ev.key === "Escape") { ev.preventDefault(); if (S.flipped) flipBack(); else close(); return; }
     if (ev.key === "Tab") {
-      /* keep focus inside the deck */
-      var scope = S.expanded || S.root;
-      var f = Array.prototype.filter.call(scope.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]'), function (n) { return n.offsetParent !== null; });
+      var scope = S.root;
+      var f = Array.prototype.filter.call(scope.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]'), function (n) {
+        if (n.offsetParent === null && getComputedStyle(n).position !== "fixed") return false;
+        if (n.closest('[aria-hidden="true"]')) return false;
+        return true;
+      });
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (ev.shiftKey && (document.activeElement === first || !scope.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
       else if (!ev.shiftKey && (document.activeElement === last || !scope.contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
       return;
     }
-    if (S.expanded) return;
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     var k = ev.key;
+    var onButton = document.activeElement && document.activeElement.tagName === "BUTTON";
+    if (k === " " || k === "Spacebar" || k === "Enter") {
+      if (onButton && document.activeElement.closest(".sw-summary, .sw-top, .sw-actions, .sw-back")) return;
+      if (S.index >= S.pieces.length) return;
+      ev.preventDefault(); toggleFlip();
+      return;
+    }
+    if (S.flipped) {
+      if (k.indexOf("Arrow") === 0) return; /* let the back face scroll; deck swipes are paused */
+      return;
+    }
     if (k === "ArrowLeft") { ev.preventDefault(); commit("next", null); }
     else if (k === "ArrowRight") { ev.preventDefault(); commit("heart", null); }
     else if (k === "ArrowUp") { ev.preventDefault(); commit("site", null); }
     else if (k === "z" || k === "Z" || k === "Backspace") { ev.preventDefault(); undo(); }
-    else if (k === " " || k === "Spacebar" || k === "Enter") {
-      if (document.activeElement && document.activeElement.tagName === "BUTTON" && (k === "Enter" || k === " ")) return;
-      ev.preventDefault(); commit_expand();
-    }
   });
-  function commit_expand() { if (current()) openExpanded(current()); }
 
   /* ---- boot ------------------------------------------------------------------------------- */
   function boot() {
@@ -591,7 +784,10 @@
 
   window.ddSwipe = {
     open: open, close: close, commit: function (a) { commit(a, null); }, undo: undo,
-    expand: commit_expand, closeExpanded: closeExpanded,
-    state: function () { return { open: S.open, index: S.index, total: S.pieces.length, history: S.history.map(function (h) { return { code: h.code, action: h.action }; }), expanded: !!S.expanded }; }
+    flip: flipToBack, flipBack: flipBack,
+    expand: toggleFlip, closeExpanded: flipBack,
+    state: function () {
+      return { open: S.open, index: S.index, total: S.pieces.length, history: S.history.map(function (h) { return { code: h.code, action: h.action }; }), flipped: !!S.flipped, expanded: !!S.flipped };
+    }
   };
 })();
