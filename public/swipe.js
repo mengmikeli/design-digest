@@ -339,7 +339,7 @@
       S.passHeart[piece.code] = true;
       if (!entry.prevLiked) {
         entry.likedChanged = true;
-        r.setLiked(piece.code, true).then(function (ok) { if (!ok) entry.likedChanged = false; afterStateChange(piece.code); });
+        entry.job = r.setLiked(piece.code, true).then(function (ok) { if (!ok) entry.likedChanged = false; afterStateChange(piece.code); });
       }
     } else if (action === "site") {
       S.passSite[piece.code] = true;
@@ -347,7 +347,7 @@
       if (!entry.prevAdopted) {
         entry.adoptedChanged = true;
         if (!entry.prevLiked) entry.likedChanged = true;
-        r.setAdopted(piece.code, true).then(function () { afterStateChange(piece.code); });
+        entry.job = r.setAdopted(piece.code, true).then(function () { afterStateChange(piece.code); });
       }
     }
     if (action !== "next") vibrate(action === "site" ? [10, 30, 14] : 12); else vibrate(6);
@@ -398,12 +398,14 @@
       if (h.action === "heart" || h.action === "site") S.passHeart[entry.code] = true;
       if (h.action === "site") S.passSite[entry.code] = true;
     });
-    var jobs = [];
-    if (entry.adoptedChanged && r.isAdopted(entry.code) !== entry.prevAdopted) jobs.push(r.setAdopted(entry.code, entry.prevAdopted));
-    if (entry.likedChanged && r.isLiked(entry.code) !== entry.prevLiked) {
-      jobs.push(Promise.all(jobs).then(function () { return r.setLiked(entry.code, entry.prevLiked); }));
-    }
-    Promise.all(jobs).then(function () { afterStateChange(entry.code); });
+    /* wait for this swipe's own save to settle first, then revert only what it changed */
+    Promise.resolve(entry.job).then(function () {
+      var step = Promise.resolve();
+      if (entry.adoptedChanged && r.isAdopted(entry.code) !== entry.prevAdopted) step = r.setAdopted(entry.code, entry.prevAdopted);
+      return step.then(function () {
+        if (entry.likedChanged && r.isLiked(entry.code) !== entry.prevLiked) return r.setLiked(entry.code, entry.prevLiked);
+      });
+    }).then(function () { afterStateChange(entry.code); });
     S.index = entry.index;
     var from = { next: "translate3d(-60%, 4%, 0) rotate(-14deg)", heart: "translate3d(60%, 4%, 0) rotate(14deg)", site: "translate3d(0, -50%, 0) rotate(0deg)" }[entry.action];
     renderStack(from);

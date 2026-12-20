@@ -206,6 +206,15 @@
   function ownerNow() {
     return !(window.DDOwner && typeof window.DDOwner.isOwner === "function") || window.DDOwner.isOwner();
   }
+  /* Writes for one piece run strictly in order, so an Undo that follows a swipe can never
+     reach the server before the swipe's own save (which would otherwise land last and win). */
+  const chains = {};
+  function enqueue(code, job) {
+    const prev = chains[code] || Promise.resolve();
+    const next = prev.then(job, job);
+    chains[code] = next.catch(function () {});
+    return next;
+  }
   window.ddReport = {
     codes: codes.slice(),
     isOwner: function () { return ownerNow() && !document.documentElement.classList.contains("dd-no-owner"); },
@@ -213,6 +222,13 @@
     isAdopted: function (code) { return adopted.has(code); },
     refresh: function () { render(); },
     setLiked: function (code, next) {
+      return enqueue(code, function () { return setLikedNow(code, next); });
+    },
+    setAdopted: function (code, next) {
+      return enqueue(code, function () { return setAdoptedNow(code, next); });
+    }
+  };
+  function setLikedNow(code, next) {
       const prev = liked.has(code);
       if (prev === next) return Promise.resolve(true);
       if (next) liked.add(code); else liked.delete(code);
@@ -230,8 +246,8 @@
         if (window.ddToast) window.ddToast("Couldn't save", true);
         return false;
       });
-    },
-    setAdopted: function (code, next) {
+  }
+  function setAdoptedNow(code, next) {
       const prevAdopted = adopted.has(code);
       const prevLiked = liked.has(code);
       if (next) { adopted.add(code); liked.add(code); } else { adopted.delete(code); }
@@ -259,8 +275,7 @@
         if (window.ddToast) window.ddToast("Couldn't save", true);
         return false;
       });
-    }
-  };
+  }
 
   /* v37: swipe review deck, report pages only. */
   (function () {
