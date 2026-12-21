@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exit animations that leave faster than they arrive · Design Craft, 17 Dec 2026</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2026-12-17.md">
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="/theme.css?v=45">
+  <script src="/halftone.js?v=45" defer></script>
+  <script src="/glass.js?v=45" defer></script>
+  <script src="/liquid.js?v=45" defer></script>
+  <script src="/owner-key.js?v=45"></script>
+  <script src="/report.js?v=45" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Daily</span>
+        <span>17 Dec 2026</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">16–17 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">9</div></div>
+        <div class="stat"><div class="stat-label">Insight / Web / Mobile / Graphics / Design</div><div class="stat-value">2 / 3 / 1 / 1 / 2</div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 9</div></div>
+      </div>
+    </header>
+
+    <h1>Exit animations that leave faster than they arrive</h1>
+    <p class="deck">Nine new pieces. Two short lessons open the edition: a design engineering tip that lets dialogs leave faster than they arrive, with a side-by-side comparison, and a send button whose rainbow ripple rises and fades so sending feels like something left. Then a deployment status that fills with soft gradients and dots as each step finishes, a passport spread where a wooden press stamps each page, a UI kit where every control is a monster-movie scene, a phone meadow whose weather follows the cloud you drag, squishy plop toys, PLANT&#x27;s walls of colour-blocked type, and Handsel&#x27;s hand-drawn brand identity by Yax.</p>
+
+    <section class="taught" id="taught">
+      <h2>From the hearts</h2>
+      <ul>
+        <li>Both Insight picks from yesterday were hearted, a toast that waits on hover and a liquid glass breakdown, so short lessons with a before/after or a clear explanation stay up front.</li>
+        <li>Footer scenes, small living worlds you can touch and kinetic type were hearted again: the Grain footer wordmark, a meadow of sheep and PLANT&#x27;s yellow letters.</li>
+      </ul>
+    </section>
+
+    <section id="insight" class="block">
+      <h2>Insight</h2>
+      <article id="d1217-i1" class="piece lib-card" data-code="D1217-I1">
+        <header class="lib-head">
+        <h3>Exit animations that leave faster than they arrive <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">D1217-I1</span>
+          <button type="button" class="heart" data-code="D1217-I1" aria-pressed="false" aria-label="Heart D1217-I1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-i1-exit-faster-than-enter.webp" alt="Silent loop of a dark dashboard walkthrough titled Exit animations should be faster than entry: dialogs open in 250 ms and close faster, two dialogs close side by side to compare timing, and captions explain that arriving needs attention while leaving only holds it up" width="640" height="354" style="aspect-ratio: 640 / 354;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @Nil_phy_dreamer"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@Nil_phy_dreamer</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 62 likes · 42 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="62 likes" aria-label="62 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">62</span></span><span class="prop-stat" title="42 bookmarks" aria-label="42 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">42</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Let dialogs, drawers and modals leave faster than they arrive: the entry is watched, the exit only holds people up after they have decided.</p>
+          <p>A design engineering tip: make exit animations faster than entry animations. When someone closes a tab, drawer or modal, their attention has already moved on, so the element should not linger.</p>
+          <p>The video compares the two timings on the same click and adds two supporting rules: ease out, so the exit starts the moment of the click, and let a smaller move fade and shrink about 2% instead of sliding back.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="/effects/exit-faster-than-enter.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/Nil_phy_dreamer/status/2133228355629498485" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-i1-exit-faster-than-enter.webp" width="640" height="354" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Use faster exit animation than enter animation</span><span class="link-meta">x.com · @Nil_phy_dreamer · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1217-i2" class="piece lib-card" data-code="D1217-I2">
+        <header class="lib-head">
+        <h3>A send button that feels like something left</h3>
+        <div class="heart-row">
+          <span class="code">D1217-I2</span>
+          <button type="button" class="heart" data-code="D1217-I2" aria-pressed="false" aria-label="Heart D1217-I2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-i2-send-button-departure.webp" alt="Silent loop of a Send to card listing three recipients: pressing Send to 3 places sends a soft rainbow arc up over the card, the recipients are ticked and the status reads Sent to 3 places, then the button returns" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @andreaskruszaki (Andreas)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@andreaskruszaki</span><span class="prop-name">(Andreas)</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 12 likes · 1 bookmark"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="12 likes" aria-label="12 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">12</span></span><span class="prop-stat" title="1 bookmark" aria-label="1 bookmark" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">1</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Give a send action a sense of departure, with motion that leaves the screen, so the result feels like something went out rather than a label swap.</p>
+          <p>Andreas shares a send flow with one line of reasoning: a send button should feel like something left. Pressing Send to 3 places sends a soft rainbow arc up and out over the card.</p>
+          <p>The recipients are ticked off one by one and the status changes to Sent to 3 places, so the motion reads as the item departing rather than a button simply changing its label.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2133147627378319729" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-i2-send-button-departure.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A send button should feel like something left</span><span class="link-meta">x.com · @andreaskruszaki · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="d1217-w1" class="piece lib-card" data-code="D1217-W1">
+        <header class="lib-head">
+        <h3>A deployment that fills with gradients and dots</h3>
+        <div class="heart-row">
+          <span class="code">D1217-W1</span>
+          <button type="button" class="heart" data-code="D1217-W1" aria-pressed="false" aria-label="Heart D1217-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-w1-gradient-progress.webp" alt="Silent loop of a deployment card for react-starter-kit on main: the status pill moves from preparing to building, deploying and going live while soft pastel gradients and fields of fine dots spread behind the text, and the step list below ticks off cloning, building routes and uploading" width="640" height="480" style="aspect-ratio: 640 / 480;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @gabriell_lab (Gabriel)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@gabriell_lab</span><span class="prop-name">(Gabriel)</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 201 likes · 154 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="201 likes" aria-label="201 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">201</span></span><span class="prop-stat" title="154 bookmarks" aria-label="154 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">154</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Gabriel shows a deployment status that uses gradients and subtle dots to visualise progress, adding depth and movement to the UI while a build runs.</p>
+          <p>The status pill cycles from preparing to building, deploying and going live, with pastel washes and dot fields drifting behind it, while the steps below tick off cloning, building routes and uploading to 18 regions.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/gabriell_lab/status/2133219066382827598" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-w1-gradient-progress.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Gradients and subtle dots visualizing progress</span><span class="link-meta">x.com · @gabriell_lab · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1217-w2" class="piece lib-card" data-code="D1217-W2">
+        <header class="lib-head">
+        <h3>A passport spread you stamp with a wooden press</h3>
+        <div class="heart-row">
+          <span class="code">D1217-W2</span>
+          <button type="button" class="heart" data-code="D1217-W2" aria-pressed="false" aria-label="Heart D1217-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-w2-passport-stamp.webp" alt="Silent loop of a passport page spread with coloured entry stamps from Kyoto, Marrakech, Oaxaca and Reykjavik: a wooden stamp lifts, comes down on the right page and leaves a fresh red ink mark" width="640" height="400" style="aspect-ratio: 640 / 400;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @ClodronStudio (Clodron Studio)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@ClodronStudio</span><span class="prop-name">(Clodron Studio)</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: Just posted"><dt class="sr-only">Engagement</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span class="prop-val">Just posted</span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Clodron Studio&#x27;s Passport Stamp Spread turns a row of buttons into a passport page. Choosing a city such as Oaxaca lifts a purple stamp, and a second press brings the wooden stamp down.</p>
+          <p>The press leaves a fresh ink mark on the right page, beside earlier stamps from Kyoto, Marrakech and Reykjavik.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/ClodronStudio/status/2133276027908452533" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-w2-passport-stamp.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Passport Stamp Spread from Clodshow</span><span class="link-meta">x.com · @ClodronStudio · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1217-w3" class="piece lib-card" data-code="D1217-W3">
+        <header class="lib-head">
+        <h3>A UI kit where every control is a monster-movie scene</h3>
+        <div class="heart-row">
+          <span class="code">D1217-W3</span>
+          <button type="button" class="heart" data-code="D1217-W3" aria-pressed="false" aria-label="Heart D1217-W3">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-w3-kaiju-ui.webp" alt="Silent loop of the Kaiju UI kit laid out as a poster: a password field drawn as blast doors, a file drop shown as a toad eating a car, dials, a tower, rating tokens and city skylines that change as controls are used" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @crtvTeknologist"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@crtvTeknologist</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 61 likes · 41 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="61 likes" aria-label="61 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">61</span></span><span class="prop-stat" title="41 bookmarks" aria-label="41 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">41</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Kaiju UI is a kit where every control is a monster-movie scene: the password field is a pair of blast doors, and attaching a file means feeding a car to a toad.</p>
+          <p>It has 16 controls, one file each, with no dependencies, and it is free and open source.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/finktheartist/kaiju-ui" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/crtvTeknologist/status/2132972858770936070" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-w3-kaiju-ui.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A UI kit where every control is a monster movie scene</span><span class="link-meta">x.com · @crtvTeknologist · 16 Dec</span></span></a></li>
+            <li><a href="https://kaiju-ui.vercel.app" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Kaiju UI demo</a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="d1217-m1" class="piece lib-card" data-code="D1217-M1">
+        <header class="lib-head">
+        <h3>A cloud you drag to change the weather</h3>
+        <div class="heart-row">
+          <span class="code">D1217-M1</span>
+          <button type="button" class="heart" data-code="D1217-M1" aria-pressed="false" aria-label="Heart D1217-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-m1-rainmarker.webp" alt="Silent loop of a phone showing a small cloud over a grassy meadow: dragging the cloud makes rain fall and the grass below turn green, then snow falls and white flowers appear" width="480" height="596" style="aspect-ratio: 480 / 596;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @sucodeee (sucodee)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@sucodeee</span><span class="prop-name">(sucodee)</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 9 likes · 2 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="9 likes" aria-label="9 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">9</span></span><span class="prop-stat" title="2 bookmarks" aria-label="2 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">2</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Rainmarker is a phone scene from sucodee: one small cloud hangs over a meadow, and dragging it around changes what falls from it.</p>
+          <p>Rain darkens and greens the grass underneath, and snow brings white flowers, so the weather leaves a mark on the field.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/sucodeee/status/2133245066466464243" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-m1-rainmarker.webp" width="480" height="596" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Rainmarker</span><span class="link-meta">x.com · @sucodeee · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="d1217-g1" class="piece lib-card" data-code="D1217-G1">
+        <header class="lib-head">
+        <h3>A set of squishy plop toys</h3>
+        <div class="heart-row">
+          <span class="code">D1217-G1</span>
+          <button type="button" class="heart" data-code="D1217-G1" aria-pressed="false" aria-label="Heart D1217-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-g1-plop-toys.webp" alt="Silent loop of plop toys on a cream paper background: a blue glass flower with a smiling face, a grass-topped box with a bee, a sliced loaf that squashes, a chocolate ice lolly and a music-box scene with small characters and keys" width="540" height="720" style="aspect-ratio: 540 / 720;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @threejs (Three.js)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@threejs</span><span class="prop-name">(Three.js)</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 497 likes · 259 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="497 likes" aria-label="497 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">497</span></span><span class="prop-stat" title="259 bookmarks" aria-label="259 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">259</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Three.js shares plop, a set of soft, toy-like objects on a cream paper background: a glass-petalled flower with a face, a little lawn in a tin with a bee, a loaf that squashes slice by slice.</p>
+          <p>A chocolate ice lolly and a music box with tiny characters and coloured keys follow, each one rounded, glossy and made to be poked.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2133139181971108247" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-g1-plop-toys.webp" width="540" height="720" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>plop</span><span class="link-meta">x.com · @threejs · 16 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://plop.toys/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/1d640dd96ab5.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>plop toys</span><span class="link-meta">plop.toys</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="design" class="block">
+      <h2>Design beyond code</h2>
+      <article id="d1217-b1" class="piece lib-card" data-code="D1217-B1">
+        <header class="lib-head">
+        <h3>Walls of colour-blocked type</h3>
+        <div class="heart-row">
+          <span class="code">D1217-B1</span>
+          <button type="button" class="heart" data-code="D1217-B1" aria-pressed="false" aria-label="Heart D1217-B1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-b1-plant-color-walls.webp" alt="Silent vertical loop of dense typographic walls in neon pink, green, yellow and navy: blocks of heavy condensed letters stacked in grids with small captions, numbers and barcodes" width="360" height="640" style="aspect-ratio: 360 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @PLANT_UEKI (Shun Ueki, PLANT)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@PLANT_UEKI</span><span class="prop-name">(Shun Ueki, PLANT)</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 45 likes · 23 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="45 likes" aria-label="45 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">45</span></span><span class="prop-stat" title="23 bookmarks" aria-label="23 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">23</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Shun Ueki of PLANT fills the frame with dense walls of type in neon pink, green, yellow and navy, with heavy condensed letters stacked into grids.</p>
+          <p>Small captions, numbers and barcode-like strips sit between the blocks, and the panels shift and swap as the loop runs.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/PLANT_UEKI/status/2133102207772082566" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-b1-plant-color-walls.webp" width="360" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Colour-blocked type walls</span><span class="link-meta">x.com · @PLANT_UEKI · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1217-b2" class="piece lib-card" data-code="D1217-B2">
+        <header class="lib-head">
+        <h3>A hand-drawn identity for Handsel</h3>
+        <div class="heart-row">
+          <span class="code">D1217-B2</span>
+          <button type="button" class="heart" data-code="D1217-B2" aria-pressed="false" aria-label="Heart D1217-B2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1217-b2-handsel-handdrawn.webp" alt="Poster for Handsel on a peach painted background: a blue hand-drawn hand reaches down to pick a red apple from a leaf, above a painted countryside with a small house, a red door and a figure holding an oversized pencil, with the line The ripe one is on this tree" width="640" height="960" style="aspect-ratio: 640 / 960;" loading="lazy" decoding="async">
+          <figcaption>Still from the post; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @Yaxbuzz (Yax)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@Yaxbuzz</span><span class="prop-name">(Yax)</span></dd></div>
+            <div class="prop prop-date" title="Posted 16 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">16 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 64 likes · 60 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="64 likes" aria-label="64 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">64</span></span><span class="prop-stat" title="60 bookmarks" aria-label="60 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">60</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Images"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="7.25" y="3.75" width="13" height="12.5" rx="2.2"/><path d="M16.75 20.25H6a2.25 2.25 0 0 1-2.25-2.25V7.5"/></svg><span class="prop-val">Images</span></dd></div>
+          </dl>
+          <p>Yax shares a hand-drawn identity for Handsel, built from painted textures, grainy illustration and a blue sketched hand that reaches for an apple.</p>
+          <p>The posters mix the drawings with small editorial type and a green countryside scene, under lines such as The ripe one is on this tree.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/Yaxbuzz/status/2133236409058345161" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1217-b2-handsel-handdrawn.webp" width="640" height="960" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Handdrawn identity is so back w/ Handsel</span><span class="link-meta">x.com · @Yaxbuzz · 16 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators today</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/Nil_phy_dreamer" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@Nil_phy_dreamer</a></li>
+        <li><a href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@andreaskruszaki</a></li>
+        <li><a href="https://x.com/gabriell_lab" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@gabriell_lab</a></li>
+        <li><a href="https://x.com/ClodronStudio" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@ClodronStudio</a></li>
+        <li><a href="https://x.com/crtvTeknologist" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@crtvTeknologist</a></li>
+        <li><a href="https://x.com/sucodeee" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@sucodeee</a></li>
+        <li><a href="https://x.com/threejs" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@threejs</a></li>
+        <li><a href="https://x.com/PLANT_UEKI" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@PLANT_UEKI</a></li>
+        <li><a href="https://x.com/Yaxbuzz" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@Yaxbuzz</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>

@@ -53,9 +53,20 @@ def piece_md(art: str) -> str:
     fig = re.search(r'<figure>.*?<img data-src="([^"]+)" alt="([^"]*)".*?</figure>', art, re.S)
     if fig:
         lines += [f"![{html.unescape(fig.group(2))}]({abs_url(fig.group(1))})", ""]
-    for dt, dd in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", art, re.S):
-        lines.append(f"- **{text(dt)}:** {text(dd)}")
-    if re.search(r"<dt>", art):
+    # Metadata strip: plain <dt>label</dt>, or the icon strip (v44+) whose <dt class="sr-only"> is
+    # visually hidden and whose value may be icons only; the wrapper's title carries the full text.
+    props = re.findall(r"<dt(?:\s[^>]*)?>(.*?)</dt>\s*<dd>(.*?)</dd>", art, re.S)
+    titles = re.findall(r'<div class="prop [^"]*" title="([^"]*)">\s*<dt', art)
+    for i, (dt, dd) in enumerate(props):
+        label, value = text(dt), text(dd)
+        if i < len(titles):
+            t = html.unescape(titles[i]).strip()
+            if t.lower().startswith(label.lower() + ""):  # "Author: ...", "Engagement: ...", "Posted 20 Dec 2026"
+                value = re.sub(r"^" + re.escape(label) + r"\s*:?\s*", "", t, flags=re.I)
+                if label.lower() == "date":
+                    value = re.sub(r"^Posted\s+", "", value, flags=re.I)
+        lines.append(f"- **{label}:** {value}")
+    if props:
         lines.append("")
     tk = re.search(r'<p class="takeaway"><span class="takeaway-label">.*?</span>(.*?)</p>', art, re.S)
     if tk:
@@ -78,7 +89,11 @@ def piece_md(art: str) -> str:
             title = re.search(r'<span class="lp-title">(.*?)</span>', a.group(2), re.S)   # a link preview row: the title span, not the image
             meta = re.search(r'<span class="link-meta">(.*?)</span>', li, re.S)
             label = title.group(1) if title else a.group(2)
-            lines.append(f"- [{text(label)}]({abs_url(a.group(1))})" + (f" ({text(meta.group(1))})" if meta else ""))
+            url = abs_url(a.group(1))
+            # Plain link rows lost their visible link-meta text in the icon restyle (v44); keep the
+            # annotation the previous markdown twin carried for the same URL.
+            mtxt = text(meta.group(1)) if meta else PREV_LINK_META.get(url, "")
+            lines.append(f"- [{text(label)}]({url})" + (f" ({mtxt})" if mtxt else ""))
         lines.append("")
     return "\n".join(lines)
 
@@ -124,8 +139,19 @@ def report_twin(path: Path, rel: str) -> str:
     return "\n".join(out)
 
 
+PREV_LINK_META: dict = {}
+
+
+def load_prev_link_meta() -> None:
+    for folder in ("reports", "weekly"):
+        for md in sorted((PUBLIC / folder).glob("*.md")):
+            for url, meta in re.findall(r"^- \[[^\]]*\]\((\S+)\) \(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$", md.read_text(encoding="utf-8"), re.M):
+                PREV_LINK_META.setdefault(url, meta)
+
+
 def main() -> int:
     twins = []
+    load_prev_link_meta()
     for folder in ("reports", "weekly"):
         for page in sorted((PUBLIC / folder).glob("*.html")):
             rel = f"{folder}/{page.stem}.md"

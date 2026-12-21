@@ -2,7 +2,7 @@
 
 Markdown twin of https://x.tasteful.work/reports/2026-12-02-tactile-web.html
 
-Design craft · Ad hoc · 2026-12-02
+Ad hoc · 2 Dec 2026
 
 A topical cut of playable web craft from about 11 Nov through 2 Dec 2026. Eight new pieces, not already in the collection, mostly sites and demos you can hover, scroll, drag, or fly. Two New direction picks test the same tactile idea in a SwiftUI sheet and a Codevember sketch.
 
@@ -27,13 +27,15 @@ A topical cut of playable web craft from about 11 Nov through 2 Dec 2026. Eight 
 - **Engagement:** 49 likes · 22 bookmarks · 5 reposts
 - **Format:** Video + live demo
 
+- **Repo:** https://github.com/codrops/GooeyStickyMenu
+
 Codrops published a new demo: a liquid menu that sticks to the pictures and words it crosses as you scroll, pulling threads that stretch and snap, in jelly, honey, aloe and caramel.
 
 It is made with WebGL and GSAP. The live demo is at tympanus.net/Demos/GooeyStickyMenu/.
 
 Links:
 - [Gooey Sticky Menu](https://x.com/codrops/status/2121227055073230916) (x.com · @codrops · 13 Nov)
-- [Live demo](https://tympanus.net/Demos/GooeyStickyMenu/) (tympanus.net/Demos/GooeyStickyMenu)
+- [Gooey Sticky Menu | Codrops](https://tympanus.net/Demos/GooeyStickyMenu/) (Live demo · tympanus.net/Demos/GooeyStickyMenu)
 
 ### Hover a word, and the paragraph reveals a picture or a note (A1202-W2)
 
@@ -44,13 +46,15 @@ Links:
 - **Engagement:** 31 likes · 25 bookmarks · 2 reposts
 - **Format:** Video + live demo
 
+- **Repo:** https://github.com/codrops/InlineHoverReveals
+
 Another Codrops demo collects playful ways to reveal a picture or a note when you hover a word in a paragraph, made with GSAP and, in a few sections, WebGL.
 
 The live set is at tympanus.net/Demos/InlineHoverReveals/.
 
 Links:
 - [Inline Hover Reveals](https://x.com/codrops/status/2120834583755202808) (x.com · @codrops · 12 Nov)
-- [Live demo](https://tympanus.net/Demos/InlineHoverReveals/) (tympanus.net/Demos/InlineHoverReveals)
+- [Some Ideas for Inline Hover Reveals](https://tympanus.net/Demos/InlineHoverReveals/) (Live demo · tympanus.net/Demos/InlineHoverReveals)
 
 ### A sound designer’s site you can mix and play (A1202-W3)
 
@@ -67,8 +71,8 @@ Every sound you hear comes from Dominik’s own work. The live site is at dkton.
 
 Links:
 - [Hear it before you read it](https://x.com/codrops/status/2120874034611016139) (x.com · @codrops · 12 Nov)
-- [Live site](https://dkton.at/) (dkton.at)
-- [Making-of](https://tympanus.net/codrops/2026/11/12/dkton/) (tympanus.net/codrops)
+- [Dominik Kostolnik | Tonmeister & Sounddesigner für Film](https://dkton.at/) (Live site · dkton.at)
+- [Hear It Before You Read It: The Making of DKTON, a Sound Designer’s Website | Codrops](https://tympanus.net/codrops/2026/11/12/dkton/) (Making-of · tympanus.net/codrops)
 
 ### Scroll through fourteen empty rooms, in WebGPU (A1202-W4)
 
@@ -85,7 +89,7 @@ Luis Bizarro’s live demo is at webgpu.toys/liminal/. Engagement on this indivi
 
 Links:
 - [Liminal](https://x.com/codrops/status/2126282460912812123) (x.com · @codrops · 27 Nov)
-- [Live demo](https://webgpu.toys/liminal/) (webgpu.toys/liminal)
+- [Liminal — WebGPU Toys by Luis Bizarro](https://webgpu.toys/liminal/) (Live demo · webgpu.toys/liminal)
 
 ### The Aviator, ten years later, as a game you can fly (A1202-W5)
 
@@ -102,7 +106,7 @@ The live game is at aviator.yakudoo.games. This also went out in the 27 Nov batc
 
 Links:
 - [The Aviator](https://x.com/codrops/status/2126282467263037720) (x.com · @codrops · 27 Nov)
-- [Live game](https://aviator.yakudoo.games/) (aviator.yakudoo.games)
+- [The Aviator](https://aviator.yakudoo.games/) (Live game · aviator.yakudoo.games)
 
 ### Skate through Shopify’s live Black Friday world (A1202-W6)
 
@@ -119,7 +123,7 @@ The live site is at bfcm.shopify.com/skate, and it still responded on 2 Dec. Ano
 
 Links:
 - [Shopify BFCM skate](https://x.com/codrops/status/2126282475026497875) (x.com · @codrops · 27 Nov)
-- [Live site](https://bfcm.shopify.com/skate) (bfcm.shopify.com/skate)
+- [Shopify BFCM Live Globe 2026](https://bfcm.shopify.com/skate) (Live site · bfcm.shopify.com/skate)
 
 ## Mobile & Native
 
@@ -151,13 +155,15 @@ Links:
 - **Engagement:** 1 like · 0 bookmarks · 0 reposts
 - **Format:** Video + live demo
 
+- **Repo:** https://github.com/ttillberg/codevember-2026
+
 From the same Codrops experiments batch: a rigged hummingbird with iridescent feathers. Press F and it flies off, then comes back to its branch.
 
 Theo Tillberg (@theo_t) made it for Codevember; the live sketch is at ttillberg.github.io/codevember-2026/12/. New direction: a compact, press-to-play organic loop, in the same family as the bird-trail and Escher hearts.
 
 Links:
 - [Feather](https://x.com/codrops/status/2126282470555636036) (x.com · @codrops · 27 Nov)
-- [Live demo](https://ttillberg.github.io/codevember-2026/12/) (ttillberg.github.io)
+- [12 · Feather · Codevember 2026](https://ttillberg.github.io/codevember-2026/12/) (Live demo · ttillberg.github.io)
 
 ## Creators this week
 

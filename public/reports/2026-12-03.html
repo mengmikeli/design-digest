@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A city painted in the rain · Design Craft, 3 Dec 2026</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2026-12-03.md">
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="/theme.css?v=45">
+  <script src="/halftone.js?v=45" defer></script>
+  <script src="/glass.js?v=45" defer></script>
+  <script src="/liquid.js?v=45" defer></script>
+  <script src="/owner-key.js?v=45"></script>
+  <script src="/report.js?v=45" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Daily</span>
+        <span>3 Dec 2026</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">2–3 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">5</div></div>
+        <div class="stat"><div class="stat-label">Web / Mobile / Graphics</div><div class="stat-value">2 / 0 / 3</div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 5</div></div>
+      </div>
+    </header>
+
+    <h1>A city painted in the rain</h1>
+    <p class="deck">Five new pieces from the last 24 hours. A rainy city you scroll through as a live painting, squishy WebGPU letters, mrdoob’s flood-carved canyon, a glass Codevember study, and an ASCII medusa.</p>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="d1203-w1" class="piece lib-card" data-code="D1203-W1">
+        <header class="lib-head">
+        <h3>A rainy city painted live in the browser, frozen in a single second</h3>
+        <div class="heart-row">
+          <span class="code">D1203-W1</span>
+          <button type="button" class="heart" data-code="D1203-W1" aria-pressed="false" aria-label="Heart D1203-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1203-w1-rain-saw.webp" alt="Silent loop of a painted bar interior at dusk, with a figure at the counter and a red umbrella outside the window" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop of the scroll-through bar; full video with sound on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @codrops (Codrops), work by @byHOLMstudio (Canberk Polat)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@codrops</span><span class="prop-name">(Codrops), work by @byHOLMstudio (Canberk Polat)</span></dd></div>
+            <div class="prop prop-date" title="Posted 2 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">2 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 12 likes · 4 bookmarks · 0 reposts"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="12 likes" aria-label="12 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">12</span></span><span class="prop-stat" title="4 bookmarks" aria-label="4 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">4</span></span><span class="prop-stat" title="0 reposts" aria-label="0 reposts" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1.75a3.25 3.25 0 0 1 3.25-3.25H20"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1.75a3.25 3.25 0 0 1-3.25 3.25H4"/></svg><span aria-hidden="true">0</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video + live demo + article"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video + live demo + article</span></dd></div>
+          </dl>
+          <p>Codrops published What the Rain Saw, by Canberk Polat of @byHOLMstudio: a rainy city frozen at 21:47:03, painted live in the browser with a Kuwahara filter and brush strokes that stay put as the camera moves.</p>
+          <p>You walk the camera through the scene by scrolling. The live site is at whattherainsaw.byholm.co, and the making-of is on Codrops.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/codrops/status/2128126099510964708" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1203-w1-rain-saw.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>What the Rain Saw</span><span class="link-meta">x.com · @codrops · 2 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://whattherainsaw.byholm.co/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/d0d44e9604ae.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>What the Rain Saw</span><span class="link-meta">Live demo · whattherainsaw.byholm.co</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://tympanus.net/codrops/2026/12/02/what-the-rain-saw/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/e7a736fd4c16.webp" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>What the Rain Saw: A City Frozen in a Single Second, Painted Live in the Browser | Codrops</span><span class="link-meta">Making-of · tympanus.net/codrops</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1203-w2" class="piece lib-card" data-code="D1203-W2">
+        <header class="lib-head">
+        <h3>Squishy letters in WebGPU, each with a different PBR material</h3>
+        <div class="heart-row">
+          <span class="code">D1203-W2</span>
+          <button type="button" class="heart" data-code="D1203-W2" aria-pressed="false" aria-label="Heart D1203-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1203-w2-squishy-letters.webp" alt="Silent loop of chunky green 3D letters with cracked, smooth, and velvety surfaces tumbling on a black background" width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full video with sound on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @LuisBizarro (Luis Bizarro)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@LuisBizarro</span><span class="prop-name">(Luis Bizarro)</span></dd></div>
+            <div class="prop prop-date" title="Posted 3 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">3 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 217 likes · 95 bookmarks · 8 reposts"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="217 likes" aria-label="217 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">217</span></span><span class="prop-stat" title="95 bookmarks" aria-label="95 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">95</span></span><span class="prop-stat" title="8 reposts" aria-label="8 reposts" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1.75a3.25 3.25 0 0 1 3.25-3.25H20"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1.75a3.25 3.25 0 0 1-3.25 3.25H4"/></svg><span aria-hidden="true">8</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Luis Bizarro posted squishy letters with different PBR materials applied to them in WebGPU and WGSL.</p>
+          <p>The clip shows chunky green letters with cracked, smooth, and velvety surfaces tumbling on black. There is no separate demo URL in the post.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/LuisBizarro/status/2128177693502120386" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1203-w2-squishy-letters.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Squishy letters with PBR materials</span><span class="link-meta">x.com · @LuisBizarro · 3 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="d1203-g1" class="piece lib-card" data-code="D1203-G1">
+        <header class="lib-head">
+        <h3>A 970 KB slot canyon, carved by a simulated flash flood</h3>
+        <div class="heart-row">
+          <span class="code">D1203-G1</span>
+          <button type="button" class="heart" data-code="D1203-G1" aria-pressed="false" aria-label="Heart D1203-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1203-g1-erosion.webp" alt="Silent loop of a steel ball in a sunlit sandstone slot canyon, labeled Codevember 2026 / 19 / Erosion" width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop of the canyon and steel ball; full video with sound on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @mrdoob"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@mrdoob</span></dd></div>
+            <div class="prop prop-date" title="Posted 2 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">2 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 676 likes · 280 bookmarks · 50 reposts"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="676 likes" aria-label="676 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">676</span></span><span class="prop-stat" title="280 bookmarks" aria-label="280 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">280</span></span><span class="prop-stat" title="50 reposts" aria-label="50 reposts" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1.75a3.25 3.25 0 0 1 3.25-3.25H20"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1.75a3.25 3.25 0 0 1-3.25 3.25H4"/></svg><span aria-hidden="true">50</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video + live demo"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video + live demo</span></dd></div>
+          </dl>
+          <p>mrdoob posted Codevember 2026 / 19 / Erosion: a procedural slot canyon carved by simulated flash floods, with vertex-based radiosity baked at load time and a sphere-mapped steel ball, 970 KB in total.</p>
+          <p>The live demo is at mrdoob.github.io/codevember-2026/19/.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/mrdoob/codevember-2026" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/mrdoob/status/2128036578539003929" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1203-g1-erosion.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Codevember 2026 / 19 / Erosion</span><span class="link-meta">x.com · @mrdoob · 2 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://mrdoob.github.io/codevember-2026/19/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/d542a6a6b270.webp" width="480" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Codevember 2026 / 19 / Erosion</span><span class="link-meta">Live demo · mrdoob.github.io/codevember-2026/19</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1203-g2" class="piece lib-card" data-code="D1203-G2">
+        <header class="lib-head">
+        <h3>Glass from Codevember, sitting on a checkerboard</h3>
+        <div class="heart-row">
+          <span class="code">D1203-G2</span>
+          <button type="button" class="heart" data-code="D1203-G2" aria-pressed="false" aria-label="Heart D1203-G2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1203-g2-glass.webp" alt="Silent loop of translucent red and green glass forms on a checkerboard, with a WebGPU Fluid panel set to a Glass preset" width="640" height="388" style="aspect-ratio: 640 / 388;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full video with sound on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @thespite (Jaume Sanchez Elias)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@thespite</span><span class="prop-name">(Jaume Sanchez Elias)</span></dd></div>
+            <div class="prop prop-date" title="Posted 3 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">3 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 6 likes · 1 bookmark · 0 reposts"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="6 likes" aria-label="6 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">6</span></span><span class="prop-stat" title="1 bookmark" aria-label="1 bookmark" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">1</span></span><span class="prop-stat" title="0 reposts" aria-label="0 reposts" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1.75a3.25 3.25 0 0 1 3.25-3.25H20"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1.75a3.25 3.25 0 0 1-3.25 3.25H4"/></svg><span aria-hidden="true">0</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Jaume Sanchez Elias (@thespite) posted a clip titled “glass from codevember,” showing translucent, refractive glass forms on a checkerboard, with a WebGPU Fluid panel set to a Glass preset.</p>
+          <p>The post is a reply in his own thread and does not include a per-piece demo URL. His Codevember 2026 collection is at spite.github.io/codevember-2026/.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/spite/codevember-2026" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/thespite/status/2128202646653932019" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1203-g2-glass.webp" width="640" height="388" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>glass from codevember</span><span class="link-meta">x.com · @thespite · 3 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://spite.github.io/codevember-2026/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/1d1264b838b0.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Codevember 2026 collection</span><span class="link-meta">spite.github.io/codevember-2026</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1203-g3" class="piece lib-card" data-code="D1203-G3">
+        <header class="lib-head">
+        <h3>An ASCII medusa in a vanilla glyph field <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">D1203-G3</span>
+          <button type="button" class="heart" data-code="D1203-G3" aria-pressed="false" aria-label="Heart D1203-G3">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1203-g3-ascii-medusa.webp" alt="Silent loop of a jellyfish-like form made of glyphs, labeled MEDUSA / VANILLA GLYPH FIELD, with pulse and depth readings" width="512" height="640" style="aspect-ratio: 512 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop of one of the ASCII effects; full videos with sound on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @Skirook (Raunak)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@Skirook</span><span class="prop-name">(Raunak)</span></dd></div>
+            <div class="prop prop-date" title="Posted 2 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">2 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 1,240 likes · 599 bookmarks · 79 reposts"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="1,240 likes" aria-label="1,240 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">1,240</span></span><span class="prop-stat" title="599 bookmarks" aria-label="599 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">599</span></span><span class="prop-stat" title="79 reposts" aria-label="79 reposts" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1.75a3.25 3.25 0 0 1 3.25-3.25H20"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1.75a3.25 3.25 0 0 1-3.25 3.25H4"/></svg><span aria-hidden="true">79</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Raunak (@Skirook) posted ASCII effects from last month. One loop is a jellyfish-like form made of glyphs, labeled MEDUSA / VANILLA GLYPH FIELD, with readings such as PULSE 0.50 Hz and DEPTH 412 m.</p>
+          <p>There is no separate demo URL in the post.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/Skirook/status/2128125289935020120" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1203-g3-ascii-medusa.webp" width="512" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>ASCII effects we created last month</span><span class="link-meta">x.com · @Skirook · 2 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators today</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/byHOLMstudio" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@byHOLMstudio</a></li>
+        <li><a href="https://x.com/codrops" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@codrops</a></li>
+        <li><a href="https://x.com/LuisBizarro" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@LuisBizarro</a></li>
+        <li><a href="https://x.com/mrdoob" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@mrdoob</a></li>
+        <li><a href="https://x.com/thespite" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@thespite</a></li>
+        <li><a href="https://x.com/Skirook" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@Skirook</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>
