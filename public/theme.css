@@ -2264,3 +2264,116 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
   :is(.swipe-launch, .sw-pill, .sw-act, .sw-stamp, .sw-flip-hint, .sw-state, .sw-summary-mark, .sw-sec, .sw-track, .sw-track-fill)::before,
   :is(.swipe-launch, .sw-pill, .sw-act, .sw-stamp, .sw-flip-hint, .sw-state, .sw-summary-mark, .sw-sec, .sw-track, .sw-track-fill)::after { corner-shape: round; }
 }
+
+/* ==========================================================================
+   v42  Typography: Precision All-Sans (Geist + Geist Mono)
+   Headings step down from 800 to 550-600 with -0.025em tracking, body reads at
+   1.55, and codes, dates, counters and figures use Geist Mono with tabular
+   numerals. Loaded from Google Fonts (display=swap) with system fallbacks.
+   ========================================================================== */
+:root {
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+body {
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Headings */
+h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+}
+h2 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+h3,
+.lib-card h3,
+.report-card h3,
+.liked-card h3 {
+  font-size: 18px;
+  font-weight: 570;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+}
+.month-heading,
+.volume-heading {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+/* Small caption-style headings keep their own size. */
+.taught h2,
+.fb-head h2,
+h3.theme-heading,
+.theme-heading,
+.lib-card.creators :is(h2, h3.theme-heading) {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Body rhythm */
+.deck, .summary, .lede, .report-note,
+.lib-body p, .taught li, .takeaway, .fb-note-text {
+  line-height: 1.55;
+}
+
+/* Mono figures: codes, dates, counters, stats */
+.stat-value {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.mast-top span:last-child,
+.report-date {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+dl.props dd {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.code,
+.sw-code,
+.sw-back-id {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.link-meta { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.tab-label, .heart-label { font-weight: 520; }
+
+/* Swipe review deck */
+.sw-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.sw-summary-title {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.sw-stamp { font-weight: 600; }
+.sw-progress {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.sw-tally dd {
+  font-family: var(--mono);
+  font-weight: 560;
+}
+.sw-meta { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 30px; }
+}
