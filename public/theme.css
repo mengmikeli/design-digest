@@ -2572,3 +2572,33 @@ dl.props.props-icons .prop-note { color: var(--dim); }
 }
 .filter[aria-pressed="true"] .filter-icon,
 .filter:hover .filter-icon { opacity: 1; }
+
+/* ==========================================================================
+   v45  Icon alignment on wrapped lines.
+   When a link title, link row or author line wraps on a phone, the next line
+   used to start under the icon. A hanging indent lines it up with the text
+   beside the icon instead. Only applies where the icon is present.
+   ========================================================================== */
+.lp-title:has(> .lnk-ico),
+.link-list li:not(.has-thumb) > a:has(> .lnk-ico) {
+  padding-left: 19px;   /* 13px icon + 6px gap */
+  text-indent: -19px;
+}
+.lp-title:has(> .lnk-ico) {
+  padding-left: 18px;   /* 13px icon + 5px gap */
+  text-indent: -18px;
+}
+/* Author: icon + handle + name are flex items, so a wrapped name dropped to the
+   left edge under the icon. Lay the line out as inline text with the icon in a
+   hanging indent, so wrapped lines start under the handle. */
+dl.props.props-icons .prop-author dd:has(> .dd-ico) {
+  display: block;
+  position: relative;
+  padding-left: 18px;   /* 13px icon + 5px gap */
+}
+dl.props.props-icons .prop-author dd:has(> .dd-ico) > .dd-ico {
+  position: absolute;
+  left: 0;
+  top: 2.5px;           /* centred on the first line: (18.125px line - 13px) / 2 */
+}
+dl.props.props-icons .prop-author .prop-name { margin-left: 5px; }
