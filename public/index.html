@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=42">
-  <script src="/halftone.js?v=42" defer></script>
-  <script src="/glass.js?v=42" defer></script>
-  <script src="/liquid.js?v=42" defer></script>
-  <script src="/owner-key.js?v=42"></script>
+  <link rel="stylesheet" href="/theme.css?v=43">
+  <script src="/halftone.js?v=43" defer></script>
+  <script src="/glass.js?v=43" defer></script>
+  <script src="/liquid.js?v=43" defer></script>
+  <script src="/owner-key.js?v=43"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1069,7 +1069,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=42");
+          const pr = await fetch("/link-previews.json?v=43");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

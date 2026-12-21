@@ -25,9 +25,12 @@
     check: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>'
   };
   var SLOP = 8;            /* movement before a press counts as a drag */
-  var DIST = 92;           /* commit distance, px */
-  var VEL = 0.55;          /* commit velocity, px/ms */
-  var FLY_MS = 340;
+  var DIST = 125;          /* sideways commit distance, px (raised to max(115, width*0.34)) */
+  var DIST_UP = 120;       /* upward commit distance, px */
+  var VEL = 0.80;          /* flick must be brisk, px/ms */
+  var FLICK_MIN = 58;      /* and already dragged at least this far */
+  var FOLLOW = 0.85;       /* visual drag follows the finger with a little weight */
+  var FLY_MS = 380;
   var FLIP_BACK_X = 55;    /* horizontal drag on the back face that flips back */
   var FLIP_BACK_Y = 60;    /* pull-down at scroll top that flips back */
   var FLICK = 0.45;        /* px/ms */
@@ -46,6 +49,12 @@
     if (r && r.isOwner) return r.isOwner();
     return !!(window.DDOwner && window.DDOwner.isOwner && window.DDOwner.isOwner());
   }
+  function handleOf(author) {
+    var a = String(author || "").trim();
+    var m = a.match(/@[^\s(]+/);
+    return m ? m[0] : a.replace(/\s*\([^)]*\)\s*$/, "");
+  }
+
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
@@ -174,16 +183,16 @@
       '<div class="sw-face sw-front">' +
         media +
         '<div class="sw-body">' +
-          '<p class="sw-meta"><span class="sw-code">' + escapeHtml(piece.code) + "</span>" +
+          '<p class="sw-meta">' +
             (piece.section ? '<span class="sw-sec">' + escapeHtml(piece.section) + "</span>" : "") +
-            (piece.author ? '<span class="sw-author">' + escapeHtml(piece.author) + "</span>" : "") +
+            (handleOf(piece.author) ? '<span class="sw-author">' + escapeHtml(handleOf(piece.author)) + "</span>" : "") +
           "</p>" +
           '<h3 class="sw-title">' + escapeHtml(piece.title) + "</h3>" +
-          (piece.takeaway ? '<div class="sw-learn"><span class="sw-learn-label">What you learn</span><p>' + escapeHtml(piece.takeaway) + "</p></div>" : "") +
+          (piece.takeaway ? '<p class="sw-excerpt">' + escapeHtml(piece.takeaway) + "</p>" : "") +
         "</div>" +
         '<div class="sw-foot">' +
           '<span class="sw-state" hidden></span>' +
-          '<span class="sw-flip-hint">' + ICON.flip + '<span>Tap to flip</span></span>' +
+          '<span class="sw-flip-hint" aria-hidden="true">' + ICON.flip + '</span>' +
         "</div>" +
         '<div class="sw-stamps" aria-hidden="true">' +
           '<span class="sw-stamp sw-stamp-next">Next</span>' +
@@ -317,11 +326,8 @@
   function updateHint() {
     var hint = S.root.querySelector(".sw-hint");
     var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (S.flipped) { hint.textContent = fine ? "Space or Esc flips back" : "Swipe sideways or pull down to flip back"; return; }
-    if (S.index >= S.pieces.length) { hint.textContent = ""; return; }
-    hint.textContent = fine
-      ? (isOwner() ? "← Next · → Heart · ↑ For site · Z Undo · Space Flip" : "← Next · → Heart · Z Undo · Space Flip")
-      : (isOwner() ? "Swipe left to skip · right to heart · up for site · tap to flip" : "Swipe left to skip · right to heart · tap to flip");
+    hint.textContent = "";
+    hint.hidden = true;
   }
 
   function focusTop() {
@@ -628,9 +634,9 @@
   function flyVector(action, release) {
     var w = window.innerWidth, h = window.innerHeight;
     var vx = release ? release.vx : 0, vy = release ? release.vy : 0;
-    if (action === "next") return { x: -Math.max(w, 480) * 1.1, y: (release ? release.dy : 0) + vy * 120, r: -22 };
-    if (action === "heart") return { x: Math.max(w, 480) * 1.1, y: (release ? release.dy : 0) + vy * 120, r: 22 };
-    return { x: (release ? release.dx : 0) + vx * 120, y: -Math.max(h, 700) * 1.05, r: release ? clamp(release.dx * 0.04, -10, 10) : 0 };
+    if (action === "next") return { x: -(w + 180), y: (release ? release.dy : 0) + vy * 120, r: -22 };
+    if (action === "heart") return { x: w + 180, y: (release ? release.dy : 0) + vy * 120, r: 22 };
+    return { x: (release ? release.dx : 0) + vx * 120, y: -(h + 160), r: release ? clamp(release.dx * 0.04, -10, 10) : 0 };
   }
 
   function commit(action, release) {
@@ -662,23 +668,44 @@
     var v = flyVector(action, release);
     S.index++;
     S.busy = true;
+    var exit = { node: top, anim: null, timer: 0, done: false };
     var finish = function () {
-      S.busy = false;
+      if (exit.done) return;
+      exit.done = true;
+      clearTimeout(exit.timer);
+      if (exit.anim) { try { exit.anim.cancel(); } catch (e) {} }
       if (top && top.parentNode) top.remove();
+      if (S.exit === exit) S.exit = null;
+      S.busy = false;
+      if (!S.open) return;
       renderStack();
       if (S.index < S.pieces.length) focusTop();
     };
-    if (!top || reduce.matches) { finish(); return; }
+    exit.finish = finish;
+    if (!top || reduce.matches || !top.animate) { finish(); return; }
+    S.exit = exit;
     for (var d = 1; d < S.cards.length; d++) {
       if (!S.cards[d]) continue;
       S.cards[d].classList.add("is-settling");
       depthStyle(S.cards[d], d - 1, 0);
     }
-    top.classList.add("is-flying");
-    top.style.transition = "transform " + FLY_MS + "ms cubic-bezier(0.2, 0.7, 0.3, 1), opacity " + FLY_MS + "ms ease-in";
-    top.style.transform = "translate3d(" + v.x.toFixed(1) + "px," + v.y.toFixed(1) + "px,0) rotate(" + v.r.toFixed(2) + "deg)";
-    top.style.opacity = "0";
-    setTimeout(finish, FLY_MS - 40);
+    /* Keep the committed card alive above the stack while it flies off, then drop it. */
+    var from = getComputedStyle(top).transform;
+    if (!from || from === "none") from = "translate3d(0px, 0px, 0px)";
+    top.classList.remove("is-top", "is-dragging", "is-armed");
+    top.classList.add("is-exiting");
+    top.style.transition = "none";
+    top.style.zIndex = "40";
+    top.style.pointerEvents = "none";
+    top.setAttribute("aria-hidden", "true");
+    var to = "translate3d(" + v.x.toFixed(1) + "px," + v.y.toFixed(1) + "px,0) rotate(" + v.r.toFixed(2) + "deg)";
+    exit.anim = top.animate([
+      { transform: from, opacity: 1, offset: 0 },
+      { opacity: 1, offset: 0.65 },
+      { transform: to, opacity: 0, offset: 1 }
+    ], { duration: FLY_MS, easing: "cubic-bezier(0.22, 0.68, 0.3, 1)", fill: "forwards" });
+    exit.anim.onfinish = finish;
+    exit.timer = setTimeout(finish, 480);
   }
 
   function afterStateChange(code) {
@@ -692,6 +719,7 @@
   }
 
   function undo() {
+    if (S.open && S.exit && !S.exit.done) S.exit.finish();
     if (!S.open || S.busy || S.flipped || !S.history.length) return;
     var entry = S.history.pop();
     var r = report();
@@ -716,7 +744,17 @@
   }
 
   /* ---- drag (front face) ------------------------------------------------------------------ */
-  function decide(dx, dy, vx, vy) {
+  function sideDist(card) {
+    var w = (card && card.offsetWidth) || 340;
+    return Math.max(DIST, Math.max(115, w * 0.34));
+  }
+  function upDist(card) {
+    var w = (card && card.offsetWidth) || 340;
+    return Math.max(DIST_UP, Math.max(115, w * 0.34) - 5);
+  }
+
+  function decide(dx, dy, vx, vy, card) {
+    var D = sideDist(card), U = upDist(card);
     var owner = isOwner();
     var up = -dy, upV = -vy;
     var ax = Math.abs(dx), ay = Math.abs(dy);
@@ -724,32 +762,37 @@
        Up used to need a stricter near-vertical cone (up > |dx| * 1.1) than sideways swipes. */
     var upIntent = owner && up > 0 && up >= ax * 0.8;
     var sideIntent = ax >= ay * 0.8 || !owner;
-    if (upIntent && up >= ax && (up > DIST || (upV > VEL && up > 24))) return "site";
+    if (upIntent && up >= ax && (up > U || (upV > VEL && up > FLICK_MIN))) return "site";
     if (sideIntent && ax >= up) {
-      if (dx > DIST || (vx > VEL && dx > 24)) return "heart";
-      if (dx < -DIST || (vx < -VEL && dx < -24)) return "next";
+      if (dx > D || (vx > VEL && dx > FLICK_MIN)) return "heart";
+      if (dx < -D || (vx < -VEL && dx < -FLICK_MIN)) return "next";
     }
-    if (upIntent && (up > DIST || (upV > VEL && up > 24))) return "site";
+    if (upIntent && (up > U || (upV > VEL && up > FLICK_MIN))) return "site";
     if (sideIntent) {
-      if (dx > DIST || (vx > VEL && dx > 24)) return "heart";
-      if (dx < -DIST || (vx < -VEL && dx < -24)) return "next";
+      if (dx > D || (vx > VEL && dx > FLICK_MIN)) return "heart";
+      if (dx < -D || (vx < -VEL && dx < -FLICK_MIN)) return "next";
     }
     return null;
   }
 
   function paintDrag(card, dx, dy) {
-    var rot = clamp(dx * 0.055, -16, 16);
-    card.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)";
+    var rot = clamp(dx * 0.04, -12, 12);
+    var fx = dx * FOLLOW, fy = dy * FOLLOW;
+    card.style.transform = "translate3d(" + fx.toFixed(1) + "px," + fy.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)";
     var owner = isOwner();
+    var D = sideDist(card), U = upDist(card);
     /* Site stamp ramps in from the first ~16px of upward travel, matching the side stamps. */
-    var pSite = owner && dy < 0 ? clamp((-dy - 6) / (DIST * 0.62), 0, 1.25) : 0;
-    var pHeart = dx > 0 ? clamp(dx / DIST, 0, 1.25) : 0;
-    var pNext = dx < 0 ? clamp(-dx / DIST, 0, 1.25) : 0;
+    var pSite = owner && dy < 0 ? clamp((-dy - 6) / (U * 0.7), 0, 1.25) : 0;
+    var pHeart = dx > 0 ? clamp(dx / D, 0, 1.25) : 0;
+    var pNext = dx < 0 ? clamp(-dx / D, 0, 1.25) : 0;
     if (pSite > 0 && -dy >= Math.abs(dx) * 0.8) { pHeart = 0; pNext = 0; }
     else { pSite = 0; }
     card.style.setProperty("--p-heart", pHeart.toFixed(3));
     card.style.setProperty("--p-next", pNext.toFixed(3));
     card.style.setProperty("--p-site", pSite.toFixed(3));
+    var crossed = (pSite > 0 && -dy > U) || (pHeart > 0 && dx > D && dx >= -dy * 0.8) || (pNext > 0 && -dx > D && -dx >= -dy * 0.8);
+    if (crossed && !card.classList.contains("is-armed")) { card.classList.add("is-armed"); vibrate(8); }
+    else if (!crossed && card.classList.contains("is-armed")) card.classList.remove("is-armed");
     var t = clamp(Math.max(pHeart, pNext, pSite), 0, 1);
     for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) depthStyle(S.cards[d], d, t);
   }
@@ -758,6 +801,7 @@
     card.style.setProperty("--p-heart", "0");
     card.style.setProperty("--p-next", "0");
     card.style.setProperty("--p-site", "0");
+    card.classList.remove("is-armed");
   }
 
   function bindDrag(card) {
@@ -798,7 +842,7 @@
       var a = samples[0], b = samples[samples.length - 1];
       var dt = Math.max(1, b.t - a.t);
       var vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
-      var action = cancelled ? null : decide(dx, dy, vx, vy);
+      var action = cancelled ? null : decide(dx, dy, vx, vy, card);
       if (action) {
         clearDragPaint(card);
         commit(action, { dx: dx, dy: dy, vx: vx, vy: vy });
