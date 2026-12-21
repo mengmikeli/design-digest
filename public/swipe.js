@@ -705,7 +705,7 @@
       { transform: to, opacity: 0, offset: 1 }
     ], { duration: FLY_MS, easing: "cubic-bezier(0.22, 0.68, 0.3, 1)", fill: "forwards" });
     exit.anim.onfinish = finish;
-    exit.timer = setTimeout(finish, 480);
+    exit.timer = setTimeout(finish, FLY_MS + 700);
   }
 
   function afterStateChange(code) {
@@ -746,11 +746,11 @@
   /* ---- drag (front face) ------------------------------------------------------------------ */
   function sideDist(card) {
     var w = (card && card.offsetWidth) || 340;
-    return Math.max(DIST, Math.max(115, w * 0.34));
+    return DIST;
   }
   function upDist(card) {
     var w = (card && card.offsetWidth) || 340;
-    return Math.max(DIST_UP, Math.max(115, w * 0.34) - 5);
+    return DIST_UP;
   }
 
   function decide(dx, dy, vx, vy, card) {
