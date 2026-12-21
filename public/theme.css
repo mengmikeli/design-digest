@@ -2481,3 +2481,94 @@ dl.props dd {
   box-shadow: none;
 }
 .sw-summary .sw-pill:not(.sw-pill-strong):hover { color: var(--ink); border-color: var(--line-hover); background: transparent; }
+
+/* ==========================================================================
+   v44  Icon pass: quiet line icons where they replace spelled-out labels.
+   Same language as the top bar tabs: inline SVG, currentColor stroke, round caps.
+   ========================================================================== */
+.dd-ico {
+  flex: none;
+  display: inline-block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.15em;
+}
+
+/* Piece metadata: one compact strip instead of four stacked label/value rows. */
+dl.props.props-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin: 0 0 var(--space-4);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+dl.props.props-icons > .prop { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+dl.props.props-icons dd {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+dl.props.props-icons .dd-ico {
+  width: 13px;
+  height: 13px;
+  align-self: center;
+  opacity: 0.72;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+dl.props.props-icons .prop:hover .dd-ico { opacity: 1; }
+dl.props.props-icons .prop-val { color: var(--ink); }
+dl.props.props-icons .prop-author .prop-val { color: var(--ink); }
+dl.props.props-icons .prop-name { color: var(--dim); }
+dl.props.props-icons .prop-engagement dd { gap: 0 12px; }
+dl.props.props-icons .prop-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink);
+}
+dl.props.props-icons .prop-note { color: var(--dim); }
+
+/* Link rows: a 13px icon says what kind of link it is (post, code, demo, article). */
+.lnk-ico {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  color: var(--dim);
+  opacity: 0.75;
+  transition: opacity var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.link-list li:hover .lnk-ico,
+.link-list li:focus-within .lnk-ico { opacity: 1; color: var(--ink); }
+.lp-title .lnk-ico { margin-right: 5px; }
+.link-list li:not(.has-thumb) > a { display: inline; }
+.pill-ico {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  opacity: 0.75;
+}
+
+/* Section filter pills: a 13px icon before Insight / Web / Mobile / Graphics / Design. */
+.filter-icon {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  opacity: 0.7;
+  vertical-align: -0.14em;
+  transition: opacity var(--dur-base) var(--ease);
+}
+.filter[aria-pressed="true"] .filter-icon,
+.filter:hover .filter-icon { opacity: 1; }
