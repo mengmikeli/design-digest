@@ -2084,8 +2084,8 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
 .sw-stamp svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sw-stamp-heart svg { fill: currentColor; stroke: currentColor; }
 .sw-stamps { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.sw-stamp-heart { top: 26px; left: 22px; color: #fb7185; transform: rotate(-12deg) scale(calc(0.9 + 0.1 * var(--p-heart))); opacity: min(1, calc(var(--p-heart) * 1.15)); box-shadow: 0 0 calc(28px * var(--p-heart)) rgba(244, 63, 94, 0.45); }
-.sw-stamp-next { top: 26px; right: 22px; color: #d4d4d8; transform: rotate(12deg) scale(calc(0.9 + 0.1 * var(--p-next))); opacity: min(1, calc(var(--p-next) * 1.15)); }
+.sw-stamp-heart { top: 26px; left: 22px; color: #fb7185; transform: scale(calc(0.9 + 0.1 * var(--p-heart))); opacity: min(1, calc(var(--p-heart) * 1.15)); box-shadow: 0 0 calc(28px * var(--p-heart)) rgba(244, 63, 94, 0.45); }
+.sw-stamp-next { top: 26px; right: 22px; color: #d4d4d8; transform: scale(calc(0.9 + 0.1 * var(--p-next))); opacity: min(1, calc(var(--p-next) * 1.15)); }
 .sw-stamp-site { top: 22px; left: 50%; color: var(--adopt-text); transform: translateX(-50%) scale(calc(0.9 + 0.1 * var(--p-site))); opacity: min(1, calc(var(--p-site) * 1.35)); box-shadow: 0 0 calc(28px * var(--p-site)) rgba(245, 158, 11, 0.45); }
 .sw-card.is-top .sw-front::after {
   content: "";

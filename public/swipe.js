@@ -350,7 +350,7 @@
     clearTimeout(S.flipHeal);
     S.flipHeal = setTimeout(function () {
       var c = card || (S.cards && S.cards[0]);
-      if (!c || c.classList.contains("is-flipping-drag")) return;
+      if (!c || c.classList.contains("is-flipping-drag") || c.classList.contains("is-unwinding")) return;
       healFlip(c);
     }, 580);
   }
@@ -384,6 +384,31 @@
     updateHint();
   }
 
+
+  /* Rightward flip-back continues 180 -> 360, then snaps to 0 with no transition so the front face does not jump. */
+  function finishFlipForward(card, f) {
+    S.flipped = false;
+    if (S.root) S.root.classList.remove("is-flipped");
+    card.classList.add("is-unwinding");
+    card.classList.remove("is-flipped");
+    f.style.transition = "";
+    f.style.transform = "rotateY(360deg)";
+    var back = card.querySelector(".sw-back"), front = card.querySelector(".sw-front");
+    if (back) back.setAttribute("aria-hidden", "true");
+    if (front) front.setAttribute("aria-hidden", "false");
+    var fb = back && back.querySelector(".sw-flipback");
+    if (fb) fb.tabIndex = -1;
+    updateHint();
+    clearTimeout(S.flipHeal);
+    S.flipHeal = setTimeout(function () {
+      f.style.transition = "none";
+      f.style.transform = "";
+      card.classList.remove("is-unwinding");
+      void f.offsetWidth;
+      f.style.transition = "";
+    }, 560);
+  }
+
   function flipBack() {
     if (!S.flipped) return;
     var card = S.cards[0];
@@ -401,19 +426,25 @@
     var back = card.querySelector(".sw-back");
     var scroll = card.querySelector(".sw-back-scroll");
     var f = flipEl(card);
-    var pid = null, sx = 0, sy = 0, axis = null, fromTop = false, samples = [], progress = 0, sign = 1;
+    var pid = null, sx = 0, sy = 0, axis = null, fromTop = false, samples = [], progress = 0, sign = 1, horiz = false;
     back.querySelector(".sw-flipback").addEventListener("click", function (ev) { ev.stopPropagation(); flipBack(); });
 
     function setAngle(p) {
       progress = clamp(p, 0, 1);
-      f.style.transform = "rotateY(" + (180 - 180 * progress * (sign || 1)).toFixed(2) + "deg)";
+      /* Dragging right swings the visible back face right (180 -> 360); dragging left swings it left (180 -> 0). */
+      f.style.transform = "rotateY(" + (180 + 180 * progress * (sign || 1)).toFixed(2) + "deg)";
       card.style.setProperty("--flip-p", progress.toFixed(3));
     }
     function settle(toFront) {
+      var continueRight = toFront && horiz && sign > 0 && progress > 0.02;
       card.classList.remove("is-flipping-drag");
+      card.style.setProperty("--flip-p", "0");
+      if (continueRight && !reduce.matches) {
+        finishFlipForward(card, f);
+        return;
+      }
       f.style.transition = "";
       f.style.transform = "";
-      card.style.setProperty("--flip-p", "0");
       if (toFront) flipBack();
       else healFlip(card);
     }
@@ -444,8 +475,8 @@
       samples.push({ t: now, x: ev.clientX, y: ev.clientY });
       while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
       var w = card.offsetWidth || 360;
-      if (axis === "x") { sign = dx >= 0 ? 1 : -1; setAngle(Math.abs(dx) / (w * 0.62)); }
-      else { sign = 1; setAngle(Math.max(0, dy) / (w * 0.7)); }
+      if (axis === "x") { horiz = true; sign = dx >= 0 ? 1 : -1; setAngle(Math.abs(dx) / (w * 0.62)); }
+      else { horiz = false; sign = -1; setAngle(Math.max(0, dy) / (w * 0.7)); }
     }, { passive: false });
     function end(ev, cancelled) {
       if (pid === null || (ev && ev.pointerId !== pid)) return;
@@ -515,7 +546,7 @@
       var now = performance.now();
       samples.push({ t: now, x: t.clientX, y: t.clientY });
       while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
-      sign = 1;
+      horiz = false; sign = -1;
       setAngle(Math.max(0, dy) / ((card.offsetWidth || 360) * 0.7));
       tLastY = t.clientY;
     }, { passive: false });

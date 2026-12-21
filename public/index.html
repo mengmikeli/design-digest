@@ -6,11 +6,11 @@
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="stylesheet" href="/theme.css?v=40">
-  <script src="/halftone.js?v=40" defer></script>
-  <script src="/glass.js?v=40" defer></script>
-  <script src="/liquid.js?v=40" defer></script>
-  <script src="/owner-key.js?v=40"></script>
+  <link rel="stylesheet" href="/theme.css?v=41">
+  <script src="/halftone.js?v=41" defer></script>
+  <script src="/glass.js?v=41" defer></script>
+  <script src="/liquid.js?v=41" defer></script>
+  <script src="/owner-key.js?v=41"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1066,7 +1066,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=40");
+          const pr = await fetch("/link-previews.json?v=41");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
