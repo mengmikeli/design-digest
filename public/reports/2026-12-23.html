@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Let a message box grow with what you type · Design Craft, 23 Dec 2026</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2026-12-23.md">
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="/theme.css?v=45">
+  <script src="/halftone.js?v=45" defer></script>
+  <script src="/glass.js?v=45" defer></script>
+  <script src="/liquid.js?v=45" defer></script>
+  <script src="/owner-key.js?v=45"></script>
+  <script src="/report.js?v=45" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Daily</span>
+        <span>23 Dec 2026</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">21–22 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">8</div></div>
+        <div class="stat"><div class="stat-label">Insight / Web / Mobile / Graphics / Design</div><div class="stat-value">2 / 2 / 2 / 1 / 1</div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 8</div></div>
+      </div>
+    </header>
+
+    <h1>Let a message box grow with what you type</h1>
+    <p class="deck">Eight new pieces. Two short lessons open the edition: how one CSS line lets a message box grow with what you type, and how to scale fallback fonts to the same x-height so text jumps less when the real font loads. Then a ceramic focus timer you scrub by spinning its disc, a Founders Pass scratched open with a brass coin, a cozy welcome screen for a health app, a travel journal of illustrated tickets, a cake you can cut anywhere, and jshguo&#x27;s Micrographics X terrain and planet studies.</p>
+
+    <section class="taught" id="taught">
+      <h2>From the hearts</h2>
+      <ul>
+        <li>Every piece of the 22 Dec edition was hearted, including both Insight lessons, each one CSS rule with the cause named.</li>
+        <li>Illustrated mobile screens and a rainy weather scene were hearted too, and an X like went to a frosted album box whose disc slides out.</li>
+      </ul>
+    </section>
+
+    <section id="insight" class="block">
+      <h2>Insight</h2>
+      <article id="d1223-i1" class="piece lib-card" data-code="D1223-I1">
+        <header class="lib-head">
+        <h3>Let a message box grow with what you type</h3>
+        <div class="heart-row">
+          <span class="code">D1223-I1</span>
+          <button type="button" class="heart" data-code="D1223-I1" aria-pressed="false" aria-label="Heart D1223-I1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-i1-field-sizing-content.webp" alt="Silent loop of a chat reply box. As more lines are typed the box grows taller to fit the text, and as text is deleted it shrinks back, with the note that one line, field-sizing: content, replaces the script that measured the text" width="720" height="406" style="aspect-ratio: 720 / 406;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @andreaskruszaki (Andreas ᝰ)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@andreaskruszaki</span><span class="prop-name">(Andreas ᝰ)</span></dd></div>
+            <div class="prop prop-date" title="Posted 22 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">22 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 42 likes · 21 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="42 likes" aria-label="42 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">42</span></span><span class="prop-stat" title="21 bookmarks" aria-label="21 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">21</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Let a text field size itself to its content: field-sizing: content makes a textarea or input grow and shrink with what is typed, replacing the script that measured the text.</p>
+          <p>Andreas shows a reply box in a chat that grows as you type more lines and shrinks again when text is deleted, instead of staying one fixed height with its own scrollbar.</p>
+          <p>Normally that takes a script that measures the text on every keystroke. The post points to field-sizing: content, one CSS line that lets a textarea or input size itself to its content.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2135364255537045565" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-i1-field-sizing-content.webp" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Design engineering tip: let a message box grow with what you type</span><span class="link-meta">x.com · @andreaskruszaki · 22 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1223-i2" class="piece lib-card" data-code="D1223-I2">
+        <header class="lib-head">
+        <h3>Make fallback fonts match your font&#x27;s size</h3>
+        <div class="heart-row">
+          <span class="code">D1223-I2</span>
+          <button type="button" class="heart" data-code="D1223-I2" aria-pressed="false" aria-label="Heart D1223-I2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-i2-font-size-adjust.webp" alt="Silent loop titled fallback fonts that match your font&#x27;s size. Code sets font-family Inter, Arial, sans-serif with font-size-adjust; Hamburgerfonts is shown in Inter and in fallbacks, and two cards of body text are compared before and after, with notes that size fonts by x-height, not by font-size" width="720" height="406" style="aspect-ratio: 720 / 406;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @aviralj02 (Aviral)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@aviralj02</span><span class="prop-name">(Aviral)</span></dd></div>
+            <div class="prop prop-date" title="Posted 22 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">22 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 72 likes · 61 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="72 likes" aria-label="72 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">72</span></span><span class="prop-stat" title="61 bookmarks" aria-label="61 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">61</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Match fallback fonts by x-height, not font-size: font-size-adjust scales every font in the stack so the fallback letters are the same size as the real font, which cuts the jump when the web font loads.</p>
+          <p>Aviral explains why a fallback font can look bigger or smaller than the real font even at the same font-size: font-size is not the height of the letters, and each font draws its lowercase letters at a different share of that size.</p>
+          <p>font-size-adjust: 0.55, set to Inter&#x27;s x-height, scales every font in the stack to the same x-height, so the fallback matches and the text jumps less when the real font loads. The clip compares fallbacks with and without the adjustment.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/aviralj02/status/2135308110809935893" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-i2-font-size-adjust.webp" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>css tip: font-size-adjust</span><span class="link-meta">x.com · @aviralj02 · 22 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="d1223-w1" class="piece lib-card" data-code="D1223-W1">
+        <header class="lib-head">
+        <h3>A ceramic focus timer you scrub by spinning the disc</h3>
+        <div class="heart-row">
+          <span class="code">D1223-W1</span>
+          <button type="button" class="heart" data-code="D1223-W1" aria-pressed="false" aria-label="Heart D1223-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-w1-ceramic-focus-timer.webp" alt="Silent loop of a small music-player-like timer in pale ceramic. A vinyl-style disc sits half slotted into the top; as the disc is turned the track name and progress change between Rain Studio, Kyoto Café and Night Train, and the disc art changes with it" width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @leppppp1 (渣渣的赛博宇宙)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@leppppp1</span><span class="prop-name">(渣渣的赛博宇宙)</span></dd></div>
+            <div class="prop prop-date" title="Posted 22 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">22 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 121 likes · 96 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="121 likes" aria-label="121 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">121</span></span><span class="prop-stat" title="96 bookmarks" aria-label="96 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">96</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>ZhaZha Lab shows a focus timer shaped like a small ceramic music player. A disc slides into a slot at the top, and turning the disc scrubs through the session, changing the track name, the progress line and the artwork.</p>
+          <p>The control borrows the feel of handling a record: the time is set by spinning something round rather than dragging a slider.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/leppppp1/status/2135263804305158373" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-w1-ceramic-focus-timer.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A slot-in ceramic focus timer where you spin the disc to scrub</span><span class="link-meta">x.com · @leppppp1 · 22 Dec</span></span></a></li>
+            <li><a href="https://design.zhazhalab.com" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>ZhaZha Lab · Design, Interfaces in Motion</a><span class="link-meta">design.zhazhalab.com</span></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1223-w2" class="piece lib-card" data-code="D1223-W2">
+        <header class="lib-head">
+        <h3>Scratching foil off a pass with a brass coin</h3>
+        <div class="heart-row">
+          <span class="code">D1223-W2</span>
+          <button type="button" class="heart" data-code="D1223-W2" aria-pressed="false" aria-label="Heart D1223-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-w2-foil-scratch-coin.webp" alt="Silent loop of a dark Founders Pass card with a silver foil panel. A gold coin is dragged across the foil, scraping it away in strokes to reveal a holographic KEY #027-A9 panel underneath; the card tilts and the coin moves on to clear the rest" width="600" height="750" style="aspect-ratio: 600 / 750;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @leppppp1 (渣渣的赛博宇宙)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@leppppp1</span><span class="prop-name">(渣渣的赛博宇宙)</span></dd></div>
+            <div class="prop prop-date" title="Posted 21 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">21 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 85 likes · 66 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="85 likes" aria-label="85 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">85</span></span><span class="prop-stat" title="66 bookmarks" aria-label="66 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">66</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>ZhaZha Lab shows a Founders Pass whose key is hidden under a metallic foil panel. Dragging a 3D brass coin across the foil scratches it off in strokes, and a holographic panel with KEY #027-A9 appears underneath.</p>
+          <p>The coin tilts and catches light as it moves, so revealing the code feels like scratching a real card rather than clicking a button.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/leppppp1/status/2134831186052837679" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-w2-foil-scratch-coin.webp" width="600" height="750" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Scratching metallic foil off a pass with a 3D brass coin</span><span class="link-meta">x.com · @leppppp1 · 21 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="d1223-m1" class="piece lib-card" data-code="D1223-M1">
+        <header class="lib-head">
+        <h3>A cozy welcome screen for a health app</h3>
+        <div class="heart-row">
+          <span class="code">D1223-M1</span>
+          <button type="button" class="heart" data-code="D1223-M1" aria-pressed="false" aria-label="Heart D1223-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-m1-cozy-welcome-health.webp" alt="Silent loop of a phone welcome screen for an app called Juno. An illustrated fluffy orange character floats among clouds on a deep blue sky above Meet your personal health companion; a sign-up sheet slides up with Continue with Apple and Continue with Google, then the screen returns" width="560" height="560" style="aspect-ratio: 560 / 560;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @bodya_zhk (Bogdan Zhuk)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@bodya_zhk</span><span class="prop-name">(Bogdan Zhuk)</span></dd></div>
+            <div class="prop prop-date" title="Posted 22 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">22 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 60 likes · 24 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="60 likes" aria-label="60 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">60</span></span><span class="prop-stat" title="24 bookmarks" aria-label="24 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">24</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Bogdan Zhuk shows a welcome screen for Juno, a personal health companion. A soft illustrated character floats among clouds on a night-blue sky, above the line Meet your personal health companion.</p>
+          <p>A sign-up sheet slides up from the bottom with Continue with Apple and Continue with Google. The illustration makes the first screen feel calm and friendly before any health data appears.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/bodya_zhk/status/2135372913960476854" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-m1-cozy-welcome-health.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>a cozy welcome screen for a health app</span><span class="link-meta">x.com · @bodya_zhk · 22 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1223-m2" class="piece lib-card" data-code="D1223-M2">
+        <header class="lib-head">
+        <h3>A travel journal of illustrated trip tickets</h3>
+        <div class="heart-row">
+          <span class="code">D1223-M2</span>
+          <button type="button" class="heart" data-code="D1223-M2" aria-pressed="false" aria-label="Heart D1223-M2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-m2-travel-journal.webp" alt="Silent loop of a phone travel app called Roam. Illustrated ticket-style cards for Kyoto, Amalfi and Cairo slide past under Where to next; an itinerary for Kyoto opens with dates, a saved trip shows a Bamboo grove postcard, a travel journal page appears, and the cards return" width="480" height="600" style="aspect-ratio: 480 / 600;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @heyyashd (Yash)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@heyyashd</span><span class="prop-name">(Yash)</span></dd></div>
+            <div class="prop prop-date" title="Posted 22 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">22 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 92 likes · 76 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="92 likes" aria-label="92 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">92</span></span><span class="prop-stat" title="76 bookmarks" aria-label="76 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">76</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Yash shows Roam, a travel journal app. Destinations are drawn as illustrated tickets, with pagodas, coastlines and pyramids, that slide past under Where to next.</p>
+          <p>Opening a trip shows an itinerary with dates and places, and saved trips appear as postcards such as a bamboo grove. Each screen keeps the illustrated ticket as the unit of the journal.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/heyyashd/status/2135353218611970551" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-m2-travel-journal.webp" width="480" height="600" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Travel journal app design and animation</span><span class="link-meta">x.com · @heyyashd · 22 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="d1223-g1" class="piece lib-card" data-code="D1223-G1">
+        <header class="lib-head">
+        <h3>A whole cake you can cut anywhere</h3>
+        <div class="heart-row">
+          <span class="code">D1223-G1</span>
+          <button type="button" class="heart" data-code="D1223-G1" aria-pressed="false" aria-label="Heart D1223-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-g1-cake-cross-section.webp" alt="Silent loop of a stylised 3D whole cake with pink icing and strawberries on a white plate against a purple background. The cake is cut open and a slice swings away, showing layers of sponge and cream inside, then the pieces turn and rejoin" width="720" height="406" style="aspect-ratio: 720 / 406;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @takoyaki_dayo_ (たこやき🐙 / Koyumi Takaishi)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@takoyaki_dayo_</span><span class="prop-name">(たこやき🐙 / Koyumi Takaishi)</span></dd></div>
+            <div class="prop prop-date" title="Posted 21 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">21 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 18 likes · 1 bookmark"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="18 likes" aria-label="18 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">18</span></span><span class="prop-stat" title="1 bookmark" aria-label="1 bookmark" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">1</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Koyumi Takaishi posts the fifth WebGL study, a cross-section of a cake. A stylised whole cake with pink icing and strawberries is cut wherever you choose, and the slice swings out to show sponge and cream layers inside.</p>
+          <p>The cut uses clipping planes with raycasting in Three.js, so the inside of the cake is revealed along the cut instead of being modelled in advance.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/takoyaki_dayo_/status/2135148312496132251" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-g1-cake-cross-section.webp" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>WebGL自由研究 005 「ケーキの断面図」</span><span class="link-meta">x.com · @takoyaki_dayo_ · 21 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="design" class="block">
+      <h2>Design beyond code</h2>
+      <article id="d1223-b1" class="piece lib-card" data-code="D1223-B1">
+        <header class="lib-head">
+        <h3>Micrographics X: relief, craters and contour lines</h3>
+        <div class="heart-row">
+          <span class="code">D1223-B1</span>
+          <button type="button" class="heart" data-code="D1223-B1" aria-pressed="false" aria-label="Heart D1223-B1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1223-b1-jshguo-micrographics-x.webp" alt="Four posters from Micrographics Part X: Relief, a wireframe terrain on black; Caldera, a crater seen from above with fine radial lines; Umbra, a dark eclipse-like disc with rings; and Luna, a cratered moon, each with small header labels and technical captions" width="800" height="1000" style="aspect-ratio: 800 / 1000;" loading="lazy" decoding="async">
+          <figcaption>Four of eight posters; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @jshguo (Joshua Guo)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@jshguo</span><span class="prop-name">(Joshua Guo)</span></dd></div>
+            <div class="prop prop-date" title="Posted 22 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">22 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 280 likes · 122 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="280 likes" aria-label="280 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">280</span></span><span class="prop-stat" title="122 bookmarks" aria-label="122 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">122</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Images"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="7.25" y="3.75" width="13" height="12.5" rx="2.2"/><path d="M16.75 20.25H6a2.25 2.25 0 0 1-2.25-2.25V7.5"/></svg><span class="prop-val">Images</span></dd></div>
+          </dl>
+          <p>Joshua Guo posts Micrographics Part X, eight posters of terrain and planet studies, each laid out like a technical plate.</p>
+          <p>Relief, Caldera, Umbra, Luna, Vortex, Dusk, Drift and Isoline draw wireframe mountains, craters, an eclipse, flow lines and contour maps, framed by tiny header labels, codes and captions.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/jshguo/status/2135287265228361994" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1223-b1-jshguo-micrographics-x.webp" width="800" height="1000" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Micrographics / Posters. Part. X</span><span class="link-meta">x.com · @jshguo · 22 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators today</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@andreaskruszaki</a></li>
+        <li><a href="https://x.com/aviralj02" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@aviralj02</a></li>
+        <li><a href="https://x.com/leppppp1" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@leppppp1</a></li>
+        <li><a href="https://x.com/bodya_zhk" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@bodya_zhk</a></li>
+        <li><a href="https://x.com/heyyashd" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@heyyashd</a></li>
+        <li><a href="https://x.com/takoyaki_dayo_" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@takoyaki_dayo_</a></li>
+        <li><a href="https://x.com/jshguo" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@jshguo</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>

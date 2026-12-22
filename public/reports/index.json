@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-23",
+    "title": "Let a message box grow with what you type",
+    "type": "daily",
+    "topic": "Daily design craft, 21–22 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-23.html",
+    "count": 8,
+    "note": "Eight new pieces: two short CSS lessons on fields that size to their content and fallback fonts that match, a ceramic focus timer you spin, a pass scratched open with a brass coin, a cozy health-app welcome, an illustrated travel journal, a cake you can cut anywhere, and jshguo's Micrographics X."
+  },
+  {
     "date": "2026-12-22",
     "title": "SVG shapes should turn around their own centre",
     "type": "daily",
