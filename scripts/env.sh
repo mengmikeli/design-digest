@@ -39,11 +39,5 @@ if [ -z "${OWNER_X_USER_ID:-}" ] && [ -n "$PREFS" ] && [ -f "$PREFS/owner-x-user
   OWNER_X_USER_ID="$(tr -d '[:space:]' < "$PREFS/owner-x-user-id.txt")"
 fi
 
-if [ -z "${DESIGN_DIGEST_SRC:-}" ]; then
-  for cand in "$ROOT/../design-digest-mac/DesignDigest" "${HOME:-}/DesignDigest"; do
-    if [ -d "$cand" ]; then
-      DESIGN_DIGEST_SRC="$(cd "$cand" && pwd)"
-      break
-    fi
-  done
-fi
+# DESIGN_DIGEST_SRC is opt-in only; do not auto-detect legacy local folders
+# (a stale copy can otherwise wipe public/reports during publish).
