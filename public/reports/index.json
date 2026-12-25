@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-26",
+    "title": "How to unslop a UI, part 2",
+    "type": "daily",
+    "topic": "Daily design craft, 24–25 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "design"
+    ],
+    "file": "2026-12-26.html",
+    "count": 9,
+    "note": "Nine pieces: two lessons on taking the generic look out of an interface, a music player whose pup chases the cursor, a font you can play games in, a notebook page that peels away, streak trophies that change with the day, delivery tracking as a pixel game, Christmas micrographics on ornaments and packs, and ciguleva's Christmas illustrations."
+  },
+  {
     "date": "2026-12-25",
     "title": "A micrographics generator, Moveset UI and four steady-layout lessons",
     "type": "weekly",
