@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-27",
+    "title": "Let things slide to their new place",
+    "type": "daily",
+    "topic": "Daily design craft, 25–26 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "design"
+    ],
+    "file": "2026-12-27.html",
+    "count": 7,
+    "note": "Seven pieces: two lessons on shared layout animation and hiding a filter-row scrollbar, peelable buttons, a travel journal of string-tie envelopes, a frosted gym bag that spills open, the rueca landing page as a set of posters, and exploded technical illustrations."
+  },
+  {
     "date": "2026-12-26",
     "title": "How to unslop a UI, part 2",
     "type": "daily",
