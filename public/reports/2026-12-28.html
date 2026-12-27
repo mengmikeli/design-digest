@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pull a location pin like a window blind · Design Craft, 28 Dec 2026</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2026-12-28.md">
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="/theme.css?v=45">
+  <script src="/halftone.js?v=45" defer></script>
+  <script src="/glass.js?v=45" defer></script>
+  <script src="/liquid.js?v=45" defer></script>
+  <script src="/owner-key.js?v=45"></script>
+  <script src="/report.js?v=45" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Daily</span>
+        <span>28 Dec 2026</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">27 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">10</div></div>
+        <div class="stat"><div class="stat-label">Insight / Web / Mobile / Graphics / Design</div><div class="stat-value">2 / 2 / 2 / 2 / 2</div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 10</div></div>
+      </div>
+    </header>
+
+    <h1>Pull a location pin like a window blind</h1>
+    <p class="deck">Ten pieces from 27 Dec. Two lessons open the edition: offloading web bottom-sheet swipes from JavaScript to CSS scroll snap so drags stay smooth under main-thread load, and ten concrete fixes to remove generic AI-UI tells. Then a Kyoto portfolio whose location pin pulls open like a Venetian blind, playable typography and motion controls added to the rueca living case study, walking-radius rings for Google Maps, a smart home app where you operate the lamp and speaker directly on the hardware, an open-source GLSL cutaway pipeline for ten objects, a pure-math WebGPU forest ravine compiled from Rust, an isometric tape recorder that spits out call-note receipts, and a spacing-and-hierarchy cleanup of a finance dashboard.</p>
+
+    <section id="insight" class="block">
+      <h2>Insight</h2>
+      <article id="d1228-i1" class="piece lib-card" data-code="D1228-I1">
+        <header class="lib-head">
+        <h3>Keep bottom-sheet swipes smooth with CSS scroll snap</h3>
+        <div class="heart-row">
+          <span class="code">D1228-I1</span>
+          <button type="button" class="heart" data-code="D1228-I1" aria-pressed="false" aria-label="Heart D1228-I1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-i1-scroll-snap-sheet.webp" alt="Side-by-side dark-mode map apps under simulated load of 150 ms of JavaScript every 200 ms. On the left, 4.2.3 Vaul drags in jagged steps; on the right, 4.3.0 CSS scroll snap rises and settles in a smooth curve." width="640" height="608" style="aspect-ratio: 640 / 608;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @lodev09 (Jovanni Lo)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@lodev09</span><span class="prop-name">(Jovanni Lo)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 33 likes · 10 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="33 likes" aria-label="33 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">33</span></span><span class="prop-stat" title="10 bookmarks" aria-label="10 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">10</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Move web sheet and drawer drag physics to CSS scroll snap so swipes run on the compositor and stay smooth even when JavaScript is busy.</p>
+          <p>Jovanni Lo compares True Sheet 4.2.3 (driven by JavaScript via Vaul) against 4.3.0 (driven by CSS scroll snap) on the web while simulating 150 ms of JavaScript work every 200 ms.</p>
+          <p>Live position graphs above the two dark-mode map sheets make the difference legible: the JS-driven sheet climbs and drops in visible staircases, while the scroll-snap sheet glides off the main thread in a clean diagonal.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/lodev09/status/2137260365193052363" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-i1-scroll-snap-sheet.webp" width="640" height="608" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>True Sheet 4.3 runs on CSS scroll snap on web</span><span class="link-meta">x.com · @lodev09 · 27 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1228-i2" class="piece lib-card" data-code="D1228-I2">
+        <header class="lib-head">
+        <h3>Ten concrete fixes to unslop a generic UI</h3>
+        <div class="heart-row">
+          <span class="code">D1228-I2</span>
+          <button type="button" class="heart" data-code="D1228-I2" aria-pressed="false" aria-label="Heart D1228-I2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-i2-unslop-ui-part3.webp" alt="Part 3 of How to unslop your UI showing Harbor Stays listing cards swapping flat gradient sun-and-hill illustrations for real photographs of an apartment and log cabin." width="480" height="854" style="aspect-ratio: 480 / 854;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @gkurttech (gokhan)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@gkurttech</span><span class="prop-name">(gokhan)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 1,981 likes · 2,555 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="1,981 likes" aria-label="1,981 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">1,981</span></span><span class="prop-stat" title="2,555 bookmarks" aria-label="2,555 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">2,555</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Remove generic UI tells one rule at a time: use real photos, one date/number format, fewer borders, consistent page widths, and plain copy without AI filler.</p>
+          <p>Gokhan walks through ten specific tells that make generated interfaces look generic, showing each default beside its cleaned-up replacement: swapping drawn gradient placeholders for real photographs, cutting sparkle icons and filler AI words, unifying date and currency formats, and trimming nested borders.</p>
+          <p>Other rules tighten behaviour and geometry: highlight table rows on hover, keep one primary button, reserve colour for meaning, and hold every page to the same width.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/gkurttech/status/2137095387035128179" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-i2-unslop-ui-part3.webp" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>How to unslop your UI, part 3</span><span class="link-meta">x.com · @gkurttech · 27 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="d1228-w1" class="piece lib-card" data-code="D1228-W1">
+        <header class="lib-head">
+        <h3>Pull a location pin like a window blind onto a Kyoto street</h3>
+        <div class="heart-row">
+          <span class="code">D1228-W1</span>
+          <button type="button" class="heart" data-code="D1228-W1" aria-pressed="false" aria-label="Heart D1228-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-w1-location-blinds.webp" alt="A quiet Japanese portfolio page for Kyoto graphic designer Nao Kitamura. Pulling the red location pin at the top right splits the page into horizontal Venetian blinds that tilt open onto a snowy Kyoto street." width="560" height="316" style="aspect-ratio: 560 / 316;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @codrops (Codrops)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@codrops</span><span class="prop-name">(Codrops)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 33 likes · 13 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="33 likes" aria-label="33 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">33</span></span><span class="prop-stat" title="13 bookmarks" aria-label="13 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">13</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Codrops asks what happens if the city pin on a personal site actually opens onto that place. Pulling the red pin on a quiet portfolio for a fictional Kyoto designer slices the whole page into horizontal Venetian blinds.</p>
+          <p>As the slats tilt open in WebGL, the vertical Japanese typography gives way to a snowy Kyoto street outside, complete with live local weather.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/codrops/status/2137155574462648789" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-w1-location-blinds.webp" width="560" height="316" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>What if the location pin on a website actually took you there?</span><span class="link-meta">x.com · @codrops · 27 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://tympanus.net/Demos/LocationBlinds/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/e4ccd55fe836.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.1 8.6v6.8l5.5-3.4z"/></svg>LocationBlinds live demo</span><span class="link-meta">tympanus.net</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1228-w2" class="piece lib-card" data-code="D1228-W2">
+        <header class="lib-head">
+        <h3>Playable typography and motion controls in the rueca case study</h3>
+        <div class="heart-row">
+          <span class="code">D1228-W2</span>
+          <button type="button" class="heart" data-code="D1228-W2" aria-pressed="false" aria-label="Heart D1228-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-w2-rueca-controls.webp" alt="A workbench of live design controls inside the rueca case study: sliders for font weight, leading, radius, opacity and angle, a colour picker, easing curve presets, spring stiffness and damping graphs, and a keyframe scrubber." width="640" height="400" style="aspect-ratio: 640 / 400;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @rafcespedes (rafael)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@rafcespedes</span><span class="prop-name">(rafael)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 145 likes · 101 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="145 likes" aria-label="145 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">145</span></span><span class="prop-stat" title="101 bookmarks" aria-label="101 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">101</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Rafael adds live, playable controls directly into the rueca living case study so visitors can push the brand system around instead of reading static screenshots.</p>
+          <p>The workbench exposes typography weight and leading sliders, colour swatches, spring stiffness and damping curves, easing presets, a keyframe timeline, and grid spacing dials.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/rafcespedes/status/2137179721209410023" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-w2-rueca-controls.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Playable rueca controls added to the living case study</span><span class="link-meta">x.com · @rafcespedes · 27 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="d1228-m1" class="piece lib-card" data-code="D1228-M1">
+        <header class="lib-head">
+        <h3>Walking-radius rings for Google Maps</h3>
+        <div class="heart-row">
+          <span class="code">D1228-M1</span>
+          <button type="button" class="heart" data-code="D1228-M1" aria-pressed="false" aria-label="Heart D1228-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-m1-walking-radius.webp" alt="An iPhone map prototype titled Lunch near the office. Dragging a handle expands a warm amber walking-time polygon to 47 min while updating the list of nearby restaurants with walking times and return times." width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @andreaskruszaki (Andreas ᝰ)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@andreaskruszaki</span><span class="prop-name">(Andreas ᝰ)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 63 likes · 20 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="63 likes" aria-label="63 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">63</span></span><span class="prop-stat" title="20 bookmarks" aria-label="20 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">20</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Andreas sketches a walking-radius mode for Google Maps built around a real lunch break. Dragging outward on the map grows an amber isochrone polygon showing how far you can walk in a chosen number of minutes.</p>
+          <p>The list sheet underneath updates live with nearby spots and the exact time you will be back at the office.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2137133892607922223" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-m1-walking-radius.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>If Google Maps had walking radius, life would be easier</span><span class="link-meta">x.com · @andreaskruszaki · 27 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1228-m2" class="piece lib-card" data-code="D1228-M2">
+        <header class="lib-head">
+        <h3>Adjust a lamp, speaker and fan right on the hardware</h3>
+        <div class="heart-row">
+          <span class="code">D1228-M2</span>
+          <button type="button" class="heart" data-code="D1228-M2" aria-pressed="false" aria-label="Heart D1228-M2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-m2-hardware-smart-home.webp" alt="A mobile smart home app showing photorealistic hardware controls: a mushroom table lamp with a physical rocker switch and colour-temperature dial on its base, and a matte black speaker with a rotary volume knob and Play/Pause switch." width="540" height="676" style="aspect-ratio: 540 / 676;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @leppppp1 (Jacob ZhaZha)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@leppppp1</span><span class="prop-name">(Jacob ZhaZha)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 17 likes · 10 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="17 likes" aria-label="17 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">17</span></span><span class="prop-stat" title="10 bookmarks" aria-label="10 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">10</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Jacob ZhaZha builds a smart home app that ditches generic sliders and puts every control back onto the physical appliance itself (inspired by @peterdev934).</p>
+          <p>Flipping the rocker switch on the lamp base plunges the whole screen into darkness, turning the knurled collar shifts Kelvin warmth, and switching tabs brings up a matte black speaker with a rotary volume knob and tactile Play/Pause key.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/leppppp1/status/2137164093022728254" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-m2-hardware-smart-home.webp" width="540" height="676" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Smart home app controlled directly on the hardware</span><span class="link-meta">x.com · @leppppp1 · 27 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://design.zhazhalab.com/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/f7382b9e0c73.webp" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>ZhaZha Lab (search 52)</span><span class="link-meta">design.zhazhalab.com</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="d1228-g1" class="piece lib-card" data-code="D1228-G1">
+        <header class="lib-head">
+        <h3>Sections: GLSL cutaway shaders for ten objects from the inside out</h3>
+        <div class="heart-row">
+          <span class="code">D1228-G1</span>
+          <button type="button" class="heart" data-code="D1228-G1" aria-pressed="false" aria-label="Heart D1228-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-g1-sections-cutaway.webp" alt="Dark studio turntable of 3D objects sliced open in real time by a GLSL cutaway shader, revealing the cork-and-yarn core of a baseball, steel ball bearings, wood grain, a ruby grapefruit and an amethyst geode." width="640" height="268" style="aspect-ratio: 640 / 268;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @gokayfem (gokaygokay)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@gokayfem</span><span class="prop-name">(gokaygokay)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 88 likes · 50 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="88 likes" aria-label="88 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">88</span></span><span class="prop-stat" title="50 bookmarks" aria-label="50 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">50</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Frustrated that orbiting a 3D mesh never tells you what is inside, gokaygokay built an open-source GLSL cutaway shader pipeline and modelled ten objects from the inside out.</p>
+          <p>Slicing across each form exposes layered interiors—a steel ball bearing, the cork and wound yarn of a baseball, wood rings, a ruby grapefruit, and an amethyst geode—with the full pipeline available on GitHub.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/gokayfem/sections" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/gokayfem/status/2137264168567001181" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-g1-sections-cutaway.webp" width="640" height="268" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>GLSL shader pipeline modeling 10 objects from the inside out</span><span class="link-meta">x.com · @gokayfem · 27 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1228-g2" class="piece lib-card" data-code="D1228-G2">
+        <header class="lib-head">
+        <h3>A jungle ravine in pure WebGPU math, zero 3D assets <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">D1228-G2</span>
+          <button type="button" class="heart" data-code="D1228-G2" aria-pressed="false" aria-label="Heart D1228-G2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-g2-webgpu-ravine.webp" alt="A sunlit jungle ravine with a waterfall, mossy boulders, ferns, and shimmering green water that the camera dips beneath to show refracted caustics—all procedurally generated with WebGPU shaders." width="560" height="316" style="aspect-ratio: 560 / 316;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @konstipaulus (konstantinpaulus)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@konstipaulus</span><span class="prop-name">(konstantinpaulus)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 656 likes · 610 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="656 likes" aria-label="656 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">656</span></span><span class="prop-stat" title="610 bookmarks" aria-label="610 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">610</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Konstantin Paulus shares a real-time jungle ravine where every fern, mossy boulder, waterfall and underwater caustic is generated purely from math in WebGPU shaders, with zero external 3D models or textures.</p>
+          <p>The custom engine is written from scratch in Rust, compiled to WebAssembly, and playable live in the browser if your GPU can keep up.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/konstipaulus/status/2137244696971760101" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-g2-webgpu-ravine.webp" width="560" height="316" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Procedural WebGPU ravine compiled from Rust to WebAssembly</span><span class="link-meta">x.com · @konstipaulus · 27 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://ravine.diffusion-0070.chatgpt.site/" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/d6ebe43369d5.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Live WebGPU demo</span><span class="link-meta">ravine.diffusion-0070.chatgpt.site</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="design" class="block">
+      <h2>Design beyond code</h2>
+      <article id="d1228-b1" class="piece lib-card" data-code="D1228-B1">
+        <header class="lib-head">
+        <h3>Ajar: an isometric tape recorder that prints call-note receipts</h3>
+        <div class="heart-row">
+          <span class="code">D1228-B1</span>
+          <button type="button" class="heart" data-code="D1228-B1" aria-pressed="false" aria-label="Heart D1228-B1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-b1-ajar-tape-notes.webp" alt="Crisp black-and-white isometric line art of a reel-to-reel tape recorder labelled You talk. It takes notes. A serrated paper receipt titled Call with Maya, the bakery slides out of the slot with yellow-highlighted action items you can check off." width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @Yaxbuzz (Yax_buzz)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@Yaxbuzz</span><span class="prop-name">(Yax_buzz)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 26 likes · 8 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="26 likes" aria-label="26 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">26</span></span><span class="prop-stat" title="8 bookmarks" aria-label="8 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">8</span></span></dd></div>
+            <div class="prop prop-format" title="Format: GIF"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/><circle cx="9" cy="9.75" r="1.6"/><path d="M20.5 15.6l-4.6-4.4-8.4 8.3"/></svg><span class="prop-val">GIF</span></dd></div>
+          </dl>
+          <p>Yax shares animated live-pieces for Ajar that turn a voice-notes pitch into a crisp isometric diagram. A line-drawn reel-to-reel recorder spins beside a tiny desk mic under the line &#x27;You talk. It takes notes.&#x27;</p>
+          <p>A serrated paper receipt slides out of the front slot listing what you promised on the call, then pops up flat so you can tick off yellow-highlighted follow-ups and copy the notes.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/Yaxbuzz/status/2137137867407392775" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-b1-ajar-tape-notes.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>live-pieces /Ajar</span><span class="link-meta">x.com · @Yaxbuzz · 27 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d1228-b2" class="piece lib-card" data-code="D1228-B2">
+        <header class="lib-head">
+        <h3>Redlining and unslopping a vibecoded finance dashboard</h3>
+        <div class="heart-row">
+          <span class="code">D1228-B2</span>
+          <button type="button" class="heart" data-code="D1228-B2" aria-pressed="false" aria-label="Heart D1228-B2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d1228-b2-unslop-dashboard.webp" alt="A light-mode FinTrack financial overview dashboard overlaid with pink spacing and alignment guides that snap the sidebar, KPI cards, and budget board into a crisp, restrained hierarchy." width="560" height="560" style="aspect-ratio: 560 / 560;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @yasirahmadnoori (Yasir)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@yasirahmadnoori</span><span class="prop-name">(Yasir)</span></dd></div>
+            <div class="prop prop-date" title="Posted 27 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">27 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 6,091 likes · 6,797 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="6,091 likes" aria-label="6,091 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">6,091</span></span><span class="prop-stat" title="6,797 bookmarks" aria-label="6,797 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">6,797</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Yasir takes a cluttered, vibecoded finance dashboard and sweeps pink alignment and spacing guides across the canvas to tighten every margin, border and type weight.</p>
+          <p>Without changing the underlying FinTrack data, quietening the card chrome, aligning the sidebar rhythm and simplifying the budget board turns noisy boxes into a calm product screen.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/yasirahmadnoori/status/2137165745285153208" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1228-b2-unslop-dashboard.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Unslopping a vibecoded dashboard</span><span class="link-meta">x.com · @yasirahmadnoori · 27 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators today</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/lodev09" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@lodev09</a></li>
+        <li><a href="https://x.com/gkurttech" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@gkurttech</a></li>
+        <li><a href="https://x.com/codrops" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@codrops</a></li>
+        <li><a href="https://x.com/rafcespedes" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@rafcespedes</a></li>
+        <li><a href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@andreaskruszaki</a></li>
+        <li><a href="https://x.com/leppppp1" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@leppppp1</a></li>
+        <li><a href="https://x.com/gokayfem" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@gokayfem</a></li>
+        <li><a href="https://x.com/konstipaulus" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@konstipaulus</a></li>
+        <li><a href="https://x.com/Yaxbuzz" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@Yaxbuzz</a></li>
+        <li><a href="https://x.com/yasirahmadnoori" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@yasirahmadnoori</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>

@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-28",
+    "title": "Pull a location pin like a window blind",
+    "type": "daily",
+    "topic": "Daily design craft, 27 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-28.html",
+    "count": 10,
+    "note": "Ten pieces: two lessons on keeping web bottom-sheet swipes smooth with CSS scroll snap and ten concrete fixes to unslop a UI, a Kyoto location pin that opens like a window blind, playable controls in the rueca living case study, walking-radius rings for Google Maps, a smart home app controlled on the hardware itself, an open-source GLSL cutaway shader pipeline, a pure-math WebGPU ravine in Rust and Wasm, a tape recorder that prints call-note receipts, and redlining a vibecoded dashboard."
+  },
+  {
     "date": "2026-12-27",
     "title": "Let things slide to their new place",
     "type": "daily",
