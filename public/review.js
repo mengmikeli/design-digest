@@ -860,14 +860,23 @@
   /* ---- flip ------------------------------------------------------------------------------- */
   function flipEl(card) { return card && card.querySelector(".sw-flip"); }
 
+  /* v47: drop any inline flip transform/transition so the card can only rest at 0deg or 180deg.
+     Never interrupts a flip-back drag that is still following the finger. */
   function healFlip(card) {
-    clearTimeout(S.flipHeal); S.flipHeal = 0;
-    if (!card) return;
+    if (!card) card = S.cards && S.cards[0];
+    if (!card || card.__rvFlipDrag) return;
     var f = flipEl(card);
     if (!f) return;
     f.classList.remove("is-turning");
-    f.style.transition = "";
-    f.style.transform = "";
+    if (f.style.transform || f.style.transition === "none") {
+      f.style.transition = "";
+      f.style.transform = "";
+    }
+  }
+
+  function scheduleFlipHeal(card) {
+    clearTimeout(S.flipHeal);
+    S.flipHeal = setTimeout(function () { healFlip(card); }, 640);
   }
 
   function setFlipped(on, instant) {
@@ -888,6 +897,7 @@
       if (fb) fb.tabIndex = S.flipped ? 0 : -1;
     }
     if (instant && f) { void f.offsetWidth; f.style.transition = ""; }
+    scheduleFlipHeal(card);
   }
 
   function flipToBack() {
@@ -927,13 +937,42 @@
       });
     });
 
-    /* Sideways drag or pull-down at scroll top flips back */
-    var pid = null, sx = 0, sy = 0, axis = null, fromTop = false, lastX = 0, lastY = 0, t0 = 0;
+    /* Sideways drag or pull-down at scroll top flips back.
+       v47: the back face captures the pointer once a flip-back drag starts, so releasing
+       outside the card still ends the drag; a cancel (iOS claims vertical pans) settles the
+       card instead of leaving the inline rotateY frozen mid-flip; and a fallback timer
+       clears any inline angle that survives. */
+    var pid = null, sx = 0, sy = 0, axis = null, fromTop = false, lastX = 0, lastY = 0, t0 = 0, samples = [], captured = false;
+
+    function setDragAngle(dx) {
+      var f = flipEl(card);
+      if (!f) return;
+      card.__rvFlipDrag = true;
+      f.classList.add("is-turning");
+      f.style.transition = "none";
+      f.style.transform = "rotateY(" + (180 - clamp(Math.abs(dx) / 2.2, 0, 110)).toFixed(1) + "deg)";
+    }
+    function clearDragAngle() {
+      card.__rvFlipDrag = false;
+      var f = flipEl(card);
+      if (!f) return;
+      f.classList.remove("is-turning");
+      f.style.transition = "";
+      f.style.transform = "";
+    }
+    function settleBack(toFront) {
+      clearDragAngle();
+      if (toFront && S.flipped) flipBack();
+      else healFlip(card);
+      scheduleFlipHeal(card);
+    }
+
     back.addEventListener("pointerdown", function (ev) {
       if (!S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-      if (ev.target && ev.target.closest("button, a")) return;
+      if (ev.target && ev.target.closest && ev.target.closest("button, a")) return;
       pid = ev.pointerId; sx = lastX = ev.clientX; sy = lastY = ev.clientY;
       axis = null; fromTop = scroll ? scroll.scrollTop <= 1 : true; t0 = performance.now();
+      samples = [{ t: t0, x: sx, y: sy }];
     });
     back.addEventListener("pointermove", function (ev) {
       if (pid === null || ev.pointerId !== pid) return;
@@ -942,50 +981,95 @@
       if (!axis) {
         if (Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy) * 1.2) axis = "x";
         else if (dy > SLOP && fromTop && scroll && scroll.scrollTop <= 1 && dy > Math.abs(dx) * 1.2) axis = "y";
+        if (axis && ev.pointerType === "mouse") { try { back.setPointerCapture(pid); captured = true; } catch (e) {} }
       }
-      if (axis === "x") {
-        var f = flipEl(card);
-        if (f) {
-          f.classList.add("is-turning");
-          var deg = 180 - clamp(Math.abs(dx) / 2.2, 0, 110);
-          f.style.transition = "none";
-          f.style.transform = "rotateY(" + deg.toFixed(1) + "deg)";
-        }
-      }
+      if (!axis) return;
+      if (ev.cancelable) ev.preventDefault();
+      var now = performance.now();
+      samples.push({ t: now, x: lastX, y: lastY });
+      while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
+      if (axis === "x") setDragAngle(dx);
     });
     function endBack(ev, cancelled) {
-      if (pid === null || (ev && ev.pointerId !== pid)) return;
+      if (pid === null || (ev && ev.pointerId != null && ev.pointerId !== pid)) return;
+      var wasAxis = axis;
       pid = null;
-      var dx = lastX - sx, dy = lastY - sy;
-      var dt = Math.max(1, performance.now() - t0);
-      var f = flipEl(card);
-      if (f) { f.classList.remove("is-turning"); f.style.transition = ""; f.style.transform = ""; }
-      if (!cancelled) {
-        if (axis === "x" && (Math.abs(dx) > FLIP_BACK_X || Math.abs(dx) / dt > FLICK)) { flipBack(); return; }
-        if (axis === "y" && (dy > FLIP_BACK_Y || dy / dt > FLICK)) { flipBack(); return; }
-      }
       axis = null;
+      if (wasAxis !== "x" && wasAxis !== "y") {
+        if (card.__rvFlipDrag) settleBack(false);
+        return;
+      }
+      var dx = lastX - sx, dy = lastY - sy;
+      var a = samples[0] || { t: t0, x: sx, y: sy }, b = samples[samples.length - 1] || a;
+      var dt = Math.max(1, b.t - a.t);
+      var vx = Math.abs(b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+      var toFront = false;
+      if (!cancelled) {
+        if (wasAxis === "x" && (Math.abs(dx) > FLIP_BACK_X || (vx > FLICK && Math.abs(dx) > 24))) toFront = true;
+        if (wasAxis === "y" && (dy > FLIP_BACK_Y || (vy > FLICK && dy > 24))) toFront = true;
+      } else if (wasAxis === "x" && Math.abs(dx) > FLIP_BACK_X * 1.6) {
+        toFront = true;
+      }
+      settleBack(toFront);
     }
     back.addEventListener("pointerup", function (ev) { endBack(ev, false); });
-    back.addEventListener("pointercancel", function (ev) { endBack(ev, true); });
+    back.addEventListener("pointercancel", function (ev) {
+      /* Touch scrolling cancels the pointer stream; the touch handlers below keep a pull-down alive. */
+      if (ev.pointerType === "touch" && touchPull) { pid = null; return; }
+      endBack(ev, true);
+    });
+    back.addEventListener("lostpointercapture", function (ev) {
+      /* Touch pointers are implicitly captured by the touched element and released as soon as
+         the gesture is handed off, often right after pointerdown. That is not the end of the
+         drag: pointerup / pointercancel / touchend decide it. Only a captured mouse drag that
+         loses capture early needs to settle here. */
+      if (ev.pointerType !== "mouse" || !captured) return;
+      captured = false;
+      if (pid !== null) endBack(ev, true);
+      else if (card.__rvFlipDrag) settleBack(false);
+    });
 
-    /* Touch pull-down fallback at scroll top */
-    var tPull = false, tSX = 0, tSY = 0, tLastY = 0;
+    /* Pull down at the top: on touch, the browser claims the vertical pan (touch-action: pan-y)
+       and cancels pointer events, so track that gesture with touch events instead. */
+    var touchPull = false, tSX = 0, tSY = 0, tLastY = 0, tFromTop = false;
     back.addEventListener("touchstart", function (ev) {
       if (!S.flipped || ev.touches.length !== 1) return;
-      if (ev.target && ev.target.closest("button, a")) return;
+      if (ev.target && ev.target.closest && ev.target.closest("button, a")) return;
       tSX = ev.touches[0].clientX; tSY = tLastY = ev.touches[0].clientY;
-      tPull = scroll ? scroll.scrollTop <= 1 : true;
+      tFromTop = scroll ? scroll.scrollTop <= 1 : true;
+      touchPull = false;
     }, { passive: true });
     back.addEventListener("touchmove", function (ev) {
-      if (!tPull || ev.touches.length !== 1) return;
-      tLastY = ev.touches[0].clientY;
-      if (Math.abs(ev.touches[0].clientX - tSX) > Math.abs(tLastY - tSY)) tPull = false;
+      if (!S.flipped || ev.touches.length !== 1) return;
+      var t = ev.touches[0];
+      var dx = t.clientX - tSX, dy = t.clientY - tSY;
+      tLastY = t.clientY;
+      if (!touchPull) {
+        if (dy > SLOP && tFromTop && scroll && scroll.scrollTop <= 1 && dy > Math.abs(dx) * 1.2) touchPull = true;
+        else if (Math.abs(dx) > Math.abs(dy) || dy < -SLOP) tFromTop = false;
+        return;
+      }
+      if (ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+    function touchEndPull(cancelled) {
+      if (!touchPull) return;
+      touchPull = false;
+      pid = null; axis = null;
+      settleBack(!cancelled && tLastY - tSY > FLIP_BACK_Y);
+    }
+    back.addEventListener("touchend", function () { touchEndPull(false); }, { passive: true });
+    back.addEventListener("touchcancel", function () {
+      if (touchPull) { touchEndPull(true); return; }
+      if (pid === null && card.__rvFlipDrag) settleBack(false);
     }, { passive: true });
-    back.addEventListener("touchend", function () {
-      if (tPull && tLastY - tSY > FLIP_BACK_Y) flipBack();
-      tPull = false;
-    }, { passive: true });
+    /* Fallback: if the release lands somewhere that never reaches the back face, still settle.
+       One pair of window listeners for the page; each render replaces the active card's settler. */
+    activeBackEnd = function (ev, cancelled) {
+      if (pid === null || ev.pointerId !== pid) return;
+      if (cancelled && ev.pointerType === "touch" && touchPull) return;
+      endBack(ev, cancelled);
+    };
+    back.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
   }
 
   /* ---- actions ---------------------------------------------------------------------------- */
@@ -1352,6 +1436,13 @@
     else if (k === "ArrowDown") { ev.preventDefault(); goPrev(); }
     else if (k === "z" || k === "Z" || k === "Backspace") { ev.preventDefault(); undoLast(); }
   });
+
+  var activeBackEnd = null;
+  window.addEventListener("pointerup", function (ev) { if (activeBackEnd) activeBackEnd(ev, false); }, true);
+  window.addEventListener("pointercancel", function (ev) { if (activeBackEnd) activeBackEnd(ev, true); }, true);
+
+  window.addEventListener("blur", function () { if (S.owner) healFlip(S.cards && S.cards[0]); });
+  document.addEventListener("visibilitychange", function () { if (S.owner && document.hidden) healFlip(S.cards && S.cards[0]); });
 
   /* ---- controls wiring -------------------------------------------------------------------- */
   function bindControls() {
