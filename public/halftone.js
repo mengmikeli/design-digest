@@ -45,7 +45,7 @@
     trailStrength: 0.85,   // how strongly the trail lights the dots
     trailLength: 0.9,      // seconds the trail takes to fade
     follow: 0.55,          // 0 locked .. 1 lazy
-    colors: ["#1b2533", "#5c7a9a", "#c9d6e0", "#f6ecdc"],
+    colors: ["#121214", "#3c3c42", "#8d8d94", "#d6d6da"],
     background: "#050608",
     maxDpr: 1.5,           // reference: 2 (capped lower for this site)
     maxFps: 60,
@@ -334,7 +334,7 @@
       // Static fallback: a faint dot lattice, no animation.
       cv.style.opacity = String(0.35 * fieldOpacity());
       cv.style.background =
-        "radial-gradient(#5c7a9a 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
+        "radial-gradient(#6e6e76 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
       return;
     }
     hook.gl = true;
@@ -372,7 +372,7 @@
     if (!build()) {
       cv.style.opacity = String(0.35 * fieldOpacity());
       cv.style.background =
-        "radial-gradient(#5c7a9a 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
+        "radial-gradient(#6e6e76 1.4px, transparent 1.9px) 0 0 / 7px 7px, " + P.background;
       hook.gl = false;
       return;
     }
