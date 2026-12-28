@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Review — Design Craft Collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="/theme.css?v=46">
+  <script src="/halftone.js?v=46" defer></script>
+  <script src="/glass.js?v=46" defer></script>
+  <script src="/liquid.js?v=46" defer></script>
+  <script src="/owner-key.js?v=46"></script>
+  <script src="/review.js?v=46" defer></script>
+</head>
+<body class="rv-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+        <a class="tab tab-review" href="/review" data-tab="review" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="7.5" y="3.5" width="12" height="15" rx="3" transform="rotate(8 13.5 11)"/><rect x="4" y="5.5" width="12" height="15" rx="3"/></svg>
+          <span class="tab-label">Review</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rv-main">
+    <section id="rv-loading" class="rv-gate" aria-live="polite">
+      <p class="rv-gate-sub">Loading review deck…</p>
+    </section>
+
+    <section id="rv-gate" class="rv-gate" hidden>
+      <div class="rv-gate-card">
+        <h1>Owner review</h1>
+        <p class="rv-gate-sub">Sign in with X to review pieces across editions.</p>
+        <div class="rv-gate-actions">
+          <a class="btn-primary" href="/auth/login?return=%2Freview">
+            <svg class="dd-auth-x" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.822L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <span>Sign in</span>
+          </a>
+          <a class="pill-link" href="/#reports">Back to reports</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="rv-app" class="rv-app" hidden>
+      <div class="rv-controls">
+        <div class="rv-controls-row">
+          <div class="rv-seg" role="group" aria-label="Review mode">
+            <button type="button" class="rv-seg-btn" data-mode="status" aria-pressed="true">By status</button>
+            <button type="button" class="rv-seg-btn" data-mode="day" aria-pressed="false">By day</button>
+          </div>
+          <div class="rv-scope" id="rv-scope" hidden>
+            <button type="button" class="rv-scope-btn" data-scope="recent" aria-pressed="true">Recent</button>
+            <button type="button" class="rv-scope-btn" data-scope="all" aria-pressed="false">All time</button>
+          </div>
+          <div class="rv-day-wrap" id="rv-day-wrap" hidden>
+            <label class="sr-only" for="rv-day-select">Edition</label>
+            <select id="rv-day-select" class="rv-day-select"></select>
+          </div>
+        </div>
+
+        <div class="rv-status-pills" id="rv-status-pills" role="group" aria-label="Filter by status">
+          <button type="button" class="rv-pill" data-status="outstanding" aria-pressed="true">
+            <span>Outstanding</span><span class="rv-count" data-count="outstanding">0</span>
+          </button>
+          <button type="button" class="rv-pill" data-status="skipped" aria-pressed="false">
+            <span>Skipped</span><span class="rv-count" data-count="skipped">0</span>
+          </button>
+          <button type="button" class="rv-pill" data-status="hearted" aria-pressed="false">
+            <span>Hearted</span><span class="rv-count" data-count="hearted">0</span>
+          </button>
+          <button type="button" class="rv-pill" data-status="site" aria-pressed="false">
+            <span>For site</span><span class="rv-count" data-count="site">0</span>
+          </button>
+        </div>
+
+        <div class="rv-day-chips" id="rv-day-chips" hidden aria-label="Outstanding by day"></div>
+      </div>
+
+      <div class="rv-deck-shell">
+        <div class="rv-progress-bar">
+          <span class="rv-progress" id="rv-progress" aria-live="polite">0 / 0</span>
+          <div class="rv-history" id="rv-history" role="navigation" aria-label="Card progress"></div>
+          <span class="rv-edition-pill" id="rv-edition-pill" hidden></span>
+        </div>
+
+        <div class="rv-stage" id="rv-stage"></div>
+
+        <div class="rv-dock" role="group" aria-label="Review actions">
+          <button type="button" class="sw-act rv-act-prev" data-act="prev" aria-label="Previous card (Down arrow)" title="Previous (↓)">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="sw-act sw-undo" data-act="undo" aria-label="Undo last status change (Cmd/Ctrl+Z)" title="Undo (Z)">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg>
+          </button>
+          <button type="button" class="sw-act sw-next" data-act="left" aria-label="Skip or next (Left arrow)" title="Skip / Next (←)">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+          </button>
+          <button type="button" class="sw-act sw-heart" data-act="right" aria-label="Heart and next (Right arrow)" title="Heart (→)">
+            <svg class="sw-heart-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          </button>
+          <button type="button" class="sw-act sw-site" data-act="up" aria-label="Mark for site and next (Up arrow)" title="For site (↑)">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+          </button>
+          <button type="button" class="sw-pill sw-flipback-bar" data-act="flipback">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6"/><path d="M20 4v4.6h-4.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.4"/><path d="M4 20v-4.6h4.6"/></svg>
+            <span>Flip back</span>
+          </button>
+        </div>
+
+        <p class="rv-keys-hint" id="rv-keys-hint"></p>
+      </div>
+    </section>
+
+    <div class="rv-toast" id="rv-toast" role="status" aria-live="polite" hidden>
+      <span class="rv-toast-dot" aria-hidden="true"></span>
+      <span class="rv-toast-text" id="rv-toast-text"></span>
+      <button type="button" class="rv-toast-undo" id="rv-toast-undo" hidden>Undo</button>
+      <span class="rv-toast-timer" id="rv-toast-timer" aria-hidden="true"></span>
+    </div>
+    <div class="sw-live" id="rv-live" aria-live="polite"></div>
+  </main>
+</body>
+</html>

@@ -5,6 +5,7 @@
  */
 
 const WEIGHT_DELTA = 0.25;
+const ASSET_VERSION = 46;
 
 const VOLUME_LABELS = {
   insight: "Insight",
@@ -118,6 +119,19 @@ async function handle(request, env) {
     return await postAdopt(request, env);
   }
 
+  if (path === "/api/review" && request.method === "GET") {
+    return await getReview(request, env);
+  }
+
+  if (path === "/api/skip" && request.method === "GET") {
+    return json({ error: "POST only" }, 405);
+  }
+
+  if (path === "/api/skip" && request.method === "POST") {
+    if (!(await ownerOk(request, env))) return json({ error: "unauthorized" }, 401);
+    return await postSkip(request, env);
+  }
+
   if (path.startsWith("/api/")) {
     return json({ error: "not found" }, 404);
   }
@@ -171,6 +185,7 @@ async function postLike(request, env) {
     throw err;
   }
   await saveLedger(env, ledger);
+  if (liked) await clearSkip(env, code);
   const codes = likedCodes(ledger);
   return json({
     ok: true,
@@ -315,6 +330,7 @@ async function postAdopt(request, env) {
       "INSERT INTO adoptions (code, adopted_at) VALUES (?, ?) " +
         "ON CONFLICT(code) DO UPDATE SET adopted_at = excluded.adopted_at"
     ).bind(code, now).run();
+    await clearSkip(env, code);
   } else {
     await env.DB.prepare("DELETE FROM adoptions WHERE code = ?").bind(code).run();
   }
@@ -332,6 +348,92 @@ async function postAdopt(request, env) {
       adopted_codes: adoptedCodes,
       liked_codes: codes,
       count: codes.length,
+    },
+    200,
+    { "Cache-Control": "no-store" }
+  );
+}
+
+/* -- Owner review state (skipped pieces) ---------------------------------------------------
+   Table review_state(code, skipped_at), primary key code.
+   Owner-only reads & writes. Visitors get { owner: false } and zero private state. */
+async function ensureReviewStateTable(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS review_state (code TEXT PRIMARY KEY, skipped_at TEXT NOT NULL)"
+  ).run();
+}
+
+async function clearSkip(env, code) {
+  await ensureReviewStateTable(env);
+  await env.DB.prepare("DELETE FROM review_state WHERE code = ?").bind(code).run();
+}
+
+async function getReview(request, env) {
+  const owner = await ownerOk(request, env);
+  if (!owner) return json({ owner: false }, 200, { "Cache-Control": "no-store" });
+  await ensureReviewStateTable(env);
+  const res = await env.DB.prepare("SELECT code, skipped_at FROM review_state ORDER BY skipped_at DESC").all();
+  const rows = res.results || [];
+  return json(
+    { owner: true, skipped: rows.map((r) => r.code), rows },
+    200,
+    { "Cache-Control": "no-store" }
+  );
+}
+
+async function postSkip(request, env) {
+  const length = Number(request.headers.get("content-length") || "0");
+  if (length < 0 || length > 16384) return json({ error: "invalid body" }, 400);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid json" }, 400);
+  }
+  const skipped = body.skipped;
+  if (typeof skipped !== "boolean") return json({ error: "skipped must be a boolean" }, 400);
+
+  let rawCodes = [];
+  if (Array.isArray(body.codes)) {
+    rawCodes = body.codes.map((c) => (typeof c === "string" ? c.trim() : "")).filter(Boolean);
+  } else if (typeof body.code === "string" && body.code.trim()) {
+    rawCodes = [body.code.trim()];
+  }
+  if (!rawCodes.length || rawCodes.length > 200) return json({ error: "code or codes is required" }, 400);
+  for (const c of rawCodes) {
+    if (!/^[A-Za-z0-9_-]{1,32}$/.test(c)) return json({ error: "bad code" }, 400);
+  }
+
+  const ledger = await loadLedger(env);
+  const known = new Set((ledger.pieces || []).map((p) => p && p.code).filter(Boolean));
+  for (const c of rawCodes) {
+    if (!known.has(c)) return json({ error: "unknown code: " + c }, 400);
+  }
+
+  await ensureReviewStateTable(env);
+  const now = nowIso();
+  if (skipped) {
+    for (const c of rawCodes) {
+      await env.DB.prepare(
+        "INSERT INTO review_state (code, skipped_at) VALUES (?, ?) " +
+          "ON CONFLICT(code) DO UPDATE SET skipped_at = excluded.skipped_at"
+      ).bind(c, now).run();
+    }
+  } else {
+    for (const c of rawCodes) {
+      await env.DB.prepare("DELETE FROM review_state WHERE code = ?").bind(c).run();
+    }
+  }
+
+  const res = await env.DB.prepare("SELECT code FROM review_state ORDER BY skipped_at DESC").all();
+  const skippedCodes = (res.results || []).map((r) => r.code);
+  return json(
+    {
+      ok: true,
+      code: rawCodes.length === 1 ? rawCodes[0] : undefined,
+      codes: rawCodes,
+      skipped,
+      skipped_codes: skippedCodes,
     },
     200,
     { "Cache-Control": "no-store" }
@@ -465,6 +567,16 @@ function pieceVolume(piece) {
   return "web";
 }
 
+function pieceEditionSlug(piece) {
+  const source = piece.source_page || "";
+  if (SOURCE_VOLUME[source]) return null;
+  if (source.startsWith("report-")) return source.slice("report-".length);
+  if (source.startsWith("weekly-")) return source.slice("weekly-".length);
+  if (piece.edition) return String(piece.edition).trim();
+  const match = /(\d{4}-\d{2}-\d{2})/.exec(source);
+  return match ? match[1] : null;
+}
+
 function pieceAppearance(piece, reports) {
   const source = piece.source_page || "";
   const code = piece.code || "";
@@ -476,16 +588,20 @@ function pieceAppearance(piece, reports) {
       label: "Library · " + VOLUME_LABELS[volume],
     };
   }
+  const slug = pieceEditionSlug(piece) || "";
   let date = piece.edition || "";
   if (!date) {
     const match = /(\d{4}-\d{2}-\d{2})/.exec(source);
     date = match ? match[1] : "";
   }
   let report = null;
-  if (date) {
+  if (slug) {
+    report = reports.find((item) => item.file === `${slug}.html`) || null;
+  }
+  if (!report && date) {
     report = reports.find((item) => item.date === date || (item.file || "").startsWith(date)) || null;
   }
-  const fileName = (report && report.file) || (date ? `${date}.html` : "");
+  const fileName = (report && report.file) || (slug ? `${slug}.html` : (date ? `${date}.html` : ""));
   const title = (report && report.title) || date || "Report";
   const href = fileName ? `/reports/${fileName}#${code.toLowerCase()}` : "/#reports";
   return { kind: "report", href, label: title };
@@ -584,6 +700,7 @@ function publicPiece(piece, reports) {
     volume: pieceVolume(piece),
     appearance: pieceAppearance(piece, reports),
     edition: piece.edition,
+    edition_slug: pieceEditionSlug(piece),
     new_direction: piece.new_direction != null ? Boolean(piece.new_direction) : false,
     insight: pieceVolume(piece) === "insight" || Boolean(piece.insight),
     takeaway: typeof piece.takeaway === "string" && piece.takeaway.trim() ? stripLocaleText(piece.takeaway.trim()) : null,
@@ -960,11 +1077,11 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push('<link rel="stylesheet" href="/theme.css?v=45">');
-  if (!next.includes("halftone.js")) extras.push('<script src="/halftone.js?v=45" defer></script>');
-  if (!next.includes("glass.js")) extras.push('<script src="/glass.js?v=45" defer></script>');
-  if (!next.includes("liquid.js")) extras.push('<script src="/liquid.js?v=45" defer></script>');
-  if (!next.includes("owner-key.js")) extras.push('<script src="/owner-key.js?v=45"></script>');
+  if (!next.includes("theme.css")) extras.push(`<link rel="stylesheet" href="/theme.css?v=${ASSET_VERSION}">`);
+  if (!next.includes("halftone.js")) extras.push(`<script src="/halftone.js?v=${ASSET_VERSION}" defer></script>`);
+  if (!next.includes("glass.js")) extras.push(`<script src="/glass.js?v=${ASSET_VERSION}" defer></script>`);
+  if (!next.includes("liquid.js")) extras.push(`<script src="/liquid.js?v=${ASSET_VERSION}" defer></script>`);
+  if (!next.includes("owner-key.js")) extras.push(`<script src="/owner-key.js?v=${ASSET_VERSION}"></script>`);
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);

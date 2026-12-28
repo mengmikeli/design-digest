@@ -1,0 +1,1506 @@
+/* Design Digest full-site gesture review deck (/review).
+   Owner-only: /api/review returns { owner: false } for visitors, who only see a sign-in gate.
+   Modes:
+     - By status: Outstanding (Recent 7d default + All time toggle + per-day counts), Skipped, Hearted, For site
+     - By day: any daily, weekly, or ad-hoc edition, plus Library
+   Gestures (front):
+     - Swipe left: Next (marks Skipped only if currently None)
+     - Swipe right: Heart & next
+     - Swipe up: For site (also hearts) & next
+     - Swipe down (tier 1): Previous card, status unchanged
+     - Longer pull down (tier 2): Undo last status change
+     - Tap: 3D flip to full back face with pinned status row (None / Skipped / Hearted / For site)
+   Desktop keys:
+     - ArrowLeft / ArrowRight / ArrowUp: swipe actions
+     - ArrowDown: previous card (status unchanged)
+     - Cmd/Ctrl+Z, Z, Backspace: undo last status change
+     - 0 / 1 / 2 / 3: set status (None / Skipped / Hearted / For site) without advancing
+     - Space / Enter: flip card
+     - Esc: flip back, or return to reports */
+(function () {
+  "use strict";
+  if (window.__ddReview) return;
+  window.__ddReview = true;
+
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var HEART_D = "M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z";
+  var ICON = {
+    heart: '<svg class="sw-heart-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="' + HEART_D + '"/></svg>',
+    site: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg>',
+    flip: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6"/><path d="M20 4v4.6h-4.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.4"/><path d="M4 20v-4.6h4.6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>'
+  };
+
+  var SLOP = 8;
+  var DIST = 120;          /* left / right commit distance */
+  var DIST_UP = 115;       /* up commit distance */
+  var DIST_PREV = 72;      /* down tier 1: previous card (no status change) */
+  var DIST_UNDO = 165;     /* down tier 2: undo last status change */
+  var VEL = 0.78;          /* flick velocity threshold, px/ms */
+  var FLICK_MIN = 54;
+  var FOLLOW = 0.85;
+  var FLY_MS = 360;
+  var FLIP_BACK_X = 55;
+  var FLIP_BACK_Y = 60;
+  var FLICK = 0.45;
+  var RECENT_DAYS = 7;
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var STATUS_LABEL = { none: "None", skipped: "Skipped", hearted: "Hearted", site: "For site" };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function vibrate(p) { try { if (navigator && typeof navigator.vibrate === "function" && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function handleOf(author) {
+    var a = String(author || "").trim();
+    var m = a.match(/@[^\s(]+/);
+    return m ? m[0] : a.replace(/\s*\([^)]*\)\s*$/, "");
+  }
+  function shortDate(iso) {
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return iso || "";
+    return parseInt(m[3], 10) + " " + MONTHS[parseInt(m[2], 10) - 1];
+  }
+  function editionLabel(slug, reportMap) {
+    if (!slug || slug === "library") return "Library";
+    var r = reportMap && reportMap[slug];
+    if (r) {
+      var d = shortDate(r.date || slug);
+      if (r.type === "weekly" || /-weekly$/i.test(slug)) return d + " · Weekly";
+      if (r.type === "adhoc") return d + " · Special";
+      return d;
+    }
+    var m = String(slug).match(/^(\d{4}-\d{2}-\d{2})(?:-(.+))?$/);
+    if (!m) return slug;
+    var base = shortDate(m[1]);
+    if (!m[2]) return base;
+    if (m[2] === "weekly") return base + " · Weekly";
+    return base + " · " + m[2].replace(/-/g, " ");
+  }
+  function isoDayNumber(iso) {
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return 0;
+    return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  }
+  function slugOf(piece) {
+    if (piece.edition_slug) return piece.edition_slug;
+    if (piece.appearance && piece.appearance.kind === "library") return "library";
+    if (piece.appearance && piece.appearance.href) {
+      var m = piece.appearance.href.match(/\/reports\/([^/?#]+?)\.html/i);
+      if (m) return m[1];
+    }
+    return piece.edition || "library";
+  }
+
+  /* ---- state ------------------------------------------------------------------------------ */
+  var S = {
+    owner: false,
+    pieces: [],
+    byCode: {},
+    editions: [],       /* [{ slug, label, date, type, dayNum }] newest first, library last */
+    reportMap: {},
+    recentSlugs: new Set(),
+    liked: new Set(),
+    adopted: new Set(),
+    skipped: new Set(),
+    mode: "status",     /* "status" | "day" */
+    statusFilter: "outstanding", /* "outstanding" | "skipped" | "hearted" | "site" */
+    scope: "recent",    /* "recent" | "all" (for outstanding) */
+    daySlug: "",
+    queue: [],
+    index: 0,
+    undoStack: [],      /* [{ code, prev, next, label }] */
+    sessionChanges: 0,
+    cards: [],
+    flipped: false,
+    busy: false,
+    exit: null,
+    flipHeal: 0,
+    chains: {},
+    seqs: {},
+    toastTimer: 0
+  };
+
+  function statusOf(code) {
+    if (S.adopted.has(code)) return "site";
+    if (S.liked.has(code)) return "hearted";
+    if (S.skipped.has(code)) return "skipped";
+    return "none";
+  }
+
+  function applyLocalStatus(code, status) {
+    if (status === "site") { S.adopted.add(code); S.liked.add(code); S.skipped.delete(code); }
+    else if (status === "hearted") { S.adopted.delete(code); S.liked.add(code); S.skipped.delete(code); }
+    else if (status === "skipped") { S.adopted.delete(code); S.liked.delete(code); S.skipped.add(code); }
+    else { S.adopted.delete(code); S.liked.delete(code); S.skipped.delete(code); }
+  }
+
+  function enqueue(code, job) {
+    var prev = S.chains[code] || Promise.resolve();
+    var next = prev.then(job, job);
+    S.chains[code] = next.catch(function () {});
+    return next;
+  }
+
+  function postJson(url, payload) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  function persistStatus(code, prev, next) {
+    S.seqs[code] = (S.seqs[code] || 0) + 1;
+    var seq = S.seqs[code];
+    applyLocalStatus(code, next);
+    paintCounts();
+    paintCardStates(code);
+    syncFromIndex();
+
+    return enqueue(code, function () {
+      var p = Promise.resolve();
+      if (next === "site") {
+        p = p.then(function () { return postJson("/api/adopt", { code: code, adopt: true }); });
+      } else if (next === "hearted") {
+        if (prev === "site") {
+          p = p.then(function () { return postJson("/api/adopt", { code: code, adopt: false }); });
+        } else {
+          p = p.then(function () { return postJson("/api/like", { code: code, liked: true }); });
+        }
+      } else if (next === "skipped") {
+        if (prev === "site") {
+          p = p.then(function () { return postJson("/api/adopt", { code: code, adopt: false }); });
+          p = p.then(function () { return postJson("/api/like", { code: code, liked: false }); });
+        } else if (prev === "hearted") {
+          p = p.then(function () { return postJson("/api/like", { code: code, liked: false }); });
+        }
+        p = p.then(function () { return postJson("/api/skip", { code: code, skipped: true }); });
+      } else {
+        /* none */
+        if (prev === "site") {
+          p = p.then(function () { return postJson("/api/adopt", { code: code, adopt: false }); });
+          p = p.then(function () { return postJson("/api/like", { code: code, liked: false }); });
+        } else if (prev === "hearted") {
+          p = p.then(function () { return postJson("/api/like", { code: code, liked: false }); });
+        } else if (prev === "skipped") {
+          p = p.then(function () { return postJson("/api/skip", { code: code, skipped: false }); });
+        }
+      }
+      return p.then(function () { return true; }).catch(function () {
+        if (S.seqs[code] !== seq) return false;
+        applyLocalStatus(code, prev);
+        paintCounts();
+        paintCardStates(code);
+        syncFromIndex();
+        showToast("Couldn't save " + code, { error: true });
+        return false;
+      });
+    });
+  }
+
+  /* ---- toast ------------------------------------------------------------------------------ */
+  function hideToast() {
+    var box = $("rv-toast");
+    if (!box) return;
+    box.classList.remove("is-visible");
+    clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(function () { box.hidden = true; }, 160);
+  }
+
+  function showToast(text, opts) {
+    opts = opts || {};
+    var box = $("rv-toast");
+    var txt = $("rv-toast-text");
+    var btn = $("rv-toast-undo");
+    var timer = $("rv-toast-timer");
+    if (!box || !txt) return;
+    clearTimeout(S.toastTimer);
+    txt.textContent = text;
+    box.classList.toggle("is-error", !!opts.error);
+    if (btn) btn.hidden = !opts.canUndo;
+    var dur = opts.error ? 4400 : 3400;
+    box.style.setProperty("--dd-toast-duration", dur + "ms");
+    box.hidden = false;
+    box.classList.remove("is-visible");
+    if (timer) {
+      timer.style.animation = "none";
+      void timer.offsetWidth;
+      timer.style.animation = "";
+    }
+    void box.offsetWidth;
+    box.classList.add("is-visible");
+  }
+
+  function bindToast() {
+    var box = $("rv-toast");
+    var timer = $("rv-toast-timer");
+    var btn = $("rv-toast-undo");
+    if (timer) timer.addEventListener("animationend", hideToast);
+    if (btn) btn.addEventListener("click", function () { hideToast(); undoLast(); });
+    if (box && reduce.matches) {
+      /* In reduced-motion mode, CSS animations may not run: auto-hide via timeout */
+    }
+  }
+
+  /* ---- queue & editions ------------------------------------------------------------------- */
+  function buildEditions(pieces, reports) {
+    var rmap = {};
+    (reports || []).forEach(function (r) {
+      if (!r || !r.file) return;
+      var slug = r.file.replace(/\.html$/i, "");
+      rmap[slug] = r;
+    });
+    S.reportMap = rmap;
+
+    var orderMap = {};
+    var list = [];
+    var idx = 0;
+    (reports || []).forEach(function (r) {
+      if (!r || !r.file) return;
+      var slug = r.file.replace(/\.html$/i, "");
+      if (orderMap[slug] != null) return;
+      orderMap[slug] = idx++;
+      list.push({
+        slug: slug,
+        label: editionLabel(slug, rmap),
+        date: r.date || slug.slice(0, 10),
+        type: r.type || (/-weekly$/i.test(slug) ? "weekly" : "daily"),
+        dayNum: isoDayNumber(r.date || slug)
+      });
+    });
+
+    var hasLibrary = false;
+    pieces.forEach(function (p) {
+      var slug = slugOf(p);
+      if (slug === "library") { hasLibrary = true; return; }
+      if (orderMap[slug] == null) {
+        orderMap[slug] = idx++;
+        list.push({
+          slug: slug,
+          label: editionLabel(slug, rmap),
+          date: p.edition || slug.slice(0, 10),
+          type: /-weekly$/i.test(slug) ? "weekly" : "daily",
+          dayNum: isoDayNumber(p.edition || slug)
+        });
+      }
+    });
+
+    list.sort(function (a, b) {
+      if (b.dayNum !== a.dayNum) return b.dayNum - a.dayNum;
+      return (orderMap[a.slug] || 0) - (orderMap[b.slug] || 0);
+    });
+    if (hasLibrary) {
+      list.push({ slug: "library", label: "Library", date: "", type: "library", dayNum: 0 });
+    }
+    S.editions = list;
+
+    /* Compute recent window: last RECENT_DAYS calendar days from newest edition */
+    var maxDay = list.length ? list[0].dayNum : 0;
+    var recent = new Set();
+    list.forEach(function (ed) {
+      if (ed.slug !== "library" && maxDay && ed.dayNum >= maxDay - RECENT_DAYS) recent.add(ed.slug);
+    });
+    S.recentSlugs = recent;
+
+    /* Sort pieces newest edition first, then sort_order asc */
+    var edRank = {};
+    list.forEach(function (ed, i) { edRank[ed.slug] = i; });
+    pieces.sort(function (a, b) {
+      var ra = edRank[slugOf(a)]; if (ra == null) ra = 9999;
+      var rb = edRank[slugOf(b)]; if (rb == null) rb = 9999;
+      if (ra !== rb) return ra - rb;
+      return (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+    });
+  }
+
+  function outstandingInRecent() {
+    var recentItems = S.pieces.filter(function (p) {
+      return statusOf(p.code) === "none" && S.recentSlugs.has(slugOf(p));
+    });
+    if (recentItems.length) return recentItems;
+    /* Fallback: if recent 7d is empty, surface the 3 most recent editions that still have outstanding items */
+    var fallbackSlugs = new Set();
+    for (var i = 0; i < S.pieces.length && fallbackSlugs.size < 3; i++) {
+      if (statusOf(S.pieces[i].code) === "none") fallbackSlugs.add(slugOf(S.pieces[i]));
+    }
+    if (!fallbackSlugs.size) return [];
+    return S.pieces.filter(function (p) { return statusOf(p.code) === "none" && fallbackSlugs.has(slugOf(p)); });
+  }
+
+  function computeQueue() {
+    if (S.mode === "day") {
+      return S.pieces.filter(function (p) { return slugOf(p) === S.daySlug; });
+    }
+    if (S.statusFilter === "outstanding") {
+      if (S.scope === "recent") return outstandingInRecent();
+      return S.pieces.filter(function (p) { return statusOf(p.code) === "none"; });
+    }
+    if (S.statusFilter === "skipped") {
+      return S.pieces.filter(function (p) { return statusOf(p.code) === "skipped"; });
+    }
+    if (S.statusFilter === "hearted") {
+      return S.pieces.filter(function (p) { return S.liked.has(p.code); });
+    }
+    if (S.statusFilter === "site") {
+      return S.pieces.filter(function (p) { return S.adopted.has(p.code); });
+    }
+    return S.pieces.slice();
+  }
+
+  function paintCounts() {
+    var allOut = 0, recentOut = 0, skipN = 0, heartN = 0, siteN = 0;
+    var recentSet = S.recentSlugs;
+    S.pieces.forEach(function (p) {
+      var st = statusOf(p.code);
+      if (st === "none") {
+        allOut++;
+        if (recentSet.has(slugOf(p))) recentOut++;
+      } else if (st === "skipped") skipN++;
+      if (S.liked.has(p.code)) heartN++;
+      if (S.adopted.has(p.code)) siteN++;
+    });
+    var setC = function (k, v) {
+      var n = document.querySelector('[data-count="' + k + '"]');
+      if (n) n.textContent = String(v);
+    };
+    setC("outstanding", S.scope === "recent" ? (recentOut || outstandingInRecent().length) : allOut);
+    setC("skipped", skipN);
+    setC("hearted", heartN);
+    setC("site", siteN);
+
+    var recBtn = document.querySelector('.rv-scope-btn[data-scope="recent"]');
+    var allBtn = document.querySelector('.rv-scope-btn[data-scope="all"]');
+    if (recBtn) recBtn.textContent = "Recent (" + recentOut + ")";
+    if (allBtn) allBtn.textContent = "All time (" + allOut + ")";
+
+    /* Refresh day select counts */
+    var sel = $("rv-day-select");
+    if (sel && S.editions.length) {
+      var counts = {};
+      var done = {};
+      S.pieces.forEach(function (p) {
+        var s = slugOf(p);
+        counts[s] = (counts[s] || 0) + 1;
+        if (statusOf(p.code) !== "none") done[s] = (done[s] || 0) + 1;
+      });
+      if (sel.options.length !== S.editions.length) {
+        sel.innerHTML = "";
+        S.editions.forEach(function (ed) {
+          var opt = document.createElement("option");
+          opt.value = ed.slug;
+          sel.appendChild(opt);
+        });
+      }
+      S.editions.forEach(function (ed, i) {
+        var tot = counts[ed.slug] || 0;
+        var d = done[ed.slug] || 0;
+        var opt = sel.options[i];
+        if (opt) opt.textContent = ed.label + "  (" + d + "/" + tot + ")";
+      });
+      if (S.daySlug) sel.value = S.daySlug;
+    }
+
+    paintOutstandingDayChips();
+  }
+
+  function paintOutstandingDayChips() {
+    var wrap = $("rv-day-chips");
+    if (!wrap) return;
+    var show = S.mode === "status" && S.statusFilter === "outstanding";
+    wrap.hidden = !show;
+    if (!show) return;
+
+    var byDay = {};
+    var order = [];
+    S.pieces.forEach(function (p) {
+      if (statusOf(p.code) !== "none") return;
+      var s = slugOf(p);
+      if (S.scope === "recent" && !S.recentSlugs.has(s)) return;
+      if (!byDay[s]) { byDay[s] = 0; order.push(s); }
+      byDay[s]++;
+    });
+    if (!order.length) { wrap.hidden = true; return; }
+    wrap.innerHTML = order.slice(0, 10).map(function (slug) {
+      return '<button type="button" class="rv-day-chip" data-jump-day="' + escapeHtml(slug) + '">' +
+        '<span>' + escapeHtml(editionLabel(slug, S.reportMap)) + '</span>' +
+        '<span class="rv-day-chip-n">' + byDay[slug] + '</span>' +
+      '</button>';
+    }).join("");
+    wrap.querySelectorAll("[data-jump-day]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var slug = b.getAttribute("data-jump-day");
+        /* Jump to the first card of this day in the current queue, or switch to By day */
+        var idx = S.queue.findIndex(function (p) { return slugOf(p) === slug; });
+        if (idx !== -1) jumpTo(idx);
+        else { S.mode = "day"; S.daySlug = slug; rebuildQueue(true); }
+      });
+    });
+    highlightActiveDayChip();
+  }
+
+  function highlightActiveDayChip() {
+    var wrap = $("rv-day-chips");
+    if (!wrap || wrap.hidden) return;
+    var piece = S.queue[S.index];
+    var activeSlug = piece ? slugOf(piece) : "";
+    wrap.querySelectorAll("[data-jump-day]").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-jump-day") === activeSlug);
+    });
+  }
+
+  function syncUrl() {
+    if (!history.replaceState) return;
+    var params = new URLSearchParams();
+    if (S.mode === "day" && S.daySlug) {
+      params.set("day", S.daySlug);
+    } else {
+      params.set("status", S.statusFilter);
+      if (S.statusFilter === "outstanding" && S.scope === "all") params.set("scope", "all");
+    }
+    var qs = params.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+  }
+
+  function syncControlUI() {
+    document.querySelectorAll(".rv-seg-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.mode === S.mode ? "true" : "false");
+    });
+    var pills = $("rv-status-pills");
+    var scope = $("rv-scope");
+    var dayWrap = $("rv-day-wrap");
+    if (pills) pills.hidden = S.mode !== "status";
+    if (scope) scope.hidden = !(S.mode === "status" && S.statusFilter === "outstanding");
+    if (dayWrap) dayWrap.hidden = S.mode !== "day";
+
+    document.querySelectorAll(".rv-pill").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.status === S.statusFilter ? "true" : "false");
+    });
+    document.querySelectorAll(".rv-scope-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.scope === S.scope ? "true" : "false");
+    });
+    paintCounts();
+  }
+
+  function rebuildQueue(resetIndex) {
+    if (S.exit && !S.exit.done) S.exit.finish();
+    S.queue = computeQueue();
+    if (resetIndex) S.index = 0;
+    else S.index = clamp(S.index, 0, S.queue.length);
+    syncControlUI();
+    syncUrl();
+    renderHistoryStrip();
+    renderStack();
+    focusTop();
+  }
+
+  /* ---- index-driven UI (D1221-I1) --------------------------------------------------------- */
+  function renderHistoryStrip() {
+    var box = $("rv-history");
+    if (!box) return;
+    var total = S.queue.length;
+    box.innerHTML = "";
+    if (!total) return;
+    /* Cap visible interactive segments for huge queues while keeping a scrubbable window */
+    var maxDots = 40;
+    if (total <= maxDots) {
+      S.queue.forEach(function (p, i) {
+        var dot = el("button", "rv-dot");
+        dot.type = "button";
+        dot.dataset.idx = String(i);
+        dot.dataset.code = p.code;
+        dot.dataset.st = statusOf(p.code);
+        dot.setAttribute("aria-label", "Card " + (i + 1) + ": " + p.title);
+        dot.addEventListener("click", function () { jumpTo(i); });
+        box.appendChild(dot);
+      });
+    } else {
+      var track = el("div", "rv-track");
+      var fill = el("span", "rv-track-fill");
+      track.appendChild(fill);
+      track.addEventListener("click", function (ev) {
+        var rect = track.getBoundingClientRect();
+        var ratio = clamp((ev.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+        jumpTo(Math.min(total - 1, Math.floor(ratio * total)));
+      });
+      box.appendChild(track);
+    }
+    syncFromIndex();
+  }
+
+  function syncFromIndex() {
+    var total = S.queue.length;
+    var done = S.index >= total;
+    var shown = total ? Math.min(S.index + 1, total) : 0;
+    var prog = $("rv-progress");
+    if (prog) prog.textContent = total ? shown + " / " + total : "0 / 0";
+
+    var edPill = $("rv-edition-pill");
+    var piece = S.queue[S.index];
+    if (edPill) {
+      if (piece) {
+        edPill.textContent = editionLabel(slugOf(piece), S.reportMap);
+        edPill.hidden = false;
+      } else {
+        edPill.hidden = true;
+      }
+    }
+
+    var box = $("rv-history");
+    if (box) {
+      var dots = box.querySelectorAll(".rv-dot");
+      if (dots.length) {
+        dots.forEach(function (d, i) {
+          var p = S.queue[i];
+          if (p) d.dataset.st = statusOf(p.code);
+          d.classList.toggle("is-current", i === S.index);
+          d.classList.toggle("is-past", i < S.index);
+        });
+      } else {
+        var fill = box.querySelector(".rv-track-fill");
+        if (fill) fill.style.transform = "scaleX(" + (total ? Math.min(total, S.index + 1) / total : 0).toFixed(4) + ")";
+      }
+    }
+
+    /* Highlight active edition in day-chips & select directly from index */
+    highlightActiveDayChip();
+
+    var app = $("rv-app");
+    if (app) {
+      app.classList.toggle("is-done", done);
+      app.querySelectorAll(".sw-act").forEach(function (b) {
+        var a = b.dataset.act;
+        if (a === "prev") b.disabled = S.index <= 0;
+        else if (a === "undo") b.disabled = !S.undoStack.length;
+        else b.disabled = done;
+      });
+    }
+
+    var hint = $("rv-keys-hint");
+    if (hint) {
+      var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      hint.textContent = fine
+        ? "← Skip/Next · → Heart · ↑ For site · ↓ Previous · Space Flip · 0–3 Status · ⌘Z Undo"
+        : "← Skip · → Heart · ↑ For site · ↓ Back · Long pull ↓ Undo · Tap Flip";
+    }
+  }
+
+  /* ---- cards ------------------------------------------------------------------------------ */
+  function backBodyHtml(piece) {
+    var parts = [];
+    if (piece.thumb) {
+      var alt = (piece.media && piece.media.alt) || piece.title || "";
+      parts.push('<figure class="rv-back-fig"><img src="' + escapeHtml(piece.thumb) + '" alt="' + escapeHtml(alt) + '" loading="eager" decoding="async"></figure>');
+    }
+    parts.push('<h3 class="rv-back-title">' + escapeHtml(piece.title) + '</h3>');
+
+    var meta = [];
+    if (piece.props && piece.props.author) meta.push(escapeHtml(piece.props.author));
+    else if (piece.creator) meta.push("@" + escapeHtml(piece.creator));
+    if (piece.props && piece.props.date) meta.push(escapeHtml(piece.props.date));
+    if (piece.props && piece.props.engagement) meta.push(escapeHtml(piece.props.engagement));
+    if (meta.length) parts.push('<p class="rv-back-meta">' + meta.join(" · ") + '</p>');
+
+    if (piece.takeaway) {
+      parts.push('<div class="takeaway"><strong>What you learn</strong> ' + escapeHtml(piece.takeaway) + '</div>');
+    }
+    (piece.summary || []).forEach(function (para) {
+      parts.push('<p class="rv-back-p">' + escapeHtml(para) + '</p>');
+    });
+
+    var links = [];
+    if (piece.url) links.push({ href: piece.url, label: "Open on X" });
+    (piece.links || []).forEach(function (l) {
+      if (l && l.url && l.url !== piece.url) links.push({ href: l.url, label: l.label || l.title || l.url });
+    });
+    if (piece.repo) links.push({ href: piece.repo, label: "GitHub repo" });
+    if (piece.guide) links.push({ href: piece.guide, label: "Implementation guide" });
+    if (piece.appearance && piece.appearance.href) {
+      links.push({ href: piece.appearance.href, label: "Open in edition" });
+    }
+    if (links.length) {
+      parts.push('<div class="rv-back-links">' + links.map(function (l) {
+        var ext = /^https?:/i.test(l.href);
+        return '<a class="pill-link rv-back-link" href="' + escapeHtml(l.href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' +
+          '<span>' + escapeHtml(l.label) + '</span>' + (ext ? ICON.ext : '') + '</a>';
+      }).join("") + '</div>');
+    }
+    return parts.join("");
+  }
+
+  function cardFor(piece, depth) {
+    var card = el("article", "sw-card rv-card");
+    card.dataset.code = piece.code;
+    card.dataset.depth = String(depth);
+
+    var ratio = piece.media && piece.media.width && piece.media.height
+      ? Number(piece.media.width) / Number(piece.media.height) : 0;
+    var media = piece.thumb
+      ? '<div class="sw-media' + (ratio && ratio < 1.15 ? " is-tall" : "") + '"><img src="' + escapeHtml(piece.thumb) + '" alt="" decoding="async" draggable="false"></div>'
+      : '<div class="sw-media sw-media-empty" aria-hidden="true"></div>';
+
+    var author = handleOf((piece.props && piece.props.author) || (piece.creator ? "@" + piece.creator : ""));
+    var excerpt = piece.takeaway || (piece.summary && piece.summary[0]) || "";
+    var edLab = editionLabel(slugOf(piece), S.reportMap);
+
+    var front =
+      '<div class="sw-face sw-front">' +
+        media +
+        '<div class="sw-body">' +
+          '<p class="sw-meta">' +
+            '<span class="sw-sec">' + escapeHtml(edLab) + '</span>' +
+            (piece.section ? '<span class="sw-sec rv-sec-sub">' + escapeHtml(piece.section) + '</span>' : '') +
+            (author ? '<span class="sw-author">' + escapeHtml(author) + '</span>' : '') +
+          '</p>' +
+          '<h3 class="sw-title">' + escapeHtml(piece.title) + '</h3>' +
+          (excerpt ? '<p class="sw-excerpt">' + escapeHtml(excerpt) + '</p>' : '') +
+        '</div>' +
+        '<div class="sw-foot">' +
+          '<span class="sw-state" hidden></span>' +
+          '<span class="sw-flip-hint" aria-hidden="true">' + ICON.flip + '</span>' +
+        '</div>' +
+        '<div class="sw-stamps" aria-hidden="true">' +
+          '<span class="sw-stamp sw-stamp-next">Skip</span>' +
+          '<span class="sw-stamp sw-stamp-heart">' + ICON.heart + 'Heart</span>' +
+          '<span class="sw-stamp sw-stamp-site">' + ICON.site + 'For site</span>' +
+          '<span class="sw-stamp rv-stamp-prev">' + ICON.prev + 'Previous</span>' +
+          '<span class="sw-stamp rv-stamp-undo">' + ICON.undo + 'Undo</span>' +
+        '</div>' +
+      '</div>';
+
+    var back =
+      '<div class="sw-face sw-back" aria-hidden="true">' +
+        '<div class="sw-back-bar">' +
+          '<span class="sw-back-id"><span class="sw-code">' + escapeHtml(piece.code) + '</span>' +
+            '<span class="sw-sec">' + escapeHtml(edLab) + '</span></span>' +
+          '<button type="button" class="sw-pill sw-flipback" tabindex="-1">' + ICON.flip + '<span>Flip back</span></button>' +
+        '</div>' +
+        '<div class="rv-status-row" role="group" aria-label="Piece status">' +
+          '<button type="button" class="rv-st-btn" data-set-st="none" data-key="0">None</button>' +
+          '<button type="button" class="rv-st-btn" data-set-st="skipped" data-key="1">Skipped</button>' +
+          '<button type="button" class="rv-st-btn" data-set-st="hearted" data-key="2">Hearted</button>' +
+          '<button type="button" class="rv-st-btn" data-set-st="site" data-key="3">For site</button>' +
+        '</div>' +
+        '<div class="sw-back-scroll">' + backBodyHtml(piece) + '</div>' +
+        '<p class="sw-back-hint" aria-hidden="true">Swipe sideways or pull down to flip back</p>' +
+      '</div>';
+
+    card.innerHTML = '<div class="sw-flip-stage"><div class="sw-flip">' + front + back + '</div></div>';
+    paintCardState(card, piece.code);
+    return card;
+  }
+
+  function paintCardState(card, code) {
+    var st = statusOf(code);
+    card.dataset.status = st;
+    card.classList.toggle("is-liked", st === "hearted" || st === "site");
+    card.classList.toggle("is-adopted", st === "site");
+    card.classList.toggle("is-skipped", st === "skipped");
+
+    var badge = card.querySelector(".sw-state");
+    if (badge) {
+      badge.textContent = st === "none" ? "" : STATUS_LABEL[st];
+      badge.hidden = st === "none";
+    }
+    var nextStamp = card.querySelector(".sw-stamp-next");
+    if (nextStamp) {
+      nextStamp.textContent = st === "none" ? "Skip" : "Next";
+    }
+    card.querySelectorAll(".rv-st-btn").forEach(function (b) {
+      var active = b.dataset.setSt === st;
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+      b.classList.toggle("is-active", active);
+    });
+  }
+
+  function paintCardStates(code) {
+    S.cards.forEach(function (c) { if (c && c.dataset.code === code) paintCardState(c, code); });
+  }
+
+  function depthStyle(card, depth, t) {
+    var d = Math.max(0, depth - t);
+    var scale = 1 - 0.045 * d;
+    var y = 13 * d;
+    var op = d <= 2.2 ? 1 : 0;
+    card.style.transform = "translate3d(0," + y.toFixed(2) + "px,0) scale(" + scale.toFixed(4) + ")";
+    card.style.opacity = op.toFixed(3);
+    card.style.zIndex = String(10 - depth);
+    card.style.setProperty("--depth", d.toFixed(3));
+  }
+
+  function renderStack(enterFrom) {
+    var stage = $("rv-stage");
+    if (!stage) return;
+    setFlipped(false, true);
+    Array.prototype.slice.call(stage.querySelectorAll(".sw-card, .sw-summary")).forEach(function (n) { n.remove(); });
+    S.cards = [];
+    syncFromIndex();
+
+    var total = S.queue.length;
+    if (!total) { renderEmpty(stage); return; }
+    if (S.index >= total) { renderSummary(stage); return; }
+
+    for (var depth = 2; depth >= 0; depth--) {
+      var piece = S.queue[S.index + depth];
+      if (!piece) continue;
+      var card = cardFor(piece, depth);
+      stage.appendChild(card);
+      depthStyle(card, depth, 0);
+      card.classList.toggle("is-top", depth === 0);
+      card.setAttribute("aria-hidden", depth === 0 ? "false" : "true");
+      if (depth === 0) {
+        card.tabIndex = 0;
+        bindDrag(card);
+        bindBack(card);
+      }
+      S.cards[depth] = card;
+    }
+
+    if (enterFrom && S.cards[0] && !reduce.matches) {
+      var top = S.cards[0];
+      top.style.transition = "none";
+      top.style.transform = enterFrom;
+      top.style.opacity = "0.25";
+      void top.offsetWidth;
+      top.style.transition = "";
+      top.classList.add("is-returning");
+      top.style.transform = "translate3d(0,0,0) rotate(0deg)";
+      top.style.opacity = "1";
+      setTimeout(function () { top.classList.remove("is-returning"); }, 480);
+    }
+  }
+
+  function renderEmpty(stage) {
+    var title = S.mode === "status" && S.statusFilter === "outstanding"
+      ? "All caught up"
+      : "No pieces in this view";
+    var sub = S.mode === "status" && S.statusFilter === "outstanding" && S.scope === "recent"
+      ? "Nothing outstanding in recent editions."
+      : "Try another status filter or pick an edition by day.";
+    var box = el("div", "sw-card sw-summary");
+    box.innerHTML =
+      '<div class="sw-summary-inner">' +
+        '<span class="sw-summary-mark" aria-hidden="true">' + ICON.check + '</span>' +
+        '<p class="sw-summary-kicker">' + (S.mode === "day" ? escapeHtml(editionLabel(S.daySlug, S.reportMap)) : escapeHtml(S.statusFilter)) + '</p>' +
+        '<h3 class="sw-summary-title">' + title + '</h3>' +
+        '<p class="rv-empty-sub">' + sub + '</p>' +
+        '<div class="sw-summary-actions">' +
+          (S.mode === "status" && S.statusFilter === "outstanding" && S.scope === "recent"
+            ? '<button type="button" class="sw-pill sw-pill-strong" data-empty="all">Check all time</button>' : '') +
+          '<button type="button" class="sw-pill" data-empty="day">Browse by day</button>' +
+          '<a class="sw-pill" href="/#reports">Back to reports</a>' +
+        '</div>' +
+      '</div>';
+    var allBtn = box.querySelector('[data-empty="all"]');
+    if (allBtn) allBtn.addEventListener("click", function () { S.scope = "all"; rebuildQueue(true); });
+    var dayBtn = box.querySelector('[data-empty="day"]');
+    if (dayBtn) dayBtn.addEventListener("click", function () {
+      S.mode = "day";
+      if (!S.daySlug && S.editions.length) S.daySlug = S.editions[0].slug;
+      rebuildQueue(true);
+    });
+    stage.appendChild(box);
+  }
+
+  function renderSummary(stage) {
+    var hearted = 0, site = 0, skipped = 0, none = 0;
+    S.queue.forEach(function (p) {
+      var st = statusOf(p.code);
+      if (st === "site") { site++; hearted++; }
+      else if (st === "hearted") hearted++;
+      else if (st === "skipped") skipped++;
+      else none++;
+    });
+    var box = el("div", "sw-card sw-summary");
+    box.innerHTML =
+      '<div class="sw-summary-inner">' +
+        '<span class="sw-summary-mark" aria-hidden="true">' + ICON.check + '</span>' +
+        '<p class="sw-summary-kicker">Queue complete</p>' +
+        '<h3 class="sw-summary-title">' + S.queue.length + ' pieces reviewed</h3>' +
+        '<dl class="sw-tally">' +
+          '<div class="sw-tally-heart"><dt>Hearted</dt><dd>' + hearted + '</dd></div>' +
+          '<div class="sw-tally-site"><dt>For site</dt><dd>' + site + '</dd></div>' +
+          '<div class="sw-tally-skip"><dt>Skipped</dt><dd>' + skipped + '</dd></div>' +
+        '</dl>' +
+        '<div class="sw-summary-actions">' +
+          '<button type="button" class="sw-pill sw-pill-strong" data-sum="refresh">Refresh queue</button>' +
+          '<button type="button" class="sw-pill" data-sum="prev">' + ICON.prev + '<span>Previous card</span></button>' +
+          (S.undoStack.length ? '<button type="button" class="sw-pill" data-sum="undo">' + ICON.undo + '<span>Undo last</span></button>' : '') +
+        '</div>' +
+      '</div>';
+    box.querySelector('[data-sum="refresh"]').addEventListener("click", function () { rebuildQueue(true); });
+    box.querySelector('[data-sum="prev"]').addEventListener("click", goPrev);
+    var u = box.querySelector('[data-sum="undo"]');
+    if (u) u.addEventListener("click", undoLast);
+    stage.appendChild(box);
+  }
+
+  function focusTop() {
+    var t = S.cards[0];
+    if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  /* ---- flip ------------------------------------------------------------------------------- */
+  function flipEl(card) { return card && card.querySelector(".sw-flip"); }
+
+  function healFlip(card) {
+    clearTimeout(S.flipHeal); S.flipHeal = 0;
+    if (!card) return;
+    var f = flipEl(card);
+    if (!f) return;
+    f.classList.remove("is-turning");
+    f.style.transition = "";
+    f.style.transform = "";
+  }
+
+  function setFlipped(on, instant) {
+    var card = S.cards[0];
+    S.flipped = !!on;
+    var app = $("rv-app");
+    if (app) app.classList.toggle("is-flipped", S.flipped);
+    if (!card) return;
+    var f = flipEl(card);
+    if (instant && f) { f.style.transition = "none"; }
+    card.classList.toggle("is-flipped", S.flipped);
+    var front = card.querySelector(".sw-front");
+    var back = card.querySelector(".sw-back");
+    if (front) front.setAttribute("aria-hidden", S.flipped ? "true" : "false");
+    if (back) {
+      back.setAttribute("aria-hidden", S.flipped ? "false" : "true");
+      var fb = back.querySelector(".sw-flipback");
+      if (fb) fb.tabIndex = S.flipped ? 0 : -1;
+    }
+    if (instant && f) { void f.offsetWidth; f.style.transition = ""; }
+  }
+
+  function flipToBack() {
+    if (S.busy || S.flipped || S.index >= S.queue.length) return;
+    var card = S.cards[0];
+    if (!card) return;
+    healFlip(card);
+    setFlipped(true, false);
+    vibrate(6);
+    var sc = card.querySelector(".sw-back-scroll");
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function flipBack() {
+    if (S.busy || !S.flipped) return;
+    var card = S.cards[0];
+    healFlip(card);
+    setFlipped(false, false);
+    vibrate(5);
+    focusTop();
+  }
+
+  function toggleFlip() { if (S.flipped) flipBack(); else flipToBack(); }
+
+  function bindBack(card) {
+    var back = card.querySelector(".sw-back");
+    var scroll = card.querySelector(".sw-back-scroll");
+    var flipBtn = back && back.querySelector(".sw-flipback");
+    if (flipBtn) flipBtn.addEventListener("click", function (ev) { ev.stopPropagation(); flipBack(); });
+
+    /* Status row on back face: set or clear status while keeping card in place */
+    back.querySelectorAll(".rv-st-btn").forEach(function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var next = btn.dataset.setSt;
+        setCardStatusInPlace(card.dataset.code, next);
+      });
+    });
+
+    /* Sideways drag or pull-down at scroll top flips back */
+    var pid = null, sx = 0, sy = 0, axis = null, fromTop = false, lastX = 0, lastY = 0, t0 = 0;
+    back.addEventListener("pointerdown", function (ev) {
+      if (!S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      if (ev.target && ev.target.closest("button, a")) return;
+      pid = ev.pointerId; sx = lastX = ev.clientX; sy = lastY = ev.clientY;
+      axis = null; fromTop = scroll ? scroll.scrollTop <= 1 : true; t0 = performance.now();
+    });
+    back.addEventListener("pointermove", function (ev) {
+      if (pid === null || ev.pointerId !== pid) return;
+      var dx = ev.clientX - sx, dy = ev.clientY - sy;
+      lastX = ev.clientX; lastY = ev.clientY;
+      if (!axis) {
+        if (Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy) * 1.2) axis = "x";
+        else if (dy > SLOP && fromTop && scroll && scroll.scrollTop <= 1 && dy > Math.abs(dx) * 1.2) axis = "y";
+      }
+      if (axis === "x") {
+        var f = flipEl(card);
+        if (f) {
+          f.classList.add("is-turning");
+          var deg = 180 - clamp(Math.abs(dx) / 2.2, 0, 110);
+          f.style.transition = "none";
+          f.style.transform = "rotateY(" + deg.toFixed(1) + "deg)";
+        }
+      }
+    });
+    function endBack(ev, cancelled) {
+      if (pid === null || (ev && ev.pointerId !== pid)) return;
+      pid = null;
+      var dx = lastX - sx, dy = lastY - sy;
+      var dt = Math.max(1, performance.now() - t0);
+      var f = flipEl(card);
+      if (f) { f.classList.remove("is-turning"); f.style.transition = ""; f.style.transform = ""; }
+      if (!cancelled) {
+        if (axis === "x" && (Math.abs(dx) > FLIP_BACK_X || Math.abs(dx) / dt > FLICK)) { flipBack(); return; }
+        if (axis === "y" && (dy > FLIP_BACK_Y || dy / dt > FLICK)) { flipBack(); return; }
+      }
+      axis = null;
+    }
+    back.addEventListener("pointerup", function (ev) { endBack(ev, false); });
+    back.addEventListener("pointercancel", function (ev) { endBack(ev, true); });
+
+    /* Touch pull-down fallback at scroll top */
+    var tPull = false, tSX = 0, tSY = 0, tLastY = 0;
+    back.addEventListener("touchstart", function (ev) {
+      if (!S.flipped || ev.touches.length !== 1) return;
+      if (ev.target && ev.target.closest("button, a")) return;
+      tSX = ev.touches[0].clientX; tSY = tLastY = ev.touches[0].clientY;
+      tPull = scroll ? scroll.scrollTop <= 1 : true;
+    }, { passive: true });
+    back.addEventListener("touchmove", function (ev) {
+      if (!tPull || ev.touches.length !== 1) return;
+      tLastY = ev.touches[0].clientY;
+      if (Math.abs(ev.touches[0].clientX - tSX) > Math.abs(tLastY - tSY)) tPull = false;
+    }, { passive: true });
+    back.addEventListener("touchend", function () {
+      if (tPull && tLastY - tSY > FLIP_BACK_Y) flipBack();
+      tPull = false;
+    }, { passive: true });
+  }
+
+  /* ---- actions ---------------------------------------------------------------------------- */
+  function current() { return S.queue[S.index]; }
+
+  function announce(msg) {
+    var live = $("rv-live");
+    if (live) live.textContent = msg;
+  }
+
+  function setCardStatusInPlace(code, target) {
+    var prev = statusOf(code);
+    if (prev === target) return;
+    S.undoStack.push({ code: code, prev: prev, next: target });
+    S.sessionChanges++;
+    vibrate(target === "site" ? [10, 26, 12] : 8);
+    persistStatus(code, prev, target);
+    var label = target === "none" ? "Cleared status" : "Marked " + STATUS_LABEL[target];
+    showToast(label + " · " + code, { canUndo: true });
+    announce(label + " on " + code);
+  }
+
+  function jumpTo(targetIndex) {
+    if (S.busy) return;
+    var next = clamp(targetIndex, 0, Math.max(0, S.queue.length - 1));
+    if (next === S.index && S.cards[0]) return;
+    var dir = next < S.index ? "translate3d(0, -45%, 0)" : "translate3d(0, 28%, 0)";
+    S.index = next;
+    renderStack(dir);
+    focusTop();
+  }
+
+  function goPrev() {
+    if (S.exit && !S.exit.done) S.exit.finish();
+    if (S.busy || S.flipped) return;
+    if (S.index <= 0) {
+      showToast("At the first card", { canUndo: false });
+      return;
+    }
+    S.index--;
+    vibrate(6);
+    renderStack("translate3d(0, -48%, 0)");
+    focusTop();
+    var p = current();
+    if (p) announce("Previous card: " + p.title);
+  }
+
+  function undoLast() {
+    if (S.exit && !S.exit.done) S.exit.finish();
+    if (S.busy) return;
+    if (!S.undoStack.length) {
+      showToast("Nothing to undo", { canUndo: false });
+      return;
+    }
+    var entry = S.undoStack.pop();
+    vibrate([8, 22, 10]);
+    persistStatus(entry.code, entry.next, entry.prev);
+    var idx = S.queue.findIndex(function (p) { return p.code === entry.code; });
+    if (idx !== -1 && !S.flipped) {
+      S.index = idx;
+      renderStack("translate3d(0, -42%, 0)");
+      focusTop();
+    } else {
+      syncFromIndex();
+    }
+    showToast("Undid " + STATUS_LABEL[entry.next] + " → " + STATUS_LABEL[entry.prev] + " (" + entry.code + ")", { canUndo: S.undoStack.length > 0 });
+    announce("Undid change on " + entry.code);
+  }
+
+  function flyVector(action, release) {
+    var w = window.innerWidth, h = window.innerHeight;
+    var vx = release ? release.vx : 0, vy = release ? release.vy : 0;
+    if (action === "left") return { x: -(w + 180), y: (release ? release.dy : 0) + vy * 120, r: -20 };
+    if (action === "right") return { x: w + 180, y: (release ? release.dy : 0) + vy * 120, r: 20 };
+    return { x: (release ? release.dx : 0) + vx * 120, y: -(h + 160), r: release ? clamp(release.dx * 0.04, -10, 10) : 0 };
+  }
+
+  function commitSwipe(action, release) {
+    if (S.busy || S.flipped) return;
+    var piece = current();
+    if (!piece) return;
+
+    var prev = statusOf(piece.code);
+    var target = prev;
+    if (action === "left") {
+      /* Only mark Skipped if piece has no status; preserve Hearted / For site */
+      if (prev === "none") target = "skipped";
+    } else if (action === "right") {
+      if (prev !== "hearted" && prev !== "site") target = "hearted";
+    } else if (action === "up") {
+      if (prev !== "site") target = "site";
+    }
+
+    if (target !== prev) {
+      S.undoStack.push({ code: piece.code, prev: prev, next: target });
+      S.sessionChanges++;
+      persistStatus(piece.code, prev, target);
+      showToast(STATUS_LABEL[target] + " · " + piece.code, { canUndo: true });
+      announce(STATUS_LABEL[target] + " " + piece.title);
+    } else {
+      announce("Next: " + piece.title);
+    }
+    vibrate(action === "up" ? [10, 28, 14] : action === "right" ? 12 : 6);
+
+    var top = S.cards[0];
+    var v = flyVector(action, release);
+    S.index++;
+    S.busy = true;
+    var exit = { node: top, anim: null, timer: 0, done: false };
+    var finish = function () {
+      if (exit.done) return;
+      exit.done = true;
+      clearTimeout(exit.timer);
+      if (exit.anim) { try { exit.anim.cancel(); } catch (e) {} }
+      if (top && top.parentNode) top.remove();
+      if (S.exit === exit) S.exit = null;
+      S.busy = false;
+      renderStack();
+      if (S.index < S.queue.length) focusTop();
+    };
+    exit.finish = finish;
+    if (!top || reduce.matches || !top.animate) { finish(); return; }
+    S.exit = exit;
+    for (var d = 1; d < S.cards.length; d++) {
+      if (!S.cards[d]) continue;
+      S.cards[d].classList.add("is-settling");
+      depthStyle(S.cards[d], d - 1, 0);
+    }
+    var from = getComputedStyle(top).transform;
+    if (!from || from === "none") from = "translate3d(0px, 0px, 0px)";
+    top.classList.remove("is-top", "is-dragging", "is-armed", "is-armed-undo");
+    top.classList.add("is-exiting");
+    top.style.transition = "none";
+    top.style.zIndex = "40";
+    top.style.pointerEvents = "none";
+    top.setAttribute("aria-hidden", "true");
+    var to = "translate3d(" + v.x.toFixed(1) + "px," + v.y.toFixed(1) + "px,0) rotate(" + v.r.toFixed(2) + "deg)";
+    exit.anim = top.animate([
+      { transform: from, opacity: 1, offset: 0 },
+      { opacity: 1, offset: 0.65 },
+      { transform: to, opacity: 0, offset: 1 }
+    ], { duration: FLY_MS, easing: "cubic-bezier(0.22, 0.68, 0.3, 1)", fill: "forwards" });
+    exit.anim.onfinish = finish;
+    exit.timer = setTimeout(finish, FLY_MS + 600);
+  }
+
+  /* ---- front drag ------------------------------------------------------------------------- */
+  function decide(dx, dy, vx, vy) {
+    var ax = Math.abs(dx), ay = Math.abs(dy);
+    var up = -dy, upV = -vy;
+    var down = dy, downV = vy;
+
+    /* Downward pull: tier 2 = Undo (longer pull), tier 1 = Previous card */
+    if (down > 0 && down >= ax * 0.85) {
+      if (down >= DIST_UNDO && S.undoStack.length > 0) return "undo";
+      if ((down > DIST_PREV || (downV > VEL && down > FLICK_MIN)) && S.index > 0) return "prev";
+      return null;
+    }
+    /* Upward pull: For site */
+    if (up > 0 && up >= ax * 0.8) {
+      if (up > DIST_UP || (upV > VEL && up > FLICK_MIN)) return "up";
+    }
+    /* Sideways: Right = Heart, Left = Skip/Next */
+    if (ax >= ay * 0.8) {
+      if (dx > DIST || (vx > VEL && dx > FLICK_MIN)) return "right";
+      if (dx < -DIST || (vx < -VEL && dx < -FLICK_MIN)) return "left";
+    }
+    return null;
+  }
+
+  function paintDrag(card, dx, dy) {
+    var rot = clamp(dx * 0.04, -12, 12);
+    var fx = dx * FOLLOW, fy = dy * FOLLOW;
+    /* Add gentle rubber resistance beyond DIST_UNDO on downward pull */
+    if (dy > DIST_UNDO) fy = DIST_UNDO * FOLLOW + (dy - DIST_UNDO) * 0.32;
+    card.style.transform = "translate3d(" + fx.toFixed(1) + "px," + fy.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)";
+
+    var ax = Math.abs(dx);
+    var pSite = dy < 0 && -dy >= ax * 0.8 ? clamp((-dy - 6) / (DIST_UP * 0.72), 0, 1.25) : 0;
+    var pHeart = dx > 0 && !pSite && !(dy > 0 && dy >= ax * 0.85) ? clamp(dx / DIST, 0, 1.25) : 0;
+    var pNext = dx < 0 && !pSite && !(dy > 0 && dy >= ax * 0.85) ? clamp(-dx / DIST, 0, 1.25) : 0;
+
+    var pPrev = 0, pUndo = 0;
+    if (dy > 0 && dy >= ax * 0.85) {
+      if (dy >= DIST_UNDO && S.undoStack.length > 0) {
+        pUndo = 1;
+        pPrev = 0;
+      } else if (S.index > 0) {
+        pPrev = clamp((dy - 8) / (DIST_PREV * 0.85), 0, 1.15);
+      } else if (S.undoStack.length > 0) {
+        pUndo = clamp((dy - 40) / (DIST_UNDO - 40), 0, 0.95);
+      }
+    }
+
+    card.style.setProperty("--p-heart", pHeart.toFixed(3));
+    card.style.setProperty("--p-next", pNext.toFixed(3));
+    card.style.setProperty("--p-site", pSite.toFixed(3));
+    card.style.setProperty("--p-prev", pPrev.toFixed(3));
+    card.style.setProperty("--p-undo", pUndo.toFixed(3));
+
+    var armedUndo = pUndo >= 1;
+    var armedMain = !armedUndo && (
+      (pSite > 0 && -dy > DIST_UP) ||
+      (pHeart > 0 && dx > DIST) ||
+      (pNext > 0 && -dx > DIST) ||
+      (pPrev > 0 && dy > DIST_PREV)
+    );
+    if (armedUndo && !card.classList.contains("is-armed-undo")) {
+      card.classList.add("is-armed-undo");
+      card.classList.remove("is-armed");
+      vibrate([10, 22, 12]);
+    } else if (!armedUndo && card.classList.contains("is-armed-undo")) {
+      card.classList.remove("is-armed-undo");
+    }
+    if (armedMain && !card.classList.contains("is-armed")) {
+      card.classList.add("is-armed");
+      vibrate(8);
+    } else if (!armedMain && card.classList.contains("is-armed")) {
+      card.classList.remove("is-armed");
+    }
+
+    var t = clamp(Math.max(pHeart, pNext, pSite), 0, 1);
+    for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) depthStyle(S.cards[d], d, t);
+  }
+
+  function clearDragPaint(card) {
+    card.style.setProperty("--p-heart", "0");
+    card.style.setProperty("--p-next", "0");
+    card.style.setProperty("--p-site", "0");
+    card.style.setProperty("--p-prev", "0");
+    card.style.setProperty("--p-undo", "0");
+    card.classList.remove("is-armed", "is-armed-undo");
+  }
+
+  function bindDrag(card) {
+    var pid = null, sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, samples = [], startT = 0;
+    card.addEventListener("pointerdown", function (ev) {
+      if (S.busy || S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; dx = 0; dy = 0; dragging = false;
+      startT = performance.now();
+      samples = [{ t: startT, x: sx, y: sy }];
+      try { card.setPointerCapture(pid); } catch (e) {}
+    });
+    card.addEventListener("pointermove", function (ev) {
+      if (pid === null || ev.pointerId !== pid) return;
+      dx = ev.clientX - sx; dy = ev.clientY - sy;
+      if (!dragging && dx * dx + dy * dy > SLOP * SLOP) {
+        dragging = true;
+        card.classList.add("is-dragging");
+        for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.add("is-following");
+      }
+      if (!dragging) return;
+      ev.preventDefault();
+      var now = performance.now();
+      samples.push({ t: now, x: ev.clientX, y: ev.clientY });
+      while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
+      paintDrag(card, dx, dy);
+    });
+    function release(ev, cancelled) {
+      if (pid === null || (ev && ev.pointerId !== pid)) return;
+      pid = null;
+      var wasDrag = dragging;
+      dragging = false;
+      card.classList.remove("is-dragging");
+      for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.remove("is-following");
+      if (!wasDrag) {
+        if (!cancelled && performance.now() - startT < 600) flipToBack();
+        return;
+      }
+      var a = samples[0], b = samples[samples.length - 1];
+      var dt = Math.max(1, b.t - a.t);
+      var vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+      var action = cancelled ? null : decide(dx, dy, vx, vy);
+      clearDragPaint(card);
+      if (action === "prev") { goPrev(); return; }
+      if (action === "undo") { undoLast(); return; }
+      if (action) { commitSwipe(action, { dx: dx, dy: dy, vx: vx, vy: vy }); return; }
+
+      for (var k = 1; k < S.cards.length; k++) if (S.cards[k]) depthStyle(S.cards[k], k, 0);
+      if (reduce.matches) card.style.transform = "translate3d(0,0,0)";
+      else {
+        card.classList.add("is-snapping");
+        card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+        setTimeout(function () { card.classList.remove("is-snapping"); }, 500);
+      }
+    }
+    card.addEventListener("pointerup", function (ev) { release(ev, false); });
+
+    /* Touch fallback for iOS pointer cancellation */
+    var touchHeld = false;
+    card.addEventListener("touchstart", function (ev) { if (ev.touches.length === 1) touchHeld = true; }, { passive: true });
+    card.addEventListener("touchmove", function (ev) {
+      if (!touchHeld || pid === null || ev.touches.length !== 1) return;
+      var t = ev.touches[0];
+      dx = t.clientX - sx; dy = t.clientY - sy;
+      if (!dragging && dx * dx + dy * dy > SLOP * SLOP) { dragging = true; card.classList.add("is-dragging"); }
+      if (!dragging) return;
+      ev.preventDefault();
+      var now = performance.now();
+      samples.push({ t: now, x: t.clientX, y: t.clientY });
+      while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
+      paintDrag(card, dx, dy);
+    }, { passive: false });
+    function touchFinish(cancelled) {
+      touchHeld = false;
+      if (pid === null) return;
+      release({ pointerId: pid }, cancelled);
+    }
+    card.addEventListener("touchend", function () { touchFinish(false); });
+    card.addEventListener("touchcancel", function () { touchFinish(true); });
+    card.addEventListener("pointercancel", function (ev) {
+      if (ev.pointerType === "touch" && touchHeld && pid !== null) return;
+      release(ev, true);
+    });
+    card.addEventListener("lostpointercapture", function (ev) {
+      if (ev.pointerType === "touch" && touchHeld && pid !== null) return;
+      release(ev, true);
+    });
+    card.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+  }
+
+  /* ---- keyboard --------------------------------------------------------------------------- */
+  document.addEventListener("keydown", function (ev) {
+    if (!S.owner) return;
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    var k = ev.key;
+    /* Cmd/Ctrl+Z for Undo */
+    if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && (k === "z" || k === "Z")) {
+      ev.preventDefault();
+      undoLast();
+      return;
+    }
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+
+    if (k === "Escape") {
+      ev.preventDefault();
+      if (S.flipped) flipBack();
+      else location.href = "/#reports";
+      return;
+    }
+    if (k === " " || k === "Spacebar" || k === "Enter") {
+      if (tag === "BUTTON" || tag === "A") return;
+      if (S.index >= S.queue.length) return;
+      ev.preventDefault();
+      toggleFlip();
+      return;
+    }
+    /* 0-3 set status in place (works on both front and back) */
+    if (k === "0" || k === "1" || k === "2" || k === "3") {
+      var p = current();
+      if (!p) return;
+      ev.preventDefault();
+      var map = { "0": "none", "1": "skipped", "2": "hearted", "3": "site" };
+      setCardStatusInPlace(p.code, map[k]);
+      return;
+    }
+    if (S.flipped) return;
+
+    if (k === "ArrowLeft") { ev.preventDefault(); commitSwipe("left", null); }
+    else if (k === "ArrowRight") { ev.preventDefault(); commitSwipe("right", null); }
+    else if (k === "ArrowUp") { ev.preventDefault(); commitSwipe("up", null); }
+    else if (k === "ArrowDown") { ev.preventDefault(); goPrev(); }
+    else if (k === "z" || k === "Z" || k === "Backspace") { ev.preventDefault(); undoLast(); }
+  });
+
+  /* ---- controls wiring -------------------------------------------------------------------- */
+  function bindControls() {
+    document.querySelectorAll(".rv-seg-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var next = b.dataset.mode;
+        if (next === S.mode) return;
+        S.mode = next;
+        if (S.mode === "day" && !S.daySlug && S.editions.length) S.daySlug = S.editions[0].slug;
+        rebuildQueue(true);
+      });
+    });
+    document.querySelectorAll(".rv-pill").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var next = b.dataset.status;
+        if (next === S.statusFilter) return;
+        S.statusFilter = next;
+        rebuildQueue(true);
+      });
+    });
+    document.querySelectorAll(".rv-scope-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var next = b.dataset.scope;
+        if (next === S.scope) return;
+        S.scope = next;
+        rebuildQueue(true);
+      });
+    });
+    var sel = $("rv-day-select");
+    if (sel) sel.addEventListener("change", function () {
+      S.daySlug = sel.value;
+      rebuildQueue(true);
+    });
+    document.querySelectorAll(".rv-dock [data-act]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var a = b.dataset.act;
+        if (a === "prev") goPrev();
+        else if (a === "undo") undoLast();
+        else if (a === "flipback") flipBack();
+        else commitSwipe(a, null);
+      });
+    });
+  }
+
+  /* ---- boot ------------------------------------------------------------------------------- */
+  function parseInitialRoute() {
+    var params = new URLSearchParams(location.search);
+    var day = (params.get("day") || "").trim();
+    var st = (params.get("status") || "").trim().toLowerCase();
+    var sc = (params.get("scope") || "").trim().toLowerCase();
+    if (day) {
+      S.mode = "day";
+      S.daySlug = day;
+    } else {
+      S.mode = "status";
+      if (["outstanding", "skipped", "hearted", "site"].indexOf(st) !== -1) S.statusFilter = st;
+      if (sc === "all") S.scope = "all";
+    }
+  }
+
+  function showGate() {
+    var loading = $("rv-loading");
+    var gate = $("rv-gate");
+    var app = $("rv-app");
+    if (loading) loading.hidden = true;
+    if (app) app.hidden = true;
+    if (gate) gate.hidden = false;
+  }
+
+  function boot() {
+    bindControls();
+    bindToast();
+    parseInitialRoute();
+
+    fetch("/api/review", { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : { owner: false }; })
+      .then(function (rev) {
+        if (!rev || !rev.owner) {
+          S.owner = false;
+          showGate();
+          return;
+        }
+        S.owner = true;
+        S.skipped = new Set(Array.isArray(rev.skipped) ? rev.skipped : []);
+        return Promise.all([
+          fetch("/api/pieces", { cache: "no-store" }).then(function (r) { return r.json(); }),
+          fetch("/api/adoptions", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { adopted: [] }; }),
+          fetch("/reports/index.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        ]).then(function (all) {
+          var piecesData = all[0] || {};
+          var adoptData = all[1] || {};
+          var reports = all[2] || [];
+          S.pieces = Array.isArray(piecesData.pieces) ? piecesData.pieces : [];
+          S.byCode = {};
+          S.liked = new Set();
+          S.pieces.forEach(function (p) {
+            S.byCode[p.code] = p;
+            if (p.liked) S.liked.add(p.code);
+          });
+          S.adopted = new Set(Array.isArray(adoptData.adopted) ? adoptData.adopted : []);
+          buildEditions(S.pieces, reports);
+
+          if (S.mode === "day") {
+            /* Match day slug cleanly even if someone passed date without -weekly or .html */
+            var clean = S.daySlug.replace(/\.html$/i, "");
+            var exists = S.editions.some(function (e) { return e.slug === clean; });
+            S.daySlug = exists ? clean : (S.editions[0] ? S.editions[0].slug : "");
+          } else if (!S.daySlug && S.editions.length) {
+            S.daySlug = S.editions[0].slug;
+          }
+
+          var loading = $("rv-loading");
+          var gate = $("rv-gate");
+          var app = $("rv-app");
+          if (loading) loading.hidden = true;
+          if (gate) gate.hidden = true;
+          if (app) app.hidden = false;
+
+          rebuildQueue(true);
+        });
+      })
+      .catch(function () {
+        showGate();
+      });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  window.ddReview = {
+    state: function () {
+      return {
+        owner: S.owner,
+        mode: S.mode,
+        statusFilter: S.statusFilter,
+        scope: S.scope,
+        daySlug: S.daySlug,
+        index: S.index,
+        total: S.queue.length,
+        flipped: S.flipped,
+        undoCount: S.undoStack.length,
+        currentCode: S.queue[S.index] ? S.queue[S.index].code : null,
+        currentStatus: S.queue[S.index] ? statusOf(S.queue[S.index].code) : null
+      };
+    },
+    flip: toggleFlip,
+    prev: goPrev,
+    undo: undoLast,
+    setStatus: setCardStatusInPlace,
+    commit: function (a) { commitSwipe(a, null); }
+  };
+})();

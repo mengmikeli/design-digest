@@ -22,6 +22,14 @@
   Cache-Control: public, max-age=3600
 /liquid.js
   Cache-Control: public, max-age=3600
+/swipe.js
+  Cache-Control: public, max-age=3600
+/review.js
+  Cache-Control: public, max-age=3600
+/review
+  Cache-Control: no-cache
+/review.html
+  Cache-Control: no-cache
 /llms.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300

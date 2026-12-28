@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 45  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 46  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
@@ -82,7 +82,7 @@ REPORT_ASSET = ("report.js", f'<script src="/report.js?v={ASSET_VERSION}" defer>
 def ensure_assets(text: str, is_report: bool = False) -> str:
     # bring existing asset tags to the current cache-bust version
     text = re.sub(
-        r"(/(?:theme\.css|halftone\.js|report\.js|glass\.js|liquid\.js|owner-key\.js))\?v=\d+",
+        r"(/(?:theme\.css|halftone\.js|report\.js|glass\.js|liquid\.js|owner-key\.js|review\.js|swipe\.js|link-previews\.json))\?v=\d+",
         lambda m: f"{m.group(1)}?v={ASSET_VERSION}",
         text,
     )
@@ -98,9 +98,31 @@ def ensure_assets(text: str, is_report: bool = False) -> str:
     return text
 
 
+
+REVIEW_TAB_SNIPPET = (
+    '        <a class="tab tab-review" href="/review" data-tab="review">\n'
+    '          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">'
+    '<rect x="7.5" y="3.5" width="12" height="15" rx="3" transform="rotate(8 13.5 11)"/>'
+    '<rect x="4" y="5.5" width="12" height="15" rx="3"/></svg>\n'
+    '          <span class="tab-label">Review</span>\n'
+    '        </a>'
+)
+
+
+def ensure_review_tab(text: str) -> str:
+    if 'data-tab="review"' in text:
+        return text
+    # Report pages: nav.tabs with <a class="tab" ... data-tab="liked">...</a>
+    m = re.search(r'(<a\s+class="tab"[^>]*data-tab="liked"[^>]*>.*?</a>)', text, re.S)
+    if m:
+        return text[:m.end(1)] + "\n" + REVIEW_TAB_SNIPPET + text[m.end(1):]
+    return text
+
+
 def scrub_html_file(path: Path) -> bool:
     raw = path.read_text(encoding="utf-8")
-    next_ = ensure_assets(scrub_text(raw), is_report=path.name != "index.html")
+    is_report = path.name not in ("index.html", "review.html")
+    next_ = ensure_review_tab(ensure_assets(scrub_text(raw), is_report=is_report))
     # index.html specific chrome
     if path.name == "index.html":
         next_ = re.sub(
@@ -116,7 +138,7 @@ def scrub_html_file(path: Path) -> bool:
             next_,
         )
     # report masthead: if we removed the tz span and left only one span, add edition date if missing
-    if path.name != "index.html":
+    if is_report:
         next_ = tidy_report_masthead(path, next_)
         next_ = tidy_report_footer(next_)
     if next_ != raw:

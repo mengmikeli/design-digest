@@ -51,7 +51,8 @@
     style.id = "dd-owner-style";
     style.textContent =
       "html.dd-no-owner button.heart{display:none!important}" +
-      "html.dd-no-owner .heart-label{display:none!important}";
+      "html.dd-no-owner .heart-label{display:none!important}" +
+      "html.dd-no-owner .tab-review{display:none!important}";
     document.documentElement.appendChild(style);
   }
 
@@ -97,6 +98,7 @@
     ownerFromSession = !!owner;
     var allowed = ownerFromSession || !!getKey();
     hideHearts(!allowed);
+    try { window.dispatchEvent(new CustomEvent("dd:owner", { detail: { owner: allowed } })); } catch (e) {}
     function paint() {
       renderAuth(allowed);
     }

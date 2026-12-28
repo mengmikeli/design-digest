@@ -19,3 +19,9 @@ CREATE TABLE IF NOT EXISTS adoptions (
   code TEXT PRIMARY KEY,
   adopted_at TEXT NOT NULL
 );
+
+-- Owner review-deck skips ("Skipped" via swipe left or status row; owner-only reads & writes).
+CREATE TABLE IF NOT EXISTS review_state (
+  code TEXT PRIMARY KEY,
+  skipped_at TEXT NOT NULL
+);
