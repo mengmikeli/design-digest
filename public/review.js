@@ -691,7 +691,7 @@
     var back =
       '<div class="sw-face sw-back" aria-hidden="true">' +
         '<div class="rv-status-row" role="group" aria-label="Piece status">' +
-          '<div class="rv-status-seg">' +
+          '<div class="rv-status-seg" data-liquid-group="aria-pressed">' +
             '<button type="button" class="rv-st-btn" data-set-st="none" data-key="0" aria-label="None" title="None">' + ICON.none + '</button>' +
             '<button type="button" class="rv-st-btn" data-set-st="skipped" data-key="1" aria-label="Skip" title="Skip">' + ICON.skip + '</button>' +
             '<button type="button" class="rv-st-btn" data-set-st="hearted" data-key="2" aria-label="Heart" title="Heart">' + ICON.heart + '</button>' +

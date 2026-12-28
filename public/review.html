@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=49">
-  <script src="/halftone.js?v=49" defer></script>
-  <script src="/glass.js?v=49" defer></script>
-  <script src="/liquid.js?v=49" defer></script>
-  <script src="/owner-key.js?v=49"></script>
-  <script src="/review.js?v=49" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=50">
+  <script src="/halftone.js?v=50" defer></script>
+  <script src="/glass.js?v=50" defer></script>
+  <script src="/liquid.js?v=50" defer></script>
+  <script src="/owner-key.js?v=50"></script>
+  <script src="/review.js?v=50" defer></script>
 </head>
 <body class="rv-page">
   <header class="topbar">
@@ -61,11 +61,11 @@
     <section id="rv-app" class="rv-app" hidden>
       <div class="rv-controls">
         <div class="rv-controls-row">
-          <div class="rv-seg" role="group" aria-label="Review mode">
+          <div class="rv-seg" role="group" aria-label="Review mode" data-liquid-group="aria-pressed">
             <button type="button" class="rv-seg-btn" data-mode="status" aria-pressed="true">By status</button>
             <button type="button" class="rv-seg-btn" data-mode="day" aria-pressed="false">By day</button>
           </div>
-          <div class="rv-scope" id="rv-scope" hidden>
+          <div class="rv-scope" id="rv-scope" hidden data-liquid-group="aria-pressed">
             <button type="button" class="rv-scope-btn" data-scope="recent" aria-pressed="true">Recent</button>
             <button type="button" class="rv-scope-btn" data-scope="all" aria-pressed="false">All time</button>
           </div>
@@ -75,7 +75,7 @@
           </div>
         </div>
 
-        <div class="rv-status-pills" id="rv-status-pills" role="group" aria-label="Filter by status">
+        <div class="rv-status-pills" id="rv-status-pills" role="group" aria-label="Filter by status" data-liquid-group="aria-pressed">
           <button type="button" class="rv-pill" data-status="outstanding" aria-pressed="true">
             <span>Outstanding</span><span class="rv-count" data-count="outstanding">0</span>
           </button>

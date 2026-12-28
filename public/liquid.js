@@ -183,7 +183,10 @@
          positioning) follows the tab exactly. Measure the tab's painted box instead, in layout pixels. */
       var br = btn.getBoundingClientRect(), xr = box.getBoundingClientRect();
       var sc = box.offsetWidth && xr.width ? xr.width / box.offsetWidth : 1;   /* undo the bar's bounce scale */
-      if (br.width > 0 && sc > 0) {
+      /* v50: the card-back status group is built while its face is turned away (rotateY 180deg), so its
+         painted boxes are mirrored and the pill landed on the opposite option. Use layout offsets there. */
+      var inFlip = !!(box.closest && box.closest(".sw-flip"));
+      if (!inFlip && br.width > 0 && sc > 0) {
         goal.l = (br.left - xr.left) / sc - box.clientLeft; goal.w = br.width / sc;
         goal.top = (br.top - xr.top) / sc - box.clientTop; goal.h = br.height / sc;
       } else {
@@ -334,6 +337,27 @@
 
     /* resize, fonts, zoom, a hidden panel becoming visible: re-measure and jump */
     if (window.ResizeObserver) new ResizeObserver(function () { st.remeasure(); }).observe(box);
+    /* v50: the box can keep its width while the selected option changes size. The Review tab is
+       hidden until /api/me says owner, so on first load the equal-width tabs (and the Reports pill)
+       are measured across three tabs, then shrink when Review appears. The container does not
+       resize, so watch each option, and the Reports "New" badge, and snap the pill to the new box. */
+    if (window.ResizeObserver) {
+      var itemRO = new ResizeObserver(function () { if (selected) st.remeasure(); });
+      var watchItems = function () {
+        items().forEach(function (b) {
+          if (b.__ddItemRO) return;
+          b.__ddItemRO = true;
+          itemRO.observe(b);
+        });
+        box.querySelectorAll(".tab-badge").forEach(function (b) {
+          if (b.__ddItemRO) return;
+          b.__ddItemRO = true;
+          itemRO.observe(b);
+        });
+      };
+      watchItems();
+      new MutationObserver(watchItems).observe(box, { childList: true, subtree: true });
+    }
     return st;
   }
 
@@ -409,13 +433,12 @@
 
   /* ---- start --------------------------------------------------------------------------- */
   function init() {
-    document.querySelectorAll("[data-liquid-group]").forEach(function (box) {
-      if (box.__ddLiquid) return;
-      box.__ddLiquid = true;
-      var g = Group(box);
-      api.groups.push(g);
-      g.remeasure();
-    });
+    scanGroups();
+    /* v50: /review builds card backs after load, and shows controls that start hidden. */
+    if (window.MutationObserver) {
+      new MutationObserver(function () { scanGroups(); }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener("dd:owner", function () { remeasureSoon(); });
     var tabs = api.groups.filter(function (g) { return g.isTabs; })[0];
     if (tabs) {
       /* the v15 test hooks */
@@ -425,6 +448,16 @@
       Object.defineProperty(tabs, "running", { get: function () { return active.has(tabs); } });
     }
   }
+  function scanGroups() {
+    document.querySelectorAll("[data-liquid-group]").forEach(function (box) {
+      if (box.__ddLiquid) return;
+      box.__ddLiquid = true;
+      var g = Group(box);
+      api.groups.push(g);
+      g.remeasure();
+    });
+  }
+  api.scan = scanGroups;
   function remeasureAll() { api.groups.forEach(function (g) { g.remeasure(); }); }
   /* one re-measure per frame on resize and rotation (each re-measure reads layout for every group) */
   var remeasureQueued = false;
