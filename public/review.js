@@ -31,7 +31,11 @@
     undo: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg>',
     flip: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6"/><path d="M20 4v4.6h-4.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.4"/><path d="M4 20v-4.6h4.6"/></svg>',
     check: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>',
-    ext: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>'
+    ext: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>',
+    skip: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
+    none: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5"/></svg>',
+    replay: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6"/><path d="M20 4v4.6h-4.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.4"/><path d="M4 20v-4.6h4.6"/></svg>',
+    reports: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>'
   };
 
   var SLOP = 8;
@@ -596,9 +600,8 @@
     var hint = $("rv-keys-hint");
     if (hint) {
       var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-      hint.textContent = fine
-        ? "← Skip/Next · → Heart · ↑ For site · ↓ Previous · Space Flip · 0–3 Status · ⌘Z Undo"
-        : "← Skip · → Heart · ↑ For site · ↓ Back · Long pull ↓ Undo · Tap Flip";
+      hint.textContent = "";
+      hint.hidden = true;
     }
   }
 
@@ -687,19 +690,15 @@
 
     var back =
       '<div class="sw-face sw-back" aria-hidden="true">' +
-        '<div class="sw-back-bar">' +
-          '<span class="sw-back-id"><span class="sw-code">' + escapeHtml(piece.code) + '</span>' +
-            '<span class="sw-sec">' + escapeHtml(edLab) + '</span></span>' +
-          '<button type="button" class="sw-pill sw-flipback" tabindex="-1">' + ICON.flip + '<span>Flip back</span></button>' +
-        '</div>' +
         '<div class="rv-status-row" role="group" aria-label="Piece status">' +
-          '<button type="button" class="rv-st-btn" data-set-st="none" data-key="0">None</button>' +
-          '<button type="button" class="rv-st-btn" data-set-st="skipped" data-key="1">Skipped</button>' +
-          '<button type="button" class="rv-st-btn" data-set-st="hearted" data-key="2">Hearted</button>' +
-          '<button type="button" class="rv-st-btn" data-set-st="site" data-key="3">For site</button>' +
+          '<div class="rv-status-seg">' +
+            '<button type="button" class="rv-st-btn" data-set-st="none" data-key="0" aria-label="None" title="None">' + ICON.none + '</button>' +
+            '<button type="button" class="rv-st-btn" data-set-st="skipped" data-key="1" aria-label="Skip" title="Skip">' + ICON.skip + '</button>' +
+            '<button type="button" class="rv-st-btn" data-set-st="hearted" data-key="2" aria-label="Heart" title="Heart">' + ICON.heart + '</button>' +
+            '<button type="button" class="rv-st-btn" data-set-st="site" data-key="3" aria-label="For site" title="For site">' + ICON.site + '</button>' +
+          '</div>' +
         '</div>' +
         '<div class="sw-back-scroll">' + backBodyHtml(piece) + '</div>' +
-        '<p class="sw-back-hint" aria-hidden="true">Swipe sideways or pull down to flip back</p>' +
       '</div>';
 
     card.innerHTML = '<div class="sw-flip-stage"><div class="sw-flip">' + front + back + '</div></div>';
@@ -791,21 +790,17 @@
     var title = S.mode === "status" && S.statusFilter === "outstanding"
       ? "All caught up"
       : "No pieces in this view";
-    var sub = S.mode === "status" && S.statusFilter === "outstanding" && S.scope === "recent"
-      ? "Nothing outstanding in recent editions."
-      : "Try another status filter or pick an edition by day.";
+    var recentOutstanding = S.mode === "status" && S.statusFilter === "outstanding" && S.scope === "recent";
     var box = el("div", "sw-card sw-summary");
     box.innerHTML =
       '<div class="sw-summary-inner">' +
         '<span class="sw-summary-mark" aria-hidden="true">' + ICON.check + '</span>' +
-        '<p class="sw-summary-kicker">' + (S.mode === "day" ? escapeHtml(editionLabel(S.daySlug, S.reportMap)) : escapeHtml(S.statusFilter)) + '</p>' +
         '<h3 class="sw-summary-title">' + title + '</h3>' +
-        '<p class="rv-empty-sub">' + sub + '</p>' +
         '<div class="sw-summary-actions">' +
-          (S.mode === "status" && S.statusFilter === "outstanding" && S.scope === "recent"
-            ? '<button type="button" class="sw-pill sw-pill-strong" data-empty="all">Check all time</button>' : '') +
-          '<button type="button" class="sw-pill" data-empty="day">Browse by day</button>' +
-          '<a class="sw-pill" href="/#reports">Back to reports</a>' +
+          (recentOutstanding
+            ? '<button type="button" class="sw-pill sw-pill-strong" data-empty="all">All time</button>'
+            : '<button type="button" class="sw-pill sw-pill-strong" data-empty="day">By day</button>') +
+          '<a class="rv-sum-icon" href="/#reports" aria-label="Reports" title="Reports">' + ICON.reports + '</a>' +
         '</div>' +
       '</div>';
     var allBtn = box.querySelector('[data-empty="all"]');
@@ -832,23 +827,19 @@
     box.innerHTML =
       '<div class="sw-summary-inner">' +
         '<span class="sw-summary-mark" aria-hidden="true">' + ICON.check + '</span>' +
-        '<p class="sw-summary-kicker">Queue complete</p>' +
-        '<h3 class="sw-summary-title">' + S.queue.length + ' pieces reviewed</h3>' +
-        '<dl class="sw-tally">' +
-          '<div class="sw-tally-heart"><dt>Hearted</dt><dd>' + hearted + '</dd></div>' +
-          '<div class="sw-tally-site"><dt>For site</dt><dd>' + site + '</dd></div>' +
-          '<div class="sw-tally-skip"><dt>Skipped</dt><dd>' + skipped + '</dd></div>' +
-        '</dl>' +
+        '<h3 class="sw-summary-title">' + S.queue.length + ' reviewed</h3>' +
+        '<div class="rv-tally" role="list">' +
+          '<span class="rv-tally-item rv-tally-heart" role="listitem" aria-label="Hearted ' + hearted + '">' + ICON.heart + '<b>' + hearted + '</b></span>' +
+          '<span class="rv-tally-item rv-tally-site" role="listitem" aria-label="For site ' + site + '">' + ICON.site + '<b>' + site + '</b></span>' +
+          '<span class="rv-tally-item rv-tally-skip" role="listitem" aria-label="Skipped ' + skipped + '">' + ICON.skip + '<b>' + skipped + '</b></span>' +
+        '</div>' +
         '<div class="sw-summary-actions">' +
-          '<button type="button" class="sw-pill sw-pill-strong" data-sum="refresh">Refresh queue</button>' +
-          '<button type="button" class="sw-pill" data-sum="prev">' + ICON.prev + '<span>Previous card</span></button>' +
-          (S.undoStack.length ? '<button type="button" class="sw-pill" data-sum="undo">' + ICON.undo + '<span>Undo last</span></button>' : '') +
+          '<button type="button" class="sw-pill sw-pill-strong" data-sum="refresh">' + ICON.replay + '<span>Replay</span></button>' +
+          '<button type="button" class="rv-sum-icon" data-sum="prev" aria-label="Previous card" title="Previous card">' + ICON.prev + '</button>' +
         '</div>' +
       '</div>';
     box.querySelector('[data-sum="refresh"]').addEventListener("click", function () { rebuildQueue(true); });
     box.querySelector('[data-sum="prev"]').addEventListener("click", goPrev);
-    var u = box.querySelector('[data-sum="undo"]');
-    if (u) u.addEventListener("click", undoLast);
     stage.appendChild(box);
   }
 
@@ -1336,7 +1327,8 @@
       card.classList.remove("is-dragging");
       for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.remove("is-following");
       if (!wasDrag) {
-        if (!cancelled && performance.now() - startT < 600) flipToBack();
+        /* A press that never crossed the drag slop is a tap, even if the finger lingered. */
+        if (!cancelled) flipToBack();
         return;
       }
       var a = samples[0], b = samples[samples.length - 1];

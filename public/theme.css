@@ -2213,7 +2213,7 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
 }
 .sw-summary-mark svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sw-summary-kicker { margin: 0 0 8px; font-size: 11px; font-weight: 600; color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase; }
-.sw-summary-title { margin: 0 0 24px; font-size: 28px; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
+.sw-summary-title { margin: 0 0 18px; font-size: 28px; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
 .sw-tally { display: flex; gap: 10px; margin: 0 0 26px; width: 100%; justify-content: center; }
 .sw-tally > div {
   flex: 1; max-width: 124px; padding: 14px 8px 12px;
@@ -2997,54 +2997,86 @@ body.rv-page {
   box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.7), 0 0 28px rgba(245, 158, 11, 0.5);
 }
 
-/* Pinned status row on the back face */
+/* Icon status control on the back face */
 .rv-status-row {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(16, 16, 18, 0.92);
+  display: flex;
+  justify-content: center;
+  padding: 14px 14px 6px;
   flex: none;
+}
+.rv-status-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .rv-st-btn {
   appearance: none;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--dim);
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 7px 6px;
-  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.48);
+  border-radius: 999px;
   cursor: pointer;
-  text-align: center;
-  white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform 120ms var(--ease);
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), transform 120ms var(--ease);
 }
-.rv-st-btn:hover { color: var(--ink); border-color: var(--line-hover); }
-.rv-st-btn:active { transform: scale(0.96); }
-.rv-st-btn.is-active[data-set-st="none"] {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.28);
+.rv-st-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rv-st-btn .sw-heart-icon { fill: none; }
+.rv-st-btn:hover { color: var(--ink); }
+.rv-st-btn:active { transform: scale(0.94); }
+.rv-st-btn.is-active[data-set-st="none"] { color: var(--ink); background: rgba(255, 255, 255, 0.12); }
+.rv-st-btn.is-active[data-set-st="skipped"] { color: rgba(255, 255, 255, 0.92); background: rgba(255, 255, 255, 0.1); }
+.rv-st-btn.is-active[data-set-st="hearted"] { color: #fda4af; background: rgba(244, 63, 94, 0.18); }
+.rv-st-btn.is-active[data-set-st="hearted"] .sw-heart-icon { fill: rgba(244, 63, 94, 0.35); }
+.rv-st-btn.is-active[data-set-st="site"] { color: #fcd34d; background: rgba(245, 158, 11, 0.18); }
+
+.rv-tally {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 0 0 28px;
 }
-.rv-st-btn.is-active[data-set-st="skipped"] {
-  color: var(--ink);
-  background: rgba(161, 161, 170, 0.22);
-  border-color: rgba(161, 161, 170, 0.45);
+.rv-tally-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
 }
-.rv-st-btn.is-active[data-set-st="hearted"] {
-  color: #fda4af;
-  background: rgba(244, 63, 94, 0.2);
-  border-color: rgba(251, 113, 133, 0.55);
+.rv-tally-item svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rv-tally-item b { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.rv-tally-heart { color: #fb7185; }
+.rv-tally-heart .sw-heart-icon { fill: rgba(244, 63, 94, 0.28); }
+.rv-tally-site { color: var(--adopt-text); }
+.rv-tally-skip { color: rgba(255, 255, 255, 0.7); }
+.rv-sum-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  text-decoration: none;
 }
-.rv-st-btn.is-active[data-set-st="site"] {
-  color: #fcd34d;
-  background: rgba(245, 158, 11, 0.2);
-  border-color: rgba(251, 191, 36, 0.55);
-}
+.rv-sum-icon svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rv-sum-icon:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.24); }
+.sw-summary .sw-pill-strong svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rv-keys-hint { display: none; }
 
 /* Back face content */
 .rv-back-fig { margin: 0 0 12px; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.03); }
@@ -3091,7 +3123,7 @@ body.rv-page {
 .rv-toast {
   position: fixed;
   left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  bottom: max(88px, calc(env(safe-area-inset-bottom, 0px) + 78px));
   z-index: 70;
   display: inline-flex;
   align-items: center;
@@ -3173,7 +3205,10 @@ body.rv-page {
   .rv-dock { gap: 9px; }
   .rv-dock .sw-act { width: 46px; height: 46px; }
   .rv-dock .sw-heart { width: 52px; height: 52px; }
-  .rv-status-row { padding: 8px 10px; gap: 5px; }
-  .rv-st-btn { font-size: 11.5px; padding: 6px 4px; }
-  .rv-keys-hint { font-size: 10px; }
+  .rv-status-row { padding: 12px 10px 4px; }
+  .rv-st-btn { width: 48px; height: 40px; }
 }
+
+/* v48: completion and empty states carry their own actions. */
+.rv-app.is-done .rv-dock { display: none; }
+html:has(body.rv-page), body.rv-page { overflow-x: clip; }
