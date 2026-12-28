@@ -3228,9 +3228,11 @@ html:has(body.rv-page), body.rv-page { overflow-x: clip; }
 }
 /* .sw-face lives inside .sw-flip (preserve-3d): no backdrop-filter there, Chromium
    slows down and flattens 3D flips when a 3D face is a backdrop root. Same glass fill + rim. */
+/* v51: smoked glass, near-opaque so the stacked card behind never bleeds text through
+   (no backdrop blur here: the face is inside the 3D flip). */
 .sw-face {
-  background: rgba(18, 18, 22, 0.66);
-  border-color: rgba(255, 255, 255, 0.09);
+  background: rgba(15, 15, 18, 0.94);
+  border-color: rgba(255, 255, 255, 0.10);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow:
@@ -3247,7 +3249,12 @@ html:has(body.rv-page), body.rv-page { overflow-x: clip; }
     0 18px 40px -22px rgba(0, 0, 0, 0.8);
 }
 .sw-card:not(.is-top) .sw-face {
-  background: rgba(16, 16, 18, 0.72);
+  background: rgba(14, 14, 17, 0.96);
+}
+/* v51: cards behind the top card keep only their layered glass edges; their content fades out. */
+.sw-card:not(.is-top):not(.sw-summary) .sw-face > * {
+  opacity: 0.12;
+  transition: opacity 240ms ease;
 }
 .sw-act,
 .sw-pill {
@@ -3329,3 +3336,7 @@ html, body { overflow-x: clip; }
   *::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.16); }
   *::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.28); }
 }
+
+/* v51: the top card is focused programmatically for keyboard review, and :focus-visible drew a
+   square 2px outline around the un-rounded .sw-card box, outside the rounded card. Drop it. */
+.sw-card:focus, .sw-card:focus-visible { outline: none; }
