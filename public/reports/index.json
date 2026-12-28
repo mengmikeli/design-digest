@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-29",
+    "title": "A backspace key that works both ways",
+    "type": "daily",
+    "topic": "Daily design craft, 28 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-29.html",
+    "count": 9,
+    "note": "Nine pieces from 28 Dec. Two lessons open the edition: why spring animations survive an interruption, and how to give floating labels weight. Then twelve controls animated by living black tar, a recording whose noise you pull out by hand, a backspace key that restores text when you slide back, a pocket flight tracker with a throttle, drawings that come alive as clay characters, a motion-trail brand identity, and a series of typographic posters."
+  },
+  {
     "date": "2026-12-28",
     "title": "Pull a location pin like a window blind",
     "type": "daily",
