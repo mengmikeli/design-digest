@@ -102,16 +102,21 @@
   --fs-xl: 20px;
   --fs-2xl: 28px;
 
-  /* -- Motion */
+  /* -- Motion (v57: one spring family derived from the top-bar pill physics in liquid.js) */
   --ease: ease;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 120ms;                       /* press, hover color */
-  --dur-base: 180ms;                       /* hover lift, tab indicator */
-  --ease-spring: var(--ease-out);          /* a damped spring, 6% overshoot (linear() below where supported) */
-  --dur-spring: 560ms;                     /* card hover lift and release on the spring */
-  --dur-enter: 520ms;                      /* entrance of headings and cards (on the spring) */
-  --stagger: 45ms;                         /* delay step between entering cards */
-  --dur-view: 180ms;                       /* page and tab cross-fade */
+  --dur-fast: 120ms;                       /* press-in squash, hover color */
+  --dur-press: 120ms;                      /* button & card press-in squash */
+  --dur-base: 180ms;                       /* hover border/tint, opacity fades */
+  --ease-spring-snappy: var(--ease-out);   /* buttons, pills, chips, card release (linear() below) */
+  --ease-spring: var(--ease-out);          /* entrances, containers, cards, review deck (linear() below) */
+  --ease-spring-page: var(--ease-out);     /* tab panel swaps & report<->home transitions (linear() below) */
+  --dur-spring-snappy: 380ms;              /* snappy release spring */
+  --dur-spring: 520ms;                     /* card hover lift, review deck settle & undo */
+  --dur-enter: 520ms;                      /* entrance of headings, containers and cards */
+  --stagger: 38ms;                         /* short delay step between entering items (capped at 6) */
+  --dur-page: 460ms;                       /* same-page tab panel spring swap */
+  --dur-view: 420ms;                       /* cross-document report <-> home spring transition */
   --dur-tab: 520ms;                        /* liquid pills: time to settle after a switch (spring; liquid.js reads it) */
   --dur-tab-press: 160ms;                  /* liquid pills and buttons: press squish settle */
 
@@ -204,9 +209,14 @@
       .btn-primary, .fb-toggle, .fb-btn, .fb-save, .fb-maker,
       .dd-toast, .dd-toast-dot)::after { corner-shape: round; }
 }
-/* A damped spring (zeta 0.66, about 6% overshoot) sampled into linear(); older engines keep ease-out. */
+/* v57: analytic damped springs matching liquid.js's pill spring family, sampled into linear().
+   Older engines fall back to --ease-out. */
 @supports (transition-timing-function: linear(0, 1)) {
-  :root { --ease-spring: linear(0, 0.0202, 0.0732, 0.149, 0.2393, 0.3369, 0.4365, 0.5335, 0.6251, 0.7088, 0.7835, 0.8484, 0.9034, 0.9488, 0.9851, 1.0132, 1.034, 1.0484, 1.0575, 1.0621, 1.0633, 1.0617, 1.0581, 1.0532, 1.0474, 1.0412, 1.0349, 1.0288, 1.023, 1.0178, 1.0131, 1.0091, 1.0057, 1.0029, 1.0007, 0.999, 1); }
+  :root {
+    --ease-spring-snappy: linear(0, 0.0365, 0.1302, 0.2595, 0.406, 0.5549, 0.6953, 0.8196, 0.9235, 1.0052, 1.0649, 1.1043, 1.126, 1.1332, 1.1292, 1.1173, 1.1005, 1.0811, 1.0612, 1.0423, 1.0255, 1.0114, 1.0002, 0.992, 0.9865, 0.9834, 0.9823, 0.9827, 0.9842, 0.9864, 0.9889, 0.9916, 1);
+    --ease-spring: linear(0, 0.0258, 0.0935, 0.1897, 0.3026, 0.4227, 0.5423, 0.6556, 0.7586, 0.8486, 0.9244, 0.9856, 1.0327, 1.0668, 1.0894, 1.1021, 1.1067, 1.1049, 1.0984, 1.0886, 1.0768, 1.064, 1.0512, 1.0389, 1.0277, 1.0178, 1.0094, 1.0026, 0.9973, 0.9934, 0.9908, 0.9893, 0.9886, 0.9887, 0.9893, 0.9903, 1);
+    --ease-spring-page: linear(0, 0.0169, 0.0621, 0.1278, 0.2077, 0.2958, 0.3877, 0.4795, 0.5682, 0.6516, 0.7282, 0.7969, 0.8573, 0.9092, 0.9528, 0.9884, 1.0166, 1.0382, 1.0538, 1.0643, 1.0704, 1.0729, 1.0725, 1.0698, 1.0654, 1.0599, 1.0536, 1.047, 1.0402, 1.0337, 1.0274, 1.0217, 1.0164, 1.0118, 1.0078, 1.0044, 1);
+  }
 }
 
 /* ==========================================================================
@@ -499,9 +509,11 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
 .filter-group.has-pill > .filter { position: relative; z-index: 1; }
 .filter-group.has-pill > .filter[aria-pressed="true"] { background: transparent; border-color: transparent; }
 .filter-group.has-pill > .filter:active { transform: none; }  /* the pill squishes instead */
-/* Standalone controls squish on press in liquid.js; transform is theirs, not the transition's. */
-.dd-liquid .lq-press { transition-property: color, border-color, background-color; }
+/* Standalone controls and cards squish on press in liquid.js; transform is theirs, not the transition's. */
+.dd-liquid .lq-press { transition-property: color, border-color, background-color, opacity, box-shadow; }
 .dd-liquid .lq-press:active { transform: none; }
+.dd-liquid .lq-card-press { transition-property: border-color, box-shadow; }
+.dd-liquid .lq-card-press:active { transform: none; }
 
 /* -- Tab pill: the glass indicator behind the selected tab (liquid.js) ----------
    One pill, moved with transform only. It is a second glass layer over the bar's
@@ -915,7 +927,7 @@ section.lib-card {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--card);
-  transition: border-color var(--dur-base) var(--ease);
+  transition: border-color var(--dur-base) var(--ease), transform var(--dur-spring) var(--ease-spring), box-shadow var(--dur-base) var(--ease);
 }
 .lib-card:hover { border-color: var(--line-hover); }
 .lib-head { padding: var(--space-1) var(--space-1) 0; }
@@ -1451,94 +1463,146 @@ a.report-card:hover::after,
    prefers-reduced-motion. A panel is never faded as a whole: an ancestor with
    opacity would cut the glass off from the field behind it.
    ========================================================================== */
-/* v31: --dd-enter-scale (set by the head script from the visit count: 1, 0.65, 0.35) scales the
-   travel, the fade and the timing of the entrance, so it gets shorter on each return visit. */
+/* v57: unified spring entrances, direction-aware tab panel swaps, and page transitions.
+   Pure transform + opacity, short capped stagger, never re-triggered on scroll. */
 @keyframes dd-rise {
   from {
-    opacity: calc(1 - var(--dd-enter-scale, 1));
-    transform: translateY(calc(14px * var(--dd-enter-scale, 1))) scale(calc(1 - 0.03 * var(--dd-enter-scale, 1)));
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.978);
   }
   to { opacity: 1; transform: none; }
 }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
-.wrap > :is(.masthead, h1, .deck, .taught) {
-  animation: dd-rise calc(var(--dur-enter) * var(--dd-enter-scale, 1)) var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger) * var(--dd-enter-scale, 1));
+@keyframes dd-rise-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 11px, 0) scale(0.986);
+  }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dd-panel-in {
+  from {
+    opacity: 0.01;
+    transform: translate3d(calc(var(--dd-dir, 1) * 18px), 5px, 0) scale(0.988);
+  }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dd-vt-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.988); }
+}
+@keyframes dd-vt-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.984); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dd-fade-quick {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.panel.is-entering :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece, .rv-head, .rv-stage-wrap),
+.wrap > :is(.masthead, h1, .deck, .taught, .block, .creators, .feedback),
+.wrap > .block > :is(h2, .piece, .lib-card, .link-list) {
+  animation: dd-rise var(--dur-enter) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 .wrap > .masthead { --i: 0; }
 .wrap > h1 { --i: 1; }
 .wrap > .deck { --i: 2; }
 .wrap > .taught { --i: 3; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(1) { --i: 0; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(2) { --i: 1; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(3) { --i: 2; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(4) { --i: 3; }
-.panel.is-entering :is(.report-card, .liked-card, .empty-state, #library-list > .piece):nth-child(n+5) { --i: 4; }
+.wrap > .block:nth-of-type(1) { --i: 3; }
+.wrap > .block:nth-of-type(2) { --i: 4; }
+.wrap > .block:nth-of-type(n+3) { --i: 5; }
+.wrap > .creators, .wrap > .feedback { --i: 5; }
+.wrap > .block > .piece:nth-of-type(1) { --i: 1; }
+.wrap > .block > .piece:nth-of-type(2) { --i: 2; }
+.wrap > .block > .piece:nth-of-type(3) { --i: 3; }
+.wrap > .block > .piece:nth-of-type(4) { --i: 4; }
+.wrap > .block > .piece:nth-of-type(n+5) { --i: 5; }
+.panel.is-entering :is(.summary, .toolbar) { --i: 0; }
+.panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(1) { --i: 1; }
+.panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(2) { --i: 2; }
+.panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(3) { --i: 3; }
+.panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(4) { --i: 4; }
+.panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(5) { --i: 5; }
+.panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(n+6) { --i: 6; }
 
-/* Cards lift on the spring and settle past rest; a press sinks them quickly. */
+/* Cards lift on the spring and settle past rest; a press squashes them crisply. */
 @media (hover: hover) and (pointer: fine) {
   a.report-card:hover {
     transform: translateY(-3px) scale(1.004);
     border-color: var(--line-hover);
   }
-  .liked-card:hover { transform: translateY(-2px); }
+  .liked-card:hover,
+  .lib-card:hover { transform: translateY(-2px); }
 }
-a.report-card:active { transform: translateY(0) scale(0.985); transition-duration: var(--dur-fast); }
+a.report-card:active,
+.liked-card:active { transform: translateY(0) scale(0.986, 0.978); transition-duration: var(--dur-press); }
 
-/* View transitions: cross-document (opening a report, going back) and, from
-   index.html, same-document (switching tabs). Root cross-fade only, so the
-   glass keeps its backdrop in both snapshots. */
+/* View transitions: cross-document (opening a report, going back) with spring settle while
+   keeping the top bar pinned on its own layer. */
 @view-transition { navigation: auto; }
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: dd-vt-out 210ms var(--ease-out) both;
+}
 ::view-transition-new(root) {
-  animation-duration: var(--dur-view);
-  animation-timing-function: var(--ease-out);
+  animation: dd-vt-in var(--dur-view) var(--ease-spring-page) both;
 }
 
 /* v52: the floating tab bar is a shared element. Cross-document navigations keep it as its
-   own layer instead of cross-fading it with the page body (report → Library/Liked, ↔ Review). */
+   own layer instead of cross-fading it with the page body (report -> Library/Liked, <-> Review). */
 ::view-transition-group(dd-topbar) {
   animation-duration: var(--dur-view);
-  animation-timing-function: var(--ease-out);
+  animation-timing-function: var(--ease-spring-page);
 }
 ::view-transition-old(dd-topbar),
 ::view-transition-new(dd-topbar) {
   animation-duration: var(--dur-view);
-  animation-timing-function: var(--ease-out);
+  animation-timing-function: var(--ease-spring-page);
   mix-blend-mode: normal;
   height: 100%;
   overflow: clip;
 }
 
-/* v35: same-page tab switch: only the new panel fades in, the top bar stays live. */
-@keyframes dd-tab-fade { from { opacity: 0; } to { opacity: 1; } }
-.panel.is-tab-fade { animation: dd-tab-fade var(--dur-view) var(--ease-out) both; }
-.panel.is-tab-fade :is(.summary, .toolbar, .show-status),
-.panel.is-tab-fade :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
-@media (prefers-reduced-motion: reduce) { .panel.is-tab-fade { animation: none; } }
+/* v57: same-page tab switch: direction-aware spring slide + subtle staggered rise on incoming items,
+   while the top bar stays live and the pill glides immediately on press. */
+.panel.is-tab-fade { animation: dd-panel-in var(--dur-page) var(--ease-spring-page) both; }
+.panel.is-tab-fade :is(.summary, .toolbar, .show-status) {
+  animation: dd-rise-soft var(--dur-enter) var(--ease-spring) both;
+  animation-delay: 0ms;
+}
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) {
+  animation: dd-rise-soft var(--dur-enter) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(1) { --i: 1; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(2) { --i: 2; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(3) { --i: 3; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(4) { --i: 4; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(5) { --i: 5; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(n+6) { --i: 6; }
 
-/* During a tab view transition the cross-fade replaces the entrance animation. */
-.vt-tab .panel.is-entering :is(.summary, .toolbar, .show-status),
-.vt-tab .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
-
-/* Arriving from another page of the site (brand link, a report, back): the cross-fade is the entrance, so the
-   stagger is off for good. html.dd-soft is set by a one-line script in each page's head (same-origin referrer).
-   Not :active-view-transition: that matched only while the transition ran, so the entrance animation came
-   back when it ended and re-ran on top of a tab switch: the title and description bounced. */
-html.dd-soft .wrap > :is(.masthead, h1, .deck, .taught),
-html.dd-soft .panel.is-entering > *,
-html.dd-soft .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
+/* Only browser back/forward restores skip the initial entrance stagger. */
+html.dd-bf .wrap > :is(.masthead, h1, .deck, .taught, .block, .creators, .feedback),
+html.dd-bf .wrap > .block > :is(h2, .piece, .lib-card, .link-list),
+html.dd-bf .panel.is-entering > *,
+html.dd-bf .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-  ::view-transition-group(dd-topbar) { animation: none; }
-  .topbar-inner { view-transition-name: none; }
-  .panel.is-entering > *,
-  .panel.is-entering :is(.report-card, .liked-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
-  .wrap > :is(.masthead, h1, .deck, .taught) { animation: none; }
-  a.report-card:hover, a.report-card:active, .liked-card:hover { transform: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-name: dd-fade-quick; animation-duration: 120ms; animation-timing-function: ease; }
+  ::view-transition-old(root) { animation-direction: reverse; }
+  ::view-transition-group(dd-topbar),
+  ::view-transition-old(dd-topbar),
+  ::view-transition-new(dd-topbar) { animation-duration: 120ms; animation-timing-function: ease; }
+  .panel.is-tab-fade { animation: dd-fade-quick 120ms ease both; }
+  .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
+  .panel.is-entering :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece, .rv-head, .rv-stage-wrap),
+  .wrap > :is(.masthead, h1, .deck, .taught, .block, .creators, .feedback),
+  .wrap > .block > :is(h2, .piece, .lib-card, .link-list) { animation: dd-fade-quick 120ms ease both; animation-delay: 0ms; }
+  a.report-card:hover, a.report-card:active, .liked-card:hover, .liked-card:active, .lib-card:hover { transform: none; }
   .tabs.has-pill .tab { transition: none; }
-  .tab:active, .filter:active, .load-more:active, .pill-link:active, .heart:active, .dd-auth a.btn-primary:active { transform: none; }
+  .tab:active, .filter:active, .load-more:active, .pill-link:active, .heart:active, .dd-auth a.btn-primary:active,
+  .sw-pill:active, .sw-act:active, .rv-pill:active, .fb-btn:active, .fb-save:active { transform: none; }
 }
 
 /* ==========================================================================
@@ -1944,12 +2008,12 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   color: var(--ink);
   font: inherit; font-size: var(--fs-sm); font-weight: 500; cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, transform var(--dur-spring-snappy) var(--ease-spring-snappy), scale var(--dur-spring-snappy) var(--ease-spring-snappy);
   -webkit-tap-highlight-color: transparent;
 }
 .sw-pill svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sw-pill:hover { border-color: rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.09); }
-.sw-pill:active { transform: scale(0.96); }
+.sw-pill:active { scale: 0.96 0.92; transition-duration: var(--dur-press); }
 .sw-pill:focus-visible, .sw-act:focus-visible, .sw-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sw-pill-strong { background: var(--button-bg); color: var(--button-fg); border-color: transparent; box-shadow: none; }
 .sw-pill-strong:hover { background: var(--button-bg-hover); }
@@ -1975,8 +2039,10 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
 .sw-card.is-top .sw-front * { touch-action: none; }
 .sw-card.is-top:active { cursor: grabbing; }
 .sw-card.is-dragging, .sw-card.is-following { transition: none; }
-.sw-card.is-snapping { transition: transform 520ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
-.sw-card.is-returning { transition: transform 500ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), opacity 260ms ease; }
+.sw-card.is-settling { transition: transform var(--dur-spring) var(--ease-spring), opacity 220ms var(--ease-out); }
+.sw-card.is-snapping { transition: transform var(--dur-spring) var(--ease-spring); }
+.sw-card.is-returning { transition: transform var(--dur-spring) var(--ease-spring), opacity 240ms var(--ease-out); }
+.sw-card.sw-summary { animation: dd-rise var(--dur-enter) var(--ease-spring) both; }
 .sw-card:not(.is-top) { pointer-events: none; }
 /* v39 fix: the summary card shares .sw-card but is never .is-top, so the stacked-card rule above
    made its buttons ignore every tap and click. */
@@ -2154,13 +2220,13 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 16px -6px rgba(0, 0, 0, 0.7);
   color: rgba(255, 255, 255, 0.72);
   cursor: pointer;
-  transition: transform 160ms var(--ease-out, ease), border-color 140ms ease, background-color 140ms ease, color 140ms ease, opacity 220ms ease, box-shadow 160ms ease;
+  transition: transform var(--dur-spring-snappy) var(--ease-spring-snappy), border-color 140ms ease, background-color 140ms ease, color 140ms ease, opacity 220ms ease, box-shadow 160ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 .sw-act svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sw-act.sw-undo { width: 44px; height: 44px; margin-right: 4px; }
 .sw-act:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.24); color: var(--ink); }
-.sw-act:active:not(:disabled) { transform: scale(0.92); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px -2px rgba(0, 0, 0, 0.7); }
+.sw-act:active:not(:disabled) { transform: scale(0.93, 0.89); transition-duration: var(--dur-press); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px -2px rgba(0, 0, 0, 0.7); }
 .sw-act:disabled { opacity: 0.32; cursor: default; }
 .sw-heart {
   color: #c9898f;

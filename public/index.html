@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Design Craft Collection</title>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Site index for agents">
-  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")d.classList.add("dd-bf")}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=56">
-  <script src="/halftone.js?v=56" defer></script>
-  <script src="/glass.js?v=56" defer></script>
-  <script src="/liquid.js?v=56" defer></script>
-  <script src="/owner-key.js?v=56"></script>
-  <script src="/review.js?v=56" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=57">
+  <script src="/halftone.js?v=57" defer></script>
+  <script src="/glass.js?v=57" defer></script>
+  <script src="/liquid.js?v=57" defer></script>
+  <script src="/owner-key.js?v=57"></script>
+  <script src="/review.js?v=57" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -1173,20 +1173,29 @@
         panel.classList.add("is-entering");
         window.setTimeout(function () { panel.classList.remove("is-entering"); }, 900);
       }
+      const tabAnimTimers = {};
       function showView(state, updateHash) {
         const target = MAIN.indexOf(state.main) === -1 ? "reports" : state.main;
+        const prevIdx = MAIN.indexOf(currentMain);
+        const nextIdx = MAIN.indexOf(target);
         const changed = target !== currentMain;
-        /* v35: same-page tab switches fade only the content below the top bar (CSS .is-tab-fade), not the
-           whole page through a view transition, so the top bar is never frozen under a snapshot and the
-           tab pill starts sliding on the next frame. */
-        if (changed && !firstShow && !reduceMotion.matches && document.visibilityState === "visible") {
+        /* v57: same-page tab switches spring the incoming panel in from the direction of the pill
+           (CSS .is-tab-fade + --dd-dir), while the top bar stays live and the pill glides on press.
+           Reduced motion gets a quick 120ms opacity fade via the same class. */
+        if (changed && !firstShow && document.visibilityState === "visible") {
           showViewNow(state, updateHash);
           const panel = document.getElementById("panel-" + target);
           if (panel) {
+            panel.style.setProperty("--dd-dir", nextIdx >= prevIdx ? "1" : "-1");
+            if (tabAnimTimers[target]) window.clearTimeout(tabAnimTimers[target]);
             panel.classList.remove("is-tab-fade");
             void panel.offsetWidth;
             panel.classList.add("is-tab-fade");
-            window.setTimeout(function () { panel.classList.remove("is-tab-fade"); }, 400);
+            const clearMs = reduceMotion.matches ? 160 : 760;
+            tabAnimTimers[target] = window.setTimeout(function () {
+              panel.classList.remove("is-tab-fade");
+              tabAnimTimers[target] = 0;
+            }, clearMs);
           }
           return;
         }
@@ -1295,7 +1304,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=56");
+          const pr = await fetch("/link-previews.json?v=57");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

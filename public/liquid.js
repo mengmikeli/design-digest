@@ -35,7 +35,7 @@
   var root = document.documentElement;
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var fine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : { matches: true };
-  var api = { groups: [], hold: false, running: false, presses: 0, bounces: 0 };
+  var api = { groups: [], hold: false, running: false, presses: 0, cardPresses: 0, bounces: 0 };
   window.__ddLiquid = api;
   root.classList.add("dd-liquid");
 
@@ -435,34 +435,51 @@
     return st;
   }
 
-  /* ---- 2. press and hover on standalone controls -------------------------------------- */
-  var PRESS_SEL = ".heart, .pill-link, .load-more, .dd-auth a.btn-primary";
+  /* ---- 2. press and hover on standalone controls & cards (v57) ------------------------ */
+  var PRESS_SEL = ".heart, .pill-link, .load-more, .dd-auth a.btn-primary, .sw-pill:not(.sw-flipback-bar), .sw-act, .rv-pill, .rv-filters-toggle, .rv-edition-pill, .rv-toast-undo, .fb-btn, .fb-save, .fb-toggle";
+  var CARD_SEL = "a.report-card, .liked-card, .lib-card";
+  var INNER_INTERACTIVE = "button, input, textarea, select, summary, video, iframe";
+  var CARD_PRESS_X = 0.012, CARD_PRESS_Y = 0.020, CARD_RELEASE_ZETA = 0.56;
   var presses = new WeakMap();
-  function Press(el) {
-    var isHeart = el.classList.contains("heart");
+  function Press(el, isCard) {
+    var isHeart = !isCard && el.classList.contains("heart");
     var P = { x: 0, v: 0 }, H = { x: 0, v: 0 }, pt = 0, ht = 0;
-    var self = { el: el };
-    el.classList.add("lq-press");
+    var self = { el: el, isCard: !!isCard };
+    el.classList.add(isCard ? "lq-card-press" : "lq-press");
     function paint() {
       var p = Math.max(-0.5, Math.min(1.2, P.x)), h = Math.max(-0.5, Math.min(1.5, H.x));
       if (Math.abs(p) < 0.0005 && Math.abs(h) < 0.0005) { el.style.transform = ""; return; }
+      if (isCard) {
+        var liftY = (el.matches && el.matches("a.report-card") ? -3 : -2) * h * (1 - Math.max(0, p));
+        var csx = (1 + 0.003 * h) * (1 - CARD_PRESS_X * p);
+        var csy = (1 + 0.003 * h) * (1 - CARD_PRESS_Y * p);
+        el.style.transform = "translate3d(0," + liftY.toFixed(2) + "px,0) scale(" + csx.toFixed(4) + "," + csy.toFixed(4) + ")";
+        return;
+      }
       var s = 1 + (isHeart ? 0.015 : BTN_HOVER) * h;
       var px = isHeart ? 0.025 : BTN_PRESS_X;
       var py = isHeart ? 0.06 : BTN_PRESS_Y;
       el.style.transform = "scale(" + (s * (1 - px * p)).toFixed(4) + "," + (s * (1 - py * p)).toFixed(4) + ")";
     }
     self.step = function (dt, steps, h) {
-      var relZ = isHeart ? 0.88 : BTN_RELEASE_ZETA;
+      var relW = isCard ? 24 : 28;
+      var relZ = isCard ? CARD_RELEASE_ZETA : (isHeart ? 0.88 : BTN_RELEASE_ZETA);
       for (var i = 0; i < steps; i++) {
-        spring(P, pt, pt ? cfg.wp : 28, pt ? cfg.zp : relZ, h);
-        spring(H, ht, 16, isHeart ? 0.7 : 0.42, h);
+        spring(P, pt, pt ? cfg.wp : relW, pt ? cfg.zp : relZ, h);
+        spring(H, ht, isCard ? 18 : 16, isCard ? 0.60 : (isHeart ? 0.7 : 0.42), h);
       }
       var rest = still(P, pt, 0.002) && still(H, ht, 0.002);
       if (rest) { P.x = pt; P.v = 0; H.x = ht; H.v = 0; el.style.willChange = ""; }
       paint();
       return rest;
     };
-    self.press = function (on) { if (pt === on) return; pt = on; if (on) api.presses++; el.style.willChange = "transform"; wake(self); };
+    self.press = function (on) {
+      if (pt === on) return;
+      pt = on;
+      if (on) { if (isCard) api.cardPresses++; else api.presses++; }
+      el.style.willChange = "transform";
+      wake(self);
+    };
     self.hover = function (on) { if (ht === on) return; ht = on; el.style.willChange = "transform"; wake(self); };
     self.pop = function () { P.v -= HEART_POP; el.style.willChange = "transform"; wake(self); };
     return self;
@@ -470,16 +487,30 @@
   function pressFor(target) {
     if (reduce.matches || !target || !target.closest) return null;
     var el = target.closest(PRESS_SEL);
-    if (!el || el.disabled) return null;
-    var p = presses.get(el);
-    if (!p) { p = Press(el); presses.set(el, p); }
+    if (el && !el.disabled && !el.closest("[data-liquid-group]")) {
+      var p = presses.get(el);
+      if (!p) { p = Press(el, false); presses.set(el, p); }
+      return p;
+    }
+    return null;
+  }
+  function cardFor(target) {
+    if (reduce.matches || !target || !target.closest) return null;
+    if (target.closest(PRESS_SEL) || target.closest(INNER_INTERACTIVE)) return null;
+    var card = target.closest(CARD_SEL);
+    if (!card || card.closest(".sw-card")) return null;
+    var anchor = target.closest("a");
+    if (anchor && anchor !== card) return null;
+    var p = presses.get(card);
+    if (!p) { p = Press(card, true); presses.set(card, p); }
     return p;
   }
   var down = null;
   function up() { if (down) { down.press(0); down = null; } }
   document.addEventListener("pointerdown", function (e) {
     if (e.button > 0) return;
-    var p = pressFor(e.target); if (p) { down = p; p.press(1); }
+    var p = pressFor(e.target) || cardFor(e.target);
+    if (p) { down = p; p.press(1); }
   }, { passive: true });
   window.addEventListener("pointerup", up, { passive: true });
   window.addEventListener("pointercancel", up, { passive: true });
@@ -487,7 +518,7 @@
   /* keyboard gets the same squish: Space and Enter on buttons, Enter on links */
   document.addEventListener("keydown", function (e) {
     if (e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
-    var p = pressFor(e.target);
+    var p = pressFor(e.target) || cardFor(e.target);
     if (!p || p.el !== e.target || (e.key === " " && p.el.tagName === "A")) return;
     down = p; p.press(1);
     if (p.el.tagName === "A" || e.key === "Enter") setTimeout(up, 90);
@@ -495,12 +526,12 @@
   document.addEventListener("keyup", function (e) { if (e.key === " ") up(); });
   document.addEventListener("pointerover", function (e) {
     if (e.pointerType !== "mouse" || !fine.matches) return;
-    var p = pressFor(e.target);
+    var p = pressFor(e.target) || cardFor(e.target);
     if (p && !(e.relatedTarget && p.el.contains(e.relatedTarget))) p.hover(1);
   }, { passive: true });
   document.addEventListener("pointerout", function (e) {
     if (!e.target.closest) return;
-    var el = e.target.closest(PRESS_SEL), p = el && presses.get(el);
+    var el = e.target.closest(PRESS_SEL) || e.target.closest(CARD_SEL), p = el && presses.get(el);
     if (p && !(e.relatedTarget && el.contains(e.relatedTarget))) p.hover(0);
   }, { passive: true });
   /* Heart glyph spring + halo now runs on the icon itself via window.ddHeart (v36). */
