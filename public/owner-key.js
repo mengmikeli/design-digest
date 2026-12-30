@@ -1,5 +1,6 @@
 (function () {
   var STORAGE = "design-digest-owner-key";
+  var OWNER_CACHE = "dd-owner-known";
   var AUTH_RETURN = "/#liked";
   var X_ICON = '<svg class="dd-auth-x" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.822L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   var ownerFromSession = false;
@@ -21,6 +22,20 @@
   function clearKey() {
     try {
       localStorage.removeItem(STORAGE);
+    } catch (e) {}
+    writeOwnerCache(false);
+  }
+
+  /* v52: remember owner across same-tab navigations so the Review tab is present on first
+     paint. Without this, session-cookie owners flash a 3-tab bar until /api/me returns, and
+     cross-document view transitions morph a 3-tab bar into a 4-tab one (banner jump). */
+  function readOwnerCache() {
+    try { return sessionStorage.getItem(OWNER_CACHE) === "1"; } catch (e) { return false; }
+  }
+  function writeOwnerCache(owner) {
+    try {
+      if (owner) sessionStorage.setItem(OWNER_CACHE, "1");
+      else sessionStorage.removeItem(OWNER_CACHE);
     } catch (e) {}
   }
 
@@ -75,8 +90,6 @@
 
   consumeHashKey();
   ensureStyles();
-  var hasLegacy = !!getKey();
-  hideHearts(!hasLegacy);
 
   var origFetch = window.fetch;
   if (typeof origFetch === "function") {
@@ -97,6 +110,7 @@
   function applyOwnerState(owner) {
     ownerFromSession = !!owner;
     var allowed = ownerFromSession || !!getKey();
+    writeOwnerCache(allowed);
     hideHearts(!allowed);
     try { window.dispatchEvent(new CustomEvent("dd:owner", { detail: { owner: allowed } })); } catch (e) {}
     function paint() {
@@ -109,7 +123,13 @@
     }
   }
 
-  applyOwnerState(false);
+  /* Optimistic first paint: legacy key or a prior confirmed session in this tab. */
+  var optimistic = !!getKey() || readOwnerCache();
+  hideHearts(!optimistic);
+  if (optimistic) {
+    try { window.dispatchEvent(new CustomEvent("dd:owner", { detail: { owner: true } })); } catch (e) {}
+  }
+
   origFetch.call(window, "/api/me", { cache: "no-store", credentials: "same-origin", headers: (function () {
     var h = new Headers();
     var key = getKey();
@@ -118,7 +138,7 @@
   })() })
     .then(function (res) { return res.ok ? res.json() : { owner: false }; })
     .then(function (data) { applyOwnerState(!!(data && data.owner)); })
-    .catch(function () { applyOwnerState(false); });
+    .catch(function () { applyOwnerState(!!getKey()); });
 
   window.DDOwner = {
     getKey: getKey,

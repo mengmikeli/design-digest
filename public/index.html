@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=51">
-  <script src="/halftone.js?v=51" defer></script>
-  <script src="/glass.js?v=51" defer></script>
-  <script src="/liquid.js?v=51" defer></script>
-  <script src="/owner-key.js?v=51"></script>
+  <link rel="stylesheet" href="/theme.css?v=52">
+  <script src="/halftone.js?v=52" defer></script>
+  <script src="/glass.js?v=52" defer></script>
+  <script src="/liquid.js?v=52" defer></script>
+  <script src="/owner-key.js?v=52"></script>
 </head>
 <body>
   <header class="topbar">
@@ -32,7 +32,7 @@
           <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
           <span class="tab-label">Liked</span>
         </button>
-        <a class="tab tab-review" href="/review" data-tab="review">
+        <a class="tab tab-review" href="/review" role="tab" data-tab="review">
           <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="7.5" y="3.5" width="12" height="15" rx="3" transform="rotate(8 13.5 11)"/><rect x="4" y="5.5" width="12" height="15" rx="3"/></svg>
           <span class="tab-label">Review</span>
         </a>
@@ -1138,7 +1138,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=51");
+          const pr = await fetch("/link-previews.json?v=52");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
@@ -1431,11 +1431,13 @@
 
       renderCounts();
       showView(parseHash(), true);
-      if (via && currentMain !== "reports" && !reduceMotion.matches) {
-        /* first paint matches the report page: pill on Reports; then the real tab takes it */
+      const fromReview = via === "from-review";
+      if (via && (fromReview || currentMain !== "reports") && !reduceMotion.matches) {
+        /* first paint matches the page we left: pill on Reports when coming from a report, or on
+           Review when coming from /review; then the real tab takes it and the pill glides over */
         const target = document.getElementById("tab-" + currentMain);
-        const rep = document.getElementById("tab-reports");
-        if (target && rep) {
+        const rep = fromReview ? document.querySelector(".tabs a.tab-review") : document.getElementById("tab-reports");
+        if (target && rep && target !== rep) {
           target.setAttribute("aria-selected", "false");
           rep.setAttribute("aria-selected", "true");
           const handOff = function () {

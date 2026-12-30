@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=51">
-  <script src="/halftone.js?v=51" defer></script>
-  <script src="/glass.js?v=51" defer></script>
-  <script src="/liquid.js?v=51" defer></script>
-  <script src="/owner-key.js?v=51"></script>
-  <script src="/review.js?v=51" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=52">
+  <script src="/halftone.js?v=52" defer></script>
+  <script src="/glass.js?v=52" defer></script>
+  <script src="/liquid.js?v=52" defer></script>
+  <script src="/owner-key.js?v=52"></script>
+  <script src="/review.js?v=52" defer></script>
 </head>
 <body class="rv-page">
   <header class="topbar">
@@ -60,6 +60,13 @@
 
     <section id="rv-app" class="rv-app" hidden>
       <div class="rv-controls">
+        <button type="button" class="rv-filters-toggle" id="rv-filters-toggle" aria-expanded="false" aria-controls="rv-filters-panel">
+          <span class="rv-filters-summary">
+            <span id="rv-filters-label">Outstanding</span>
+          </span>
+          <svg class="rv-filters-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="rv-filters-panel" id="rv-filters-panel">
         <div class="rv-controls-row">
           <div class="rv-seg" role="group" aria-label="Review mode" data-liquid-group="aria-pressed">
             <button type="button" class="rv-seg-btn" data-mode="status" aria-pressed="true">By status</button>
@@ -91,6 +98,7 @@
         </div>
 
         <div class="rv-day-chips" id="rv-day-chips" hidden aria-label="Outstanding by day"></div>
+        </div><!-- /rv-filters-panel -->
       </div>
 
       <div class="rv-deck-shell">

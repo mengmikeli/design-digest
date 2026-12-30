@@ -501,6 +501,7 @@
       b.setAttribute("aria-pressed", b.dataset.scope === S.scope ? "true" : "false");
     });
     paintCounts();
+    paintFiltersLabel();
   }
 
   function rebuildQueue(resetIndex) {
@@ -513,6 +514,10 @@
     renderHistoryStrip();
     renderStack();
     focusTop();
+    /* Phone immersive: after picking a filter, collapse the sheet so the deck fills the screen again. */
+    if (document.body.classList.contains("rv-immersive") && document.body.classList.contains("rv-filters-open")) {
+      setFiltersOpen(false);
+    }
   }
 
   /* ---- index-driven UI (D1221-I1) --------------------------------------------------------- */
@@ -1437,6 +1442,74 @@
   document.addEventListener("visibilitychange", function () { if (S.owner && document.hidden) healFlip(S.cards && S.cards[0]); });
 
   /* ---- controls wiring -------------------------------------------------------------------- */
+  /* Related details are separated by spacing, not a dot (D1230-I1). */
+  function filtersLabel() {
+    if (S.mode === "day") {
+      return S.daySlug ? ["Day", editionLabel(S.daySlug, S.reportMap)] : ["By day"];
+    }
+    var labels = { outstanding: "Outstanding", skipped: "Skipped", hearted: "Hearted", site: "For site" };
+    var base = labels[S.statusFilter] || "Outstanding";
+    if (S.statusFilter === "outstanding" && S.scope === "all") return [base, "All time"];
+    if (S.statusFilter === "outstanding") return [base, "Recent"];
+    return [base];
+  }
+
+  function paintFiltersLabel() {
+    var el = $("rv-filters-label");
+    if (!el) return;
+    el.textContent = "";
+    filtersLabel().forEach(function (part) {
+      var span = document.createElement("span");
+      span.textContent = part;
+      el.appendChild(span);
+    });
+  }
+
+  function setFiltersOpen(open) {
+    document.body.classList.toggle("rv-filters-open", !!open);
+    var btn = $("rv-filters-toggle");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && window.__ddLiquid && window.__ddLiquid.remeasure) {
+      requestAnimationFrame(function () { window.__ddLiquid.remeasure(); });
+    }
+  }
+
+  function setupImmersive() {
+    var mq = window.matchMedia("(max-width: 640px)");
+    function apply() {
+      var on = mq.matches;
+      document.body.classList.toggle("rv-immersive", on);
+      if (!on) setFiltersOpen(false);
+    }
+    apply();
+    if (mq.addEventListener) mq.addEventListener("change", apply);
+    else if (mq.addListener) mq.addListener(apply);
+
+    var toggle = $("rv-filters-toggle");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        setFiltersOpen(!document.body.classList.contains("rv-filters-open"));
+      });
+    }
+  }
+
+  /* Leaving /review for another top-bar tab: same handoff token report pages use, so the
+     destination can glide the pill instead of snapping. */
+  function bindTopbarExit() {
+    document.querySelectorAll(".topbar a.tab").forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        if ((a.getAttribute("href") || "").indexOf("/review") === 0) return;
+        /* Record where the pill is now (Review), so the destination starts there and glides on. */
+        try { sessionStorage.setItem("dd-via-report", "from-review"); } catch (e) {}
+      });
+    });
+  }
+
+  /* A report page writes dd-via-report when its Review tab is clicked; /review never used it, so it
+     leaked into the next exit from Review and parked the pill on Reports. Drop it on arrival. */
+  try { sessionStorage.removeItem("dd-via-report"); } catch (e) {}
+
   function bindControls() {
     document.querySelectorAll(".rv-seg-btn").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1553,6 +1626,8 @@
           if (gate) gate.hidden = true;
           if (app) app.hidden = false;
 
+          setupImmersive();
+          bindTopbarExit();
           rebuildQueue(true);
         });
       })
