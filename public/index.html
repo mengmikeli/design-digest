@@ -9,14 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=58">
-  <script src="/halftone.js?v=58" defer></script>
-  <script src="/glass.js?v=58" defer></script>
-  <script src="/liquid.js?v=58" defer></script>
-  <script src="/owner-key.js?v=58"></script>
-  <script src="/review.js?v=58" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=59">
+  <script src="/halftone.js?v=59" defer></script>
+  <script src="/glass.js?v=59" defer></script>
+  <script src="/liquid.js?v=59" defer></script>
+  <script src="/owner-key.js?v=59"></script>
+  <script src="/review.js?v=59" defer></script>
 </head>
 <body>
+  <script>(function(){try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var SEL=".masthead,.deck,.taught,.block,.creators,.feedback,.report-card,.liked-card,.lib-card,.piece,.filter,.sw-card,.rv-skeleton,.rv-controls,.rv-gate,.month-heading,.volume-heading,.empty-state,.toolbar,.summary,.show-status,h1";function jitter(el){if(!el||el.nodeType!==1||el.__ddJ)return;if(!el.matches||!el.matches(SEL))return;el.__ddJ=1;var d=Math.round(Math.random()*150);var y=(9+Math.random()*11).toFixed(1);var x=((Math.random()*2-1)*7).toFixed(1);var s=(0.968+Math.random()*0.022).toFixed(3);var r=((Math.random()*2-1)*0.7).toFixed(2);el.style.setProperty("--dd-jd",d+"ms");el.style.setProperty("--dd-jy",y+"px");el.style.setProperty("--dd-jx",x+"px");el.style.setProperty("--dd-js",s);el.style.setProperty("--dd-jr",r+"deg");}function scan(n){if(!n||n.nodeType!==1)return;jitter(n);if(n.querySelectorAll)n.querySelectorAll(SEL).forEach(jitter);}var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="attributes")scan(m.target);for(var j=0;j<m.addedNodes.length;j++)scan(m.addedNodes[j]);}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});document.addEventListener("DOMContentLoaded",function(){scan(document.body);});}catch(e){}})();</script>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="tabs" role="tablist" aria-label="Sections" data-liquid-group="aria-selected">
@@ -136,7 +137,7 @@
     <footer></footer>
   </div>
   <section id="panel-review" class="panel rv-main" data-tab="review" role="tabpanel" aria-labelledby="tab-review" hidden>
-    <section id="rv-loading" class="rv-gate" aria-live="polite">
+    <section id="rv-loading" class="rv-gate sr-only" aria-live="polite">
       <p class="rv-gate-sub">Loading review deck…</p>
     </section>
 
@@ -204,7 +205,7 @@
           <span class="rv-edition-pill" id="rv-edition-pill" hidden></span>
         </div>
 
-        <div class="rv-stage" id="rv-stage"></div>
+        <div class="rv-stage" id="rv-stage"><div id="rv-skeleton" class="rv-skeleton" aria-hidden="true"></div></div>
 
         <div class="rv-dock" role="group" aria-label="Review actions">
           <button type="button" class="sw-act rv-act-prev" data-act="prev" aria-label="Previous card (Down arrow)" title="Previous (↓)">
@@ -1168,7 +1169,7 @@
       function enter(id) {
         const panel = document.getElementById("panel-" + id);
         if (!panel) return;
-        panel.classList.remove("is-entering");
+        panel.classList.remove("is-entering", "rv-from-skeleton");
         void panel.offsetWidth;
         panel.classList.add("is-entering");
         window.setTimeout(function () { panel.classList.remove("is-entering"); }, 900);
@@ -1236,34 +1237,11 @@
         ex.el.style.setProperty("--dd-exit-opacity", ex.opacity);
         ex.el.style.setProperty("--dd-exit-from", ex.transform && ex.transform !== "none" ? ex.transform : "translate3d(0,0,0)");
         tabExit = ex;
-        const started = performance.now();
-        const loading = document.getElementById("rv-loading");
-        /* Keep the outgoing content visible if the first Review deck is still loading. */
-        let held = target === "review" && loading && !loading.hidden;
-        const finish = function () {
-          if (tabExit !== ex) return;
-          held = target === "review" && currentMain === "review" && loading && !loading.hidden && performance.now() - started < 1500;
-          if (held) {
-            ex.timer = window.setTimeout(finish, 40);
-            return;
-          }
-          clearTabExit();
-        };
-        if (held) {
-          ex.el.classList.add("is-tab-exit-hold");
-          const resume = function () {
-            if (tabExit !== ex) return;
-            if (currentMain === "review" && loading && !loading.hidden && performance.now() - started < 1200) {
-              ex.timer = window.setTimeout(resume, 30);
-              return;
-            }
-            ex.el.classList.remove("is-tab-exit-hold");
-            ex.timer = window.setTimeout(finish, 300);
-          };
-          ex.timer = window.setTimeout(resume, 30);
-        } else {
-          ex.timer = window.setTimeout(finish, 300);
-        }
+        /* v59: never hold the outgoing panel. It fades out quickly so its text cannot
+           sit on top of the incoming panel, including Review's loading text. */
+        ex.timer = window.setTimeout(function () {
+          if (tabExit === ex) clearTabExit();
+        }, 120);
       }
       window.addEventListener("resize", clearTabExit, { passive: true });
       function showView(state, updateHash) {
@@ -1283,7 +1261,12 @@
           if (panel) {
             panel.style.setProperty("--dd-dir", nextIdx >= prevIdx ? "1" : "-1");
             if (tabAnimTimers[target]) window.clearTimeout(tabAnimTimers[target]);
-            panel.classList.remove("is-tab-fade");
+            panel.classList.remove("is-tab-fade", "rv-from-skeleton", "is-review-skeleton-entry");
+            const loading = document.getElementById("rv-loading");
+            if (target === "review" && loading && !loading.hidden &&
+                !document.documentElement.classList.contains("dd-no-owner")) {
+              panel.classList.add("is-review-skeleton-entry");
+            }
             void panel.offsetWidth;
             panel.classList.add("is-tab-fade");
             const clearMs = reduceMotion.matches ? 160 : 760;
@@ -1345,6 +1328,13 @@
         if (isReview && state.rvParams && state.rvParams.qs) reviewQs = state.rvParams.qs;
         writeHash(switching && !!updateHash);
         document.body.classList.toggle("rv-page", isReview);
+        if (isReview) {
+          const loading = document.getElementById("rv-loading");
+          if (loading && !loading.hidden && !document.documentElement.classList.contains("dd-no-owner") &&
+              window.matchMedia("(max-width: 640px)").matches) {
+            document.body.classList.add("rv-immersive");
+          }
+        }
         if (!isReview) {
           document.body.classList.remove("rv-immersive", "rv-filters-open");
           if (window.ddReview && window.ddReview.deactivate) window.ddReview.deactivate();
@@ -1400,7 +1390,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=58");
+          const pr = await fetch("/link-previews.json?v=59");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

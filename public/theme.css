@@ -116,7 +116,7 @@
   --dur-enter: 520ms;                      /* entrance of headings, containers and cards */
   --stagger: 38ms;                         /* short delay step between entering items (capped at 6) */
   --dur-page: 460ms;
-  --dur-page-out: 280ms;                   /* outgoing tab panel, overlaps the incoming panel */                       /* same-page tab panel spring swap */
+  --dur-page-out: 90ms;                   /* outgoing tab panel leaves quickly so text never overlaps */                       /* same-page tab panel spring swap */
   --dur-view: 420ms;                       /* cross-document report <-> home spring transition */
   --dur-tab: 520ms;                        /* liquid pills: time to settle after a switch (spring; liquid.js reads it) */
   --dur-tab-press: 160ms;                  /* liquid pills and buttons: press squish settle */
@@ -809,7 +809,7 @@ a.tab:hover, a.tab:focus { text-decoration: none; }
   display: block;
   margin: 0 0 var(--space-3);
   padding: var(--space-4) var(--space-4h);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: var(--radius-card);
   background: var(--card);
   color: inherit;
@@ -837,7 +837,7 @@ a.report-card:hover { border-color: var(--line-hover); text-decoration: none; co
   gap: var(--space-4);
   margin: 0 0 var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: var(--radius-card);
   background: var(--card);
   transition: border-color var(--dur-base) var(--ease), transform var(--dur-spring) var(--ease-spring), box-shadow var(--dur-base) var(--ease);
@@ -925,7 +925,7 @@ section.lib-card {
   position: relative;
   margin: 0 0 var(--space-4);
   padding: var(--lib-inset) var(--lib-inset) var(--space-4h);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: var(--radius-card);
   background: var(--card);
   transition: border-color var(--dur-base) var(--ease), transform var(--dur-spring) var(--ease-spring), box-shadow var(--dur-base) var(--ease);
@@ -1469,7 +1469,7 @@ a.report-card:hover::after,
 @keyframes dd-rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.978);
+    transform: translate3d(var(--dd-jx, 0px), var(--dd-jy, 16px), 0) scale(var(--dd-js, 0.978)) rotate(var(--dd-jr, 0deg));
   }
   to { opacity: 1; transform: none; }
 }
@@ -1492,15 +1492,20 @@ a.report-card:hover::after,
   to { transform: none; }
 }
 @keyframes dd-tab-item-move {
-  from { transform: translate3d(0, 11px, 0) scale(0.986); }
+  from { transform: translate3d(var(--dd-jx, 0px), var(--dd-jy, 11px), 0) scale(var(--dd-js, 0.986)) rotate(var(--dd-jr, 0deg)); }
   to { transform: none; }
 }
 @keyframes dd-tab-appear {
-  from { opacity: 0.78; }
+  from { opacity: 0; }
+  40% { opacity: 0.55; }
   to { opacity: 1; }
 }
 @keyframes dd-tab-item-appear {
-  from { opacity: 0.86; }
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dd-review-wait {
+  from { opacity: 0; }
   to { opacity: 1; }
 }
 @keyframes dd-panel-out-move {
@@ -1509,7 +1514,6 @@ a.report-card:hover::after,
 }
 @keyframes dd-panel-out-fade {
   from { opacity: var(--dd-exit-opacity, 1); }
-  20% { opacity: calc(var(--dd-exit-opacity, 1) * 0.88); }
   to { opacity: 0; }
 }
 @keyframes dd-vt-out {
@@ -1525,11 +1529,11 @@ a.report-card:hover::after,
   to { opacity: 1; }
 }
 
-.panel.is-entering :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece, .rv-head, .rv-stage-wrap),
+.panel.is-entering :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece, .rv-head, .rv-stage-wrap, .sw-card, .rv-controls),
 .wrap > :is(.masthead, h1, .deck, .taught, .block, .creators, .feedback),
 .wrap > .block > :is(h2, .piece, .lib-card, .link-list) {
   animation: dd-rise var(--dur-enter) var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger));
+  animation-delay: var(--dd-jd, calc(var(--i, 0) * var(--stagger)));
 }
 .wrap > .masthead { --i: 0; }
 .wrap > h1 { --i: 1; }
@@ -1593,18 +1597,15 @@ a.report-card:active,
    from a visible opacity; later cards follow with a very short stagger. */
 .panel.is-tab-fade {
   animation: dd-panel-move var(--dur-page) var(--ease-spring-page) both,
-             dd-tab-appear var(--dur-base) var(--ease-out) both;
+             dd-tab-appear 220ms var(--ease-out) 90ms both;
 }
-.panel.is-tab-fade :is(.summary, .toolbar, .show-status, .filters, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) {
+.panel.is-tab-fade :is(.summary, .toolbar, .show-status, .filters, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece, .sw-card, .rv-controls) {
   animation: dd-tab-item-move var(--dur-enter) var(--ease-spring) both,
              dd-tab-item-appear var(--dur-base) var(--ease-out) both;
-  animation-delay: 0ms;
+  animation-delay: var(--dd-jd, 0ms), 100ms;
 }
 .panel.is-tab-fade .toolbar .filters { animation: none; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(-n+3) { --i: 0; animation-delay: 0ms; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(4) { animation-delay: 18ms, 0ms; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(5) { animation-delay: 36ms, 0ms; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(n+6) { animation-delay: 54ms, 0ms; }
+/* v59: per-element random delay from --dd-jd; opacity waits until the outgoing panel is mostly gone. */
 
 .panel.panel.is-tab-exit[hidden], .panel.panel.is-tab-exit-panel[hidden] { display: block !important; }
 .panel.rv-main.is-tab-exit[hidden] { display: flex !important; }
@@ -1619,7 +1620,12 @@ body.rv-page .wrap.is-tab-exit-wrap { display: block; }
   animation: dd-panel-out-move var(--dur-page-out) var(--ease-out) both,
              dd-panel-out-fade var(--dur-page-out) var(--ease-out) both;
 }
-.is-tab-exit.is-tab-exit-hold { animation-play-state: paused; }
+/* v59: Review cards get the same randomized spring entrance, but do not keep a filled transform, so dragging still owns the card. */
+.panel.is-tab-fade .sw-card,
+.panel.is-entering .sw-card {
+  animation-fill-mode: backwards;
+}
+
 /* Keep the incoming panel above its outgoing neighbour within the same wrapper. */
 .panel.is-tab-fade { position: relative; z-index: 1; }
 body:has(.wrap.is-tab-exit-wrap) > #panel-review { position: relative; z-index: 2; }
@@ -1641,6 +1647,7 @@ html.dd-bf .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-s
   .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
   .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .filters, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
   .is-tab-exit, .is-tab-exit-panel[hidden] { display: none !important; }
+  .panel.is-tab-fade .sw-card, .panel.is-entering .sw-card { animation: dd-fade-quick 120ms ease backwards; animation-delay: 0ms; } /* reduced review cards */
   .panel.is-entering :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece, .rv-head, .rv-stage-wrap),
   .wrap > :is(.masthead, h1, .deck, .taught, .block, .creators, .feedback),
   .wrap > .block > :is(h2, .piece, .lib-card, .link-list) { animation: dd-fade-quick 120ms ease both; animation-delay: 0ms; }
@@ -2106,7 +2113,7 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius-card);
   background: #121215;
   box-shadow:
@@ -3361,7 +3368,7 @@ html:has(body.rv-page), body.rv-page { overflow-x: clip; }
    (no backdrop blur here: the face is inside the 3D flip). */
 .sw-face {
   background: rgba(15, 15, 18, 0.94);
-  border-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.24);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow:
@@ -3561,14 +3568,16 @@ html, body { overflow-x: clip; }
   width: 100%;
 }
 @media (max-width: 640px) {
-  body.rv-page.rv-immersive {
+  body.rv-page.rv-immersive,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) {
     overflow: hidden;
     height: 100dvh;
     overscroll-behavior: none;
     touch-action: manipulation;
   }
   body.rv-page.rv-immersive .rv-main,
-  .rv-main.is-review-exit-immersive {
+  .rv-main.is-review-exit-immersive,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-main {
     height: 100dvh;
     max-height: 100dvh;
     padding-top: calc(var(--topbar-h) + var(--space-2));
@@ -3578,7 +3587,8 @@ html, body { overflow-x: clip; }
     flex-direction: column;
   }
   body.rv-page.rv-immersive .rv-app,
-  .rv-main.is-review-exit-immersive .rv-app {
+  .rv-main.is-review-exit-immersive .rv-app,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-app {
     flex: 1 1 auto;
     min-height: 0;
     height: auto;
@@ -3587,7 +3597,8 @@ html, body { overflow-x: clip; }
     gap: 8px;
   }
   body.rv-page.rv-immersive .rv-controls,
-  .rv-main.is-review-exit-immersive .rv-controls {
+  .rv-main.is-review-exit-immersive .rv-controls,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-controls {
     width: 100%;
     max-width: 100%;
     gap: 6px;
@@ -3602,11 +3613,17 @@ html, body { overflow-x: clip; }
   body.rv-page.rv-immersive:not(.rv-filters-open) .rv-scope,
   .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-scope ,
   body.rv-page.rv-immersive:not(.rv-filters-open) .rv-day-wrap,
-  .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-day-wrap {
+  .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-day-wrap,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])):not(.rv-filters-open) .rv-controls-row,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])):not(.rv-filters-open) .rv-status-pills,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])):not(.rv-filters-open) .rv-day-chips,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])):not(.rv-filters-open) .rv-scope,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])):not(.rv-filters-open) .rv-day-wrap {
     display: none;
   }
   body.rv-page.rv-immersive .rv-filters-toggle,
-  .rv-main.is-review-exit-immersive .rv-filters-toggle {
+  .rv-main.is-review-exit-immersive .rv-filters-toggle,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-filters-toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3623,23 +3640,27 @@ html, body { overflow-x: clip; }
     font-weight: 560;
     cursor: pointer;
   }
-  body.rv-page.rv-immersive .rv-filters-toggle .rv-filters-summary {
+  body.rv-page.rv-immersive .rv-filters-toggle .rv-filters-summary,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-filters-toggle .rv-filters-summary {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
   }
-  body.rv-page.rv-immersive .rv-filters-toggle .rv-filters-summary > span {
+  body.rv-page.rv-immersive .rv-filters-toggle .rv-filters-summary > span,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-filters-toggle .rv-filters-summary > span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  body.rv-page.rv-immersive .rv-filters-toggle .rv-filters-chevron {
+  body.rv-page.rv-immersive .rv-filters-toggle .rv-filters-chevron,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-filters-toggle .rv-filters-chevron {
     flex: none;
     opacity: 0.7;
     transition: transform 180ms var(--ease-out);
   }
-  body.rv-page.rv-immersive.rv-filters-open .rv-filters-toggle .rv-filters-chevron {
+  body.rv-page.rv-immersive.rv-filters-open .rv-filters-toggle .rv-filters-chevron,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])).rv-filters-open .rv-filters-toggle .rv-filters-chevron {
     transform: rotate(180deg);
   }
   body.rv-page.rv-immersive.rv-filters-open .rv-controls-row,
@@ -3647,22 +3668,29 @@ html, body { overflow-x: clip; }
   body.rv-page.rv-immersive.rv-filters-open .rv-status-pills,
   .rv-main.is-review-exit-immersive.is-review-exit-filters .rv-status-pills ,
   body.rv-page.rv-immersive.rv-filters-open .rv-day-chips,
-  .rv-main.is-review-exit-immersive.is-review-exit-filters .rv-day-chips {
+  .rv-main.is-review-exit-immersive.is-review-exit-filters .rv-day-chips,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])).rv-filters-open .rv-controls-row,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])).rv-filters-open .rv-status-pills,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])).rv-filters-open .rv-day-chips {
     display: flex;
   }
   body.rv-page.rv-immersive.rv-filters-open .rv-scope:not([hidden]),
-  body.rv-page.rv-immersive.rv-filters-open .rv-day-wrap:not([hidden]) {
+  body.rv-page.rv-immersive.rv-filters-open .rv-day-wrap:not([hidden]),
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])).rv-filters-open .rv-scope:not([hidden]),
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])).rv-filters-open .rv-day-wrap:not([hidden]) {
     display: flex;
   }
   body.rv-page.rv-immersive .rv-deck-shell,
-  .rv-main.is-review-exit-immersive .rv-deck-shell {
+  .rv-main.is-review-exit-immersive .rv-deck-shell,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-deck-shell {
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
     max-width: 100%;
   }
   body.rv-page.rv-immersive .rv-stage,
-  .rv-main.is-review-exit-immersive .rv-stage {
+  .rv-main.is-review-exit-immersive .rv-stage,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-stage {
     flex: 1 1 auto;
     min-height: 0;
     max-height: none;
@@ -3670,12 +3698,15 @@ html, body { overflow-x: clip; }
     width: 100%;
   }
   body.rv-page.rv-immersive .rv-dock,
-  .rv-main.is-review-exit-immersive .rv-dock {
+  .rv-main.is-review-exit-immersive .rv-dock,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-dock {
     flex: none;
     margin-bottom: max(8px, env(safe-area-inset-bottom, 0px));
   }
-  body.rv-page.rv-immersive .rv-keys-hint { display: none; }
-  body.rv-page.rv-immersive .rv-progress-bar { min-height: 22px; }
+  body.rv-page.rv-immersive .rv-keys-hint,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-keys-hint { display: none; }
+  body.rv-page.rv-immersive .rv-progress-bar,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-progress-bar { min-height: 22px; }
 }
 
 /* v52: filter summary parts are separated by spacing, not a dot. */
@@ -3717,12 +3748,16 @@ html, body { overflow-x: clip; }
    (--bar-reserve), so the main no longer adds its own top padding on top of it. */
 @media (max-width: 640px) {
   body.rv-page.rv-immersive .rv-main,
-  .rv-main.is-review-exit-immersive {
+  .rv-main.is-review-exit-immersive,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-main {
     padding-top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
   }
-  body.rv-page.rv-immersive .rv-app { gap: 6px; }
-  body.rv-page.rv-immersive .rv-deck-shell { gap: 6px; }
-  body.rv-page.rv-immersive .rv-filters-toggle { min-height: 34px; }
+  body.rv-page.rv-immersive .rv-app,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-app { gap: 6px; }
+  body.rv-page.rv-immersive .rv-deck-shell,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-deck-shell { gap: 6px; }
+  body.rv-page.rv-immersive .rv-filters-toggle,
+  html:not(.dd-no-owner) body.rv-page:has(#rv-loading:not([hidden])) .rv-filters-toggle { min-height: 34px; }
 }
 
 /* v54: Review is a same-page panel on home. Hide .wrap while Review is active,
@@ -3734,4 +3769,98 @@ body.rv-page .wrap { display: none; }
 .tab, .subtab, .filter, .pill-link, .sw-pill, .sw-act, .load-more, .fb-chip,
 .tabs a, .tabs button, .filter-group button, .rv-filter, .rv-filters button {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* v59: wordless Review skeleton uses the real deck layout, so the ready card takes its place. */
+#rv-loading.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#rv-skeleton { display: none; }
+html:not(.dd-no-owner) #panel-review:has(#rv-loading:not([hidden])) #rv-app {
+  display: flex;
+  pointer-events: none;
+}
+#panel-review:has(#rv-loading:not([hidden])) #rv-app > *,
+#panel-review:has(#rv-loading:not([hidden])) #rv-app .rv-controls *,
+#panel-review:has(#rv-loading:not([hidden])) #rv-app .rv-deck-shell > *,
+#panel-review:has(#rv-loading:not([hidden])) #rv-app :is(.rv-progress-bar, .rv-dock) * {
+  visibility: hidden !important;
+}
+#panel-review:has(#rv-loading:not([hidden])) #rv-edition-pill {
+  display: block;
+  visibility: hidden !important;
+}
+#panel-review:has(#rv-loading:not([hidden])) #rv-edition-pill::after { content: "\00a0"; }
+@media (min-width: 641px) {
+  #panel-review:has(#rv-loading:not([hidden])) #rv-scope { display: inline-flex; }
+  #panel-review:has(#rv-loading:not([hidden])) #rv-day-chips { display: flex; min-height: 27px; }
+}
+#panel-review:has(#rv-loading:not([hidden])) #rv-app :is(.rv-controls, .sw-card) {
+  animation: none;
+}
+html:not(.dd-no-owner) #panel-review:has(#rv-loading:not([hidden])) #rv-skeleton {
+  display: block;
+  visibility: visible;
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-card);
+  background: rgba(15, 15, 18, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  z-index: 20;
+}
+#rv-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.035) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: dd-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+@keyframes dd-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+@keyframes dd-skeleton-move {
+  from { transform: translate3d(var(--dd-jx, 0px), var(--dd-jy, 11px), 0) scale(var(--dd-js, 0.986)) rotate(var(--dd-jr, 0deg)); }
+  to { transform: none; }
+}
+@keyframes dd-skeleton-appear {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+/* The skeleton has no text, so it can appear immediately while the old panel leaves. */
+#panel-review.is-tab-fade.is-review-skeleton-entry {
+  animation: dd-panel-move var(--dur-page) var(--ease-spring-page) both;
+}
+#panel-review.is-tab-fade #rv-skeleton,
+#panel-review.is-entering #rv-skeleton {
+  animation: dd-skeleton-move var(--dur-enter) var(--ease-spring) var(--dd-jd, 0ms) backwards,
+             dd-skeleton-appear 180ms var(--ease-out) backwards;
+}
+#panel-review.rv-from-skeleton :is(.sw-card, .rv-controls) {
+  animation: none;
+}
+#panel-review.rv-from-skeleton .sw-card.rv-skeleton-next {
+  animation: dd-skeleton-move var(--dur-enter) var(--ease-spring) var(--dd-jd, 0ms) backwards;
+}
+html.dd-bf #panel-review.is-entering #rv-skeleton { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #rv-skeleton::after { animation: none; display: none; }
+  #panel-review.is-tab-fade #rv-skeleton,
+  #panel-review.is-entering #rv-skeleton,
+  #panel-review.rv-from-skeleton .sw-card.rv-skeleton-next {
+    animation: none;
+  }
+  #panel-review.is-tab-fade.is-review-skeleton-entry {
+    animation: none;
+  }
 }

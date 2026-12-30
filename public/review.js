@@ -1518,7 +1518,9 @@
   var immersiveMq = window.matchMedia ? window.matchMedia("(max-width: 640px)") : { matches: false };
   var immersiveBound = false;
   function applyImmersive() {
-    var on = !!(immersiveMq.matches && S.active && S.owner);
+    var loading = $("rv-loading");
+    var pendingOwner = !!(loading && !loading.hidden && !document.documentElement.classList.contains("dd-no-owner"));
+    var on = !!(immersiveMq.matches && S.active && (S.owner || pendingOwner));
     document.body.classList.toggle("rv-immersive", on);
     if (!on) setFiltersOpen(false);
   }
@@ -1677,6 +1679,16 @@
           var loading = $("rv-loading");
           var gate = $("rv-gate");
           var app = $("rv-app");
+          var panel = $("panel-review");
+          var skeleton = $("rv-skeleton");
+          var fromSkeleton = !!(panel && skeleton && loading && !loading.hidden && getComputedStyle(skeleton).display !== "none");
+          var skeletonTime = null;
+          if (fromSkeleton && skeleton.getAnimations) {
+            skeleton.getAnimations().forEach(function (a) {
+              if (a.animationName === "dd-skeleton-move" && a.playState !== "finished") skeletonTime = a.currentTime;
+            });
+          }
+          if (fromSkeleton) panel.classList.add("rv-from-skeleton");
           if (loading) loading.hidden = true;
           if (gate) gate.hidden = true;
           if (app) app.hidden = false;
@@ -1685,6 +1697,24 @@
           S.booted = true;
           applyImmersive();
           rebuildQueue(true);
+          if (fromSkeleton && skeletonTime !== null && !reduce.matches) {
+            var next = (S.cards && S.cards[0]) || document.querySelector("#rv-stage .sw-card");
+            if (next) {
+              ["--dd-jd", "--dd-jy", "--dd-jx", "--dd-js", "--dd-jr"].forEach(function (k) {
+                var v = skeleton.style.getPropertyValue(k);
+                if (v) next.style.setProperty(k, v);
+              });
+              next.__ddJ = 1;
+              next.classList.add("rv-skeleton-next");
+              if (next.getAnimations) next.getAnimations().forEach(function (a) {
+                if (a.animationName === "dd-skeleton-move") a.currentTime = skeletonTime;
+              });
+              var endHandoff = function () { next.classList.remove("rv-skeleton-next"); };
+              next.addEventListener("animationend", endHandoff, { once: true });
+              next.addEventListener("pointerdown", endHandoff, { once: true });
+              window.setTimeout(endHandoff, 700);
+            }
+          }
           if (window.__ddLiquid && window.__ddLiquid.remeasure) {
             requestAnimationFrame(function () { window.__ddLiquid.remeasure(); });
           }
