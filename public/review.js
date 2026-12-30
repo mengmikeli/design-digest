@@ -958,7 +958,8 @@
       card.__rvFlipDrag = true;
       f.classList.add("is-turning");
       f.style.transition = "none";
-      f.style.transform = "rotateY(" + (180 - clamp(Math.abs(dx) / 2.2, 0, 110)).toFixed(1) + "deg)";
+      /* v56: follow the finger's direction. Left turns toward 70deg, right toward 290deg. */
+      f.style.transform = "rotateY(" + (180 + clamp(dx / 2.2, -110, 110)).toFixed(1) + "deg)";
     }
     function clearDragAngle() {
       card.__rvFlipDrag = false;
@@ -968,7 +969,34 @@
       f.style.transition = "";
       f.style.transform = "";
     }
-    function settleBack(toFront) {
+    function settleBack(toFront, dir) {
+      var f = flipEl(card);
+      if (toFront && S.flipped && dir > 0 && f && !S.busy && !reduce.matches) {
+        /* v56: a rightward flip-back keeps turning the same way, finishing at 360deg (same face
+           as 0deg), then snaps the angle to rest without a visible jump. */
+        card.__rvFlipDrag = true;
+        f.style.transition = "";
+        void f.offsetWidth;
+        f.style.transform = "rotateY(360deg)";
+        setFlipped(false, false);
+        vibrate(5);
+        focusTop();
+        var done = false;
+        var finish = function () {
+          if (done) return; done = true;
+          f.removeEventListener("transitionend", onEnd);
+          f.style.transition = "none";
+          f.style.transform = "";
+          void f.offsetWidth;
+          f.style.transition = "";
+          f.classList.remove("is-turning");
+          card.__rvFlipDrag = false;
+        };
+        var onEnd = function (e) { if (e.target === f && e.propertyName === "transform") finish(); };
+        f.addEventListener("transitionend", onEnd);
+        setTimeout(finish, 620);
+        return;
+      }
       clearDragAngle();
       if (toFront && S.flipped) flipBack();
       else healFlip(card);
@@ -1018,7 +1046,7 @@
       } else if (wasAxis === "x" && Math.abs(dx) > FLIP_BACK_X * 1.6) {
         toFront = true;
       }
-      settleBack(toFront);
+      settleBack(toFront, wasAxis === "x" ? dx : 0);
     }
     back.addEventListener("pointerup", function (ev) { endBack(ev, false); });
     back.addEventListener("pointercancel", function (ev) {

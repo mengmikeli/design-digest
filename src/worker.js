@@ -5,7 +5,7 @@
  */
 
 const WEIGHT_DELTA = 0.25;
-const ASSET_VERSION = 55;
+const ASSET_VERSION = 56;
 
 const VOLUME_LABELS = {
   insight: "Insight",
