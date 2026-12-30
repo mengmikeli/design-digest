@@ -148,7 +148,7 @@ async function handle(request, env) {
   let assetReq = request;
   if (path === "/review" || path === "/review/") {
     const rewritten = new URL(request.url);
-    rewritten.pathname = "/index.html";
+    rewritten.pathname = "/";
     assetReq = new Request(rewritten, request);
   }
   const assetRes = await env.ASSETS.fetch(assetReq);
