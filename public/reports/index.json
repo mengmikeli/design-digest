@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-31",
+    "title": "Swipe a list to reveal its dates",
+    "type": "daily",
+    "topic": "Daily design craft, 30 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2026-12-31.html",
+    "count": 10,
+    "note": "Ten pieces from 30 Dec. Three lessons open the edition: dates that slide in when you swipe a list, menus that open from their trigger, and headlines balanced across lines. Then water that rises as you log a drink, a chess-piece theme toggle, a keyboard rebuilt as a label maker, a map that folds itself for offline use, a portfolio revealed layer by layer, and two poster and identity studies."
+  },
+  {
     "date": "2026-12-30",
     "title": "Text a phone setting to your mom",
     "type": "daily",

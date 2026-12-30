@@ -8,7 +8,6 @@ Three new pieces from 3 Dec, after this morning's daily. An ink shader that brea
 
 - **Window:** 3 Dec 2026
 - **Pieces:** 3
-- **Web / Mobile / Graphics:** 1 / 1 / 1
 
 ## From the hearts
 

@@ -8,7 +8,6 @@ A topical cut of playable web craft from about 11 Nov through 2 Dec 2026. Eight 
 
 - **Window:** 11 Nov through 2 Dec 2026
 - **Pieces:** 8
-- **Web / Mobile / Graphics:** 6 / 1 / 1
 
 ## From the hearts
 

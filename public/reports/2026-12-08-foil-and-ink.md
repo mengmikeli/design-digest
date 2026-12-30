@@ -8,7 +8,6 @@ Seven new pieces since this morning. Foil booster packs that tear open in the br
 
 - **Window:** 7–8 Dec 2026
 - **Pieces:** 7
-- **Web / Mobile / Graphics / Design:** 1 / 1 / 3 / 2
 
 ## From the hearts
 
