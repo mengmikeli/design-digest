@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=57">
-  <script src="/halftone.js?v=57" defer></script>
-  <script src="/glass.js?v=57" defer></script>
-  <script src="/liquid.js?v=57" defer></script>
-  <script src="/owner-key.js?v=57"></script>
-  <script src="/review.js?v=57" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=58">
+  <script src="/halftone.js?v=58" defer></script>
+  <script src="/glass.js?v=58" defer></script>
+  <script src="/liquid.js?v=58" defer></script>
+  <script src="/owner-key.js?v=58"></script>
+  <script src="/review.js?v=58" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -1174,6 +1174,98 @@
         window.setTimeout(function () { panel.classList.remove("is-entering"); }, 900);
       }
       const tabAnimTimers = {};
+      /* v58: keep the outgoing panel painted behind the incoming one, without taking up layout
+         space or receiving input. It stays logically hidden throughout the exit. */
+      let tabExit = null;
+      function clearTabExit() {
+        if (!tabExit) return;
+        const ex = tabExit;
+        tabExit = null;
+        window.clearTimeout(ex.timer);
+        ex.elements.forEach(function (saved) {
+          saved.el.removeAttribute("style");
+          if (saved.style !== null) saved.el.setAttribute("style", saved.style);
+          saved.el.classList.remove("is-tab-exit", "is-tab-exit-hold", "is-tab-exit-panel", "is-tab-exit-wrap", "is-review-exit-immersive", "is-review-exit-filters");
+          saved.el.inert = saved.inert;
+          if (saved.aria === null) saved.el.removeAttribute("aria-hidden");
+          else saved.el.setAttribute("aria-hidden", saved.aria);
+        });
+      }
+      function captureTabExit(target, dir) {
+        if (reduceMotion.matches) return null;
+        const old = document.getElementById("panel-" + currentMain);
+        if (!old || old.hidden) return null;
+        const whole = target === "review" && currentMain !== "review";
+        const el = whole ? old.closest(".wrap") : old;
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return {
+          el: el, old: old, whole: whole, dir: dir,
+          top: r.top, left: r.left,
+          width: el.offsetWidth || r.width,
+          height: el.offsetHeight || r.height,
+          opacity: cs.opacity, transform: cs.transform,
+          immersive: currentMain === "review" && document.body.classList.contains("rv-immersive"),
+          filters: document.body.classList.contains("rv-filters-open"),
+          saved: (whole ? [el, old] : [el]).map(function (node) {
+            return { el: node, style: node.getAttribute("style"), inert: !!node.inert, aria: node.getAttribute("aria-hidden") };
+          })
+        };
+      }
+      function startTabExit(ex, target) {
+        if (!ex || !ex.old.hidden) return;
+        ex.elements = ex.saved;
+        ex.old.classList.remove("is-tab-fade", "is-entering");
+        ex.saved.forEach(function (s) {
+          if (s.el !== ex.el) s.el.classList.add("is-tab-exit-panel");
+        });
+        ex.el.classList.add("is-tab-exit");
+        if (ex.whole) ex.el.classList.add("is-tab-exit-wrap");
+        if (ex.immersive) {
+          ex.old.classList.add("is-review-exit-immersive");
+          if (ex.filters) ex.old.classList.add("is-review-exit-filters");
+        }
+        ex.el.inert = true;
+        ex.el.setAttribute("aria-hidden", "true");
+        Object.assign(ex.el.style, {
+          top: ex.top + "px", left: ex.left + "px",
+          width: ex.width + "px", height: ex.height + "px"
+        });
+        ex.el.style.setProperty("--dd-dir", String(ex.dir));
+        ex.el.style.setProperty("--dd-exit-opacity", ex.opacity);
+        ex.el.style.setProperty("--dd-exit-from", ex.transform && ex.transform !== "none" ? ex.transform : "translate3d(0,0,0)");
+        tabExit = ex;
+        const started = performance.now();
+        const loading = document.getElementById("rv-loading");
+        /* Keep the outgoing content visible if the first Review deck is still loading. */
+        let held = target === "review" && loading && !loading.hidden;
+        const finish = function () {
+          if (tabExit !== ex) return;
+          held = target === "review" && currentMain === "review" && loading && !loading.hidden && performance.now() - started < 1500;
+          if (held) {
+            ex.timer = window.setTimeout(finish, 40);
+            return;
+          }
+          clearTabExit();
+        };
+        if (held) {
+          ex.el.classList.add("is-tab-exit-hold");
+          const resume = function () {
+            if (tabExit !== ex) return;
+            if (currentMain === "review" && loading && !loading.hidden && performance.now() - started < 1200) {
+              ex.timer = window.setTimeout(resume, 30);
+              return;
+            }
+            ex.el.classList.remove("is-tab-exit-hold");
+            ex.timer = window.setTimeout(finish, 300);
+          };
+          ex.timer = window.setTimeout(resume, 30);
+        } else {
+          ex.timer = window.setTimeout(finish, 300);
+        }
+      }
+      window.addEventListener("resize", clearTabExit, { passive: true });
       function showView(state, updateHash) {
         const target = MAIN.indexOf(state.main) === -1 ? "reports" : state.main;
         const prevIdx = MAIN.indexOf(currentMain);
@@ -1183,7 +1275,10 @@
            (CSS .is-tab-fade + --dd-dir), while the top bar stays live and the pill glides on press.
            Reduced motion gets a quick 120ms opacity fade via the same class. */
         if (changed && !firstShow && document.visibilityState === "visible") {
+          clearTabExit();
+          const ex = captureTabExit(target, nextIdx >= prevIdx ? 1 : -1);
           showViewNow(state, updateHash);
+          startTabExit(ex, target);
           const panel = document.getElementById("panel-" + target);
           if (panel) {
             panel.style.setProperty("--dd-dir", nextIdx >= prevIdx ? "1" : "-1");
@@ -1199,6 +1294,7 @@
           }
           return;
         }
+        if (changed) clearTabExit();
         showViewNow(state, updateHash);
         if (changed || firstShow) enter(target);
         firstShow = false;
@@ -1304,7 +1400,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=57");
+          const pr = await fetch("/link-previews.json?v=58");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });

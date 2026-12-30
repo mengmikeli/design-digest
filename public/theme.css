@@ -115,7 +115,8 @@
   --dur-spring: 520ms;                     /* card hover lift, review deck settle & undo */
   --dur-enter: 520ms;                      /* entrance of headings, containers and cards */
   --stagger: 38ms;                         /* short delay step between entering items (capped at 6) */
-  --dur-page: 460ms;                       /* same-page tab panel spring swap */
+  --dur-page: 460ms;
+  --dur-page-out: 280ms;                   /* outgoing tab panel, overlaps the incoming panel */                       /* same-page tab panel spring swap */
   --dur-view: 420ms;                       /* cross-document report <-> home spring transition */
   --dur-tab: 520ms;                        /* liquid pills: time to settle after a switch (spring; liquid.js reads it) */
   --dur-tab-press: 160ms;                  /* liquid pills and buttons: press squish settle */
@@ -1486,6 +1487,31 @@ a.report-card:hover::after,
   }
   to { opacity: 1; transform: none; }
 }
+@keyframes dd-panel-move {
+  from { transform: translate3d(calc(var(--dd-dir, 1) * 18px), 5px, 0) scale(0.988); }
+  to { transform: none; }
+}
+@keyframes dd-tab-item-move {
+  from { transform: translate3d(0, 11px, 0) scale(0.986); }
+  to { transform: none; }
+}
+@keyframes dd-tab-appear {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+@keyframes dd-tab-item-appear {
+  from { opacity: 0.86; }
+  to { opacity: 1; }
+}
+@keyframes dd-panel-out-move {
+  from { transform: var(--dd-exit-from, none); }
+  to { transform: translate3d(calc(var(--dd-dir, 1) * -12px), 0, 0) scale(0.99); }
+}
+@keyframes dd-panel-out-fade {
+  from { opacity: var(--dd-exit-opacity, 1); }
+  20% { opacity: calc(var(--dd-exit-opacity, 1) * 0.88); }
+  to { opacity: 0; }
+}
 @keyframes dd-vt-out {
   from { opacity: 1; transform: none; }
   to { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.988); }
@@ -1563,23 +1589,40 @@ a.report-card:active,
   overflow: clip;
 }
 
-/* v57: same-page tab switch: direction-aware spring slide + subtle staggered rise on incoming items,
-   while the top bar stays live and the pill glides immediately on press. */
-.panel.is-tab-fade { animation: dd-panel-in var(--dur-page) var(--ease-spring-page) both; }
-.panel.is-tab-fade :is(.summary, .toolbar, .show-status) {
-  animation: dd-rise-soft var(--dur-enter) var(--ease-spring) both;
+/* v58: incoming and outgoing panels overlap. Incoming toolbar and first cards rise immediately
+   from a visible opacity; later cards follow with a very short stagger. */
+.panel.is-tab-fade {
+  animation: dd-panel-move var(--dur-page) var(--ease-spring-page) both,
+             dd-tab-appear var(--dur-base) var(--ease-out) both;
+}
+.panel.is-tab-fade :is(.summary, .toolbar, .show-status, .filters, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) {
+  animation: dd-tab-item-move var(--dur-enter) var(--ease-spring) both,
+             dd-tab-item-appear var(--dur-base) var(--ease-out) both;
   animation-delay: 0ms;
 }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) {
-  animation: dd-rise-soft var(--dur-enter) var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger));
+.panel.is-tab-fade .toolbar .filters { animation: none; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(-n+3) { --i: 0; animation-delay: 0ms; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(4) { animation-delay: 18ms, 0ms; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(5) { animation-delay: 36ms, 0ms; }
+.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(n+6) { animation-delay: 54ms, 0ms; }
+
+.panel.panel.is-tab-exit[hidden], .panel.panel.is-tab-exit-panel[hidden] { display: block !important; }
+.panel.rv-main.is-tab-exit[hidden] { display: flex !important; }
+body.rv-page .wrap.is-tab-exit-wrap { display: block; }
+.is-tab-exit {
+  position: fixed !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  pointer-events: none !important;
+  z-index: 0;
+  overflow: hidden;
+  animation: dd-panel-out-move var(--dur-page-out) var(--ease-out) both,
+             dd-panel-out-fade var(--dur-page-out) var(--ease-out) both;
 }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(1) { --i: 1; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(2) { --i: 2; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(3) { --i: 3; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(4) { --i: 4; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(5) { --i: 5; }
-.panel.is-tab-fade :is(.report-card, .liked-card, .lib-card, .empty-state, #library-list > .piece):nth-child(n+6) { --i: 6; }
+.is-tab-exit.is-tab-exit-hold { animation-play-state: paused; }
+/* Keep the incoming panel above its outgoing neighbour within the same wrapper. */
+.panel.is-tab-fade { position: relative; z-index: 1; }
+body:has(.wrap.is-tab-exit-wrap) > #panel-review { position: relative; z-index: 2; }
 
 /* Only browser back/forward restores skip the initial entrance stagger. */
 html.dd-bf .wrap > :is(.masthead, h1, .deck, .taught, .block, .creators, .feedback),
@@ -1595,7 +1638,9 @@ html.dd-bf .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-s
   ::view-transition-old(dd-topbar),
   ::view-transition-new(dd-topbar) { animation-duration: 120ms; animation-timing-function: ease; }
   .panel.is-tab-fade { animation: dd-fade-quick 120ms ease both; }
-  .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
+  .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
+  .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .filters, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }
+  .is-tab-exit, .is-tab-exit-panel[hidden] { display: none !important; }
   .panel.is-entering :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece, .rv-head, .rv-stage-wrap),
   .wrap > :is(.masthead, h1, .deck, .taught, .block, .creators, .feedback),
   .wrap > .block > :is(h2, .piece, .lib-card, .link-list) { animation: dd-fade-quick 120ms ease both; animation-delay: 0ms; }
@@ -3522,7 +3567,8 @@ html, body { overflow-x: clip; }
     overscroll-behavior: none;
     touch-action: manipulation;
   }
-  body.rv-page.rv-immersive .rv-main {
+  body.rv-page.rv-immersive .rv-main,
+  .rv-main.is-review-exit-immersive {
     height: 100dvh;
     max-height: 100dvh;
     padding-top: calc(var(--topbar-h) + var(--space-2));
@@ -3531,7 +3577,8 @@ html, body { overflow-x: clip; }
     display: flex;
     flex-direction: column;
   }
-  body.rv-page.rv-immersive .rv-app {
+  body.rv-page.rv-immersive .rv-app,
+  .rv-main.is-review-exit-immersive .rv-app {
     flex: 1 1 auto;
     min-height: 0;
     height: auto;
@@ -3539,20 +3586,27 @@ html, body { overflow-x: clip; }
     width: 100%;
     gap: 8px;
   }
-  body.rv-page.rv-immersive .rv-controls {
+  body.rv-page.rv-immersive .rv-controls,
+  .rv-main.is-review-exit-immersive .rv-controls {
     width: 100%;
     max-width: 100%;
     gap: 6px;
     flex: none;
   }
   body.rv-page.rv-immersive:not(.rv-filters-open) .rv-controls-row,
+  .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-controls-row ,
   body.rv-page.rv-immersive:not(.rv-filters-open) .rv-status-pills,
+  .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-status-pills ,
   body.rv-page.rv-immersive:not(.rv-filters-open) .rv-day-chips,
+  .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-day-chips ,
   body.rv-page.rv-immersive:not(.rv-filters-open) .rv-scope,
-  body.rv-page.rv-immersive:not(.rv-filters-open) .rv-day-wrap {
+  .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-scope ,
+  body.rv-page.rv-immersive:not(.rv-filters-open) .rv-day-wrap,
+  .rv-main.is-review-exit-immersive:not(.is-review-exit-filters) .rv-day-wrap {
     display: none;
   }
-  body.rv-page.rv-immersive .rv-filters-toggle {
+  body.rv-page.rv-immersive .rv-filters-toggle,
+  .rv-main.is-review-exit-immersive .rv-filters-toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3589,28 +3643,34 @@ html, body { overflow-x: clip; }
     transform: rotate(180deg);
   }
   body.rv-page.rv-immersive.rv-filters-open .rv-controls-row,
+  .rv-main.is-review-exit-immersive.is-review-exit-filters .rv-controls-row ,
   body.rv-page.rv-immersive.rv-filters-open .rv-status-pills,
-  body.rv-page.rv-immersive.rv-filters-open .rv-day-chips {
+  .rv-main.is-review-exit-immersive.is-review-exit-filters .rv-status-pills ,
+  body.rv-page.rv-immersive.rv-filters-open .rv-day-chips,
+  .rv-main.is-review-exit-immersive.is-review-exit-filters .rv-day-chips {
     display: flex;
   }
   body.rv-page.rv-immersive.rv-filters-open .rv-scope:not([hidden]),
   body.rv-page.rv-immersive.rv-filters-open .rv-day-wrap:not([hidden]) {
     display: flex;
   }
-  body.rv-page.rv-immersive .rv-deck-shell {
+  body.rv-page.rv-immersive .rv-deck-shell,
+  .rv-main.is-review-exit-immersive .rv-deck-shell {
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
     max-width: 100%;
   }
-  body.rv-page.rv-immersive .rv-stage {
+  body.rv-page.rv-immersive .rv-stage,
+  .rv-main.is-review-exit-immersive .rv-stage {
     flex: 1 1 auto;
     min-height: 0;
     max-height: none;
     height: auto;
     width: 100%;
   }
-  body.rv-page.rv-immersive .rv-dock {
+  body.rv-page.rv-immersive .rv-dock,
+  .rv-main.is-review-exit-immersive .rv-dock {
     flex: none;
     margin-bottom: max(8px, env(safe-area-inset-bottom, 0px));
   }
@@ -3656,7 +3716,8 @@ html, body { overflow-x: clip; }
 /* v53: phone fullscreen review uses the space under the banner. The body already reserves the bar
    (--bar-reserve), so the main no longer adds its own top padding on top of it. */
 @media (max-width: 640px) {
-  body.rv-page.rv-immersive .rv-main {
+  body.rv-page.rv-immersive .rv-main,
+  .rv-main.is-review-exit-immersive {
     padding-top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
   }
   body.rv-page.rv-immersive .rv-app { gap: 6px; }
