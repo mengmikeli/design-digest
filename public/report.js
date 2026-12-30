@@ -78,7 +78,6 @@
     a.addEventListener("click", function (ev) {
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       try { sessionStorage.setItem("dd-via-report", a.dataset.tab || "reports"); } catch (e) {}
-      if (a.dataset.tab === "review") { try { sessionStorage.setItem("dd-pill-from", "reports"); } catch (e) {} }
     });
   });
 

@@ -335,7 +335,7 @@
     if (isTabs && !isNav) box.addEventListener("keydown", function (e) {
       var k = e.key;
       if (k !== "ArrowRight" && k !== "ArrowLeft" && k !== "Home" && k !== "End") return;
-      var list = items(), i = list.indexOf(document.activeElement);
+      var list = items().filter(function (b) { return b.offsetParent !== null; }), i = list.indexOf(document.activeElement);
       if (i < 0) return;
       var n = k === "Home" ? 0 : k === "End" ? list.length - 1 : (i + (k === "ArrowRight" ? 1 : -1) + list.length) % list.length;
       e.preventDefault(); list[n].focus(); list[n].click();

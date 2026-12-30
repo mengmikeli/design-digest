@@ -3597,3 +3597,8 @@ html, body { overflow-x: clip; }
   body.rv-page.rv-immersive .rv-deck-shell { gap: 6px; }
   body.rv-page.rv-immersive .rv-filters-toggle { min-height: 34px; }
 }
+
+/* v54: Review is a same-page panel on home. Hide .wrap while Review is active,
+   and ensure hidden panels (including flex .rv-main) take no layout space. */
+.panel[hidden], .rv-main[hidden] { display: none !important; }
+body.rv-page .wrap { display: none; }

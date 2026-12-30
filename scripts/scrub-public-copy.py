@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 53  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 54  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
@@ -100,7 +100,7 @@ def ensure_assets(text: str, is_report: bool = False) -> str:
 
 
 REVIEW_TAB_SNIPPET = (
-    '        <a class="tab tab-review" href="/review" data-tab="review">\n'
+    '        <a class="tab tab-review" href="/#review" data-tab="review">\n'
     '          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">'
     '<rect x="7.5" y="3.5" width="12" height="15" rx="3" transform="rotate(8 13.5 11)"/>'
     '<rect x="4" y="5.5" width="12" height="15" rx="3"/></svg>\n'
@@ -111,7 +111,7 @@ REVIEW_TAB_SNIPPET = (
 
 def ensure_review_tab(text: str) -> str:
     if 'data-tab="review"' in text:
-        return text
+        return text.replace('<a class="tab tab-review" href="/review" data-tab="review">', '<a class="tab tab-review" href="/#review" data-tab="review">')
     # Report pages: nav.tabs with <a class="tab" ... data-tab="liked">...</a>
     m = re.search(r'(<a\s+class="tab"[^>]*data-tab="liked"[^>]*>.*?</a>)', text, re.S)
     if m:

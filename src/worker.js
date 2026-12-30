@@ -5,7 +5,7 @@
  */
 
 const WEIGHT_DELTA = 0.25;
-const ASSET_VERSION = 53;
+const ASSET_VERSION = 54;
 
 const VOLUME_LABELS = {
   insight: "Insight",
@@ -145,7 +145,12 @@ async function handle(request, env) {
     if (res.status !== 404) return withMediaCache(res);
   }
 
-  const assetReq = request;
+  let assetReq = request;
+  if (path === "/review" || path === "/review/") {
+    const rewritten = new URL(request.url);
+    rewritten.pathname = "/index.html";
+    assetReq = new Request(rewritten, request);
+  }
   const assetRes = await env.ASSETS.fetch(assetReq);
   const ctype = (assetRes.headers.get("content-type") || "").toLowerCase();
   if (assetRes.ok && ctype.includes("text/html")) {
@@ -154,7 +159,7 @@ async function handle(request, env) {
   if (path.startsWith("/media/") || path.startsWith("/reports/media/") || path.startsWith("/weekly/media/")) {
     return withMediaCache(assetRes);
   }
-  if (path === "/" || path === "/index.html" || path === "/reports/index.json" || path === "/weekly/index.json") {
+  if (path === "/" || path === "/index.html" || path === "/review" || path === "/review/" || path === "/reports/index.json" || path === "/weekly/index.json") {
     const headers = new Headers(assetRes.headers);
     headers.set("Cache-Control", "no-store");
     return new Response(assetRes.body, { status: assetRes.status, headers });

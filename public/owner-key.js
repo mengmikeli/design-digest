@@ -88,25 +88,17 @@
     }
   }
 
-  /* v53: a cross-document view transition snapshots the top bar, so the live pill glide into or out of
-     /review played hidden behind the snapshot (or showed as a cross-fade). Skip that transition for
-     navigations to or from /review; the destination then glides the pill itself. Other navigations keep it. */
-  function reviewNav(e) {
+  /* v54: when arriving from a report page into Library, Liked or Review, index.html glides the
+     pill from Reports to that tab. Skip the cross-document topbar snapshot so the live glide plays. */
+  window.addEventListener("pagereveal", function (e) {
     try {
-      if (!e.viewTransition) return;
-      var here = location.pathname.indexOf("/review") === 0;
-      var other = "";
-      var act = e.activation;
-      if (act) {
-        var entry = e.type === "pageswap" ? act.entry : act.from;
-        if (entry && entry.url) other = new URL(entry.url, location.href).pathname;
+      if (e.viewTransition && window.__ddViaReportGlide) {
+        if (e.viewTransition.ready) e.viewTransition.ready.catch(function () {});
+        if (e.viewTransition.finished) e.viewTransition.finished.catch(function () {});
+        e.viewTransition.skipTransition();
       }
-      var there = other.indexOf("/review") === 0;
-      if (here || there) e.viewTransition.skipTransition();
     } catch (err) {}
-  }
-  window.addEventListener("pageswap", reviewNav);
-  window.addEventListener("pagereveal", reviewNav);
+  });
 
   consumeHashKey();
   ensureStyles();

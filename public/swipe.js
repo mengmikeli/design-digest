@@ -18,7 +18,7 @@
     var count = document.querySelectorAll("article.piece[data-code]").length;
     if (!count) return;
     var slug = editionSlug();
-    var href = slug ? "/review?day=" + encodeURIComponent(slug) : "/review";
+    var href = slug ? "/#review?day=" + encodeURIComponent(slug) : "/#review";
     var row = document.createElement("div");
     row.className = "swipe-launch-row";
     var link = document.createElement("a");
@@ -26,7 +26,7 @@
     link.href = href;
     link.addEventListener("click", function (ev) {
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      try { sessionStorage.setItem("dd-pill-from", "reports"); } catch (e) {}
+      try { sessionStorage.setItem("dd-via-report", "review"); } catch (e) {}
     });
     link.innerHTML = ICON_CARDS + '<span>Swipe review</span><span class="swipe-launch-count">' + count + "</span>";
     link.setAttribute("aria-label", "Swipe review: open this edition's " + count + " pieces in the review deck");

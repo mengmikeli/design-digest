@@ -112,6 +112,9 @@
 
   /* ---- state ------------------------------------------------------------------------------ */
   var S = {
+    active: false,
+    booted: false,
+    booting: false,
     owner: false,
     pieces: [],
     byCode: {},
@@ -151,6 +154,11 @@
     else if (status === "hearted") { S.adopted.delete(code); S.liked.add(code); S.skipped.delete(code); }
     else if (status === "skipped") { S.adopted.delete(code); S.liked.delete(code); S.skipped.add(code); }
     else { S.adopted.delete(code); S.liked.delete(code); S.skipped.delete(code); }
+    try {
+      window.dispatchEvent(new CustomEvent("dd:review-sync", {
+        detail: { liked: Array.from(S.liked), adopted: Array.from(S.adopted) }
+      }));
+    } catch (e) {}
   }
 
   function enqueue(code, job) {
@@ -471,7 +479,7 @@
   }
 
   function syncUrl() {
-    if (!history.replaceState) return;
+    if (!S.active) return;
     var params = new URLSearchParams();
     if (S.mode === "day" && S.daySlug) {
       params.set("day", S.daySlug);
@@ -480,7 +488,11 @@
       if (S.statusFilter === "outstanding" && S.scope === "all") params.set("scope", "all");
     }
     var qs = params.toString();
-    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    if (window.__ddReviewHost && window.__ddReviewHost.setHashQs) {
+      window.__ddReviewHost.setHashQs(qs);
+    } else if (history.replaceState) {
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    }
   }
 
   function syncControlUI() {
@@ -1390,7 +1402,7 @@
 
   /* ---- keyboard --------------------------------------------------------------------------- */
   document.addEventListener("keydown", function (ev) {
-    if (!S.owner) return;
+    if (!S.active || !S.owner) return;
     var tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
@@ -1406,6 +1418,7 @@
     if (k === "Escape") {
       ev.preventDefault();
       if (S.flipped) flipBack();
+      else if (window.__ddReviewHost && window.__ddReviewHost.showTab) window.__ddReviewHost.showTab("reports");
       else location.href = "/#reports";
       return;
     }
@@ -1474,41 +1487,27 @@
     }
   }
 
+  var immersiveMq = window.matchMedia ? window.matchMedia("(max-width: 640px)") : { matches: false };
+  var immersiveBound = false;
+  function applyImmersive() {
+    var on = !!(immersiveMq.matches && S.active && S.owner);
+    document.body.classList.toggle("rv-immersive", on);
+    if (!on) setFiltersOpen(false);
+  }
   function setupImmersive() {
-    var mq = window.matchMedia("(max-width: 640px)");
-    function apply() {
-      var on = mq.matches;
-      document.body.classList.toggle("rv-immersive", on);
-      if (!on) setFiltersOpen(false);
+    if (!immersiveBound) {
+      immersiveBound = true;
+      if (immersiveMq.addEventListener) immersiveMq.addEventListener("change", applyImmersive);
+      else if (immersiveMq.addListener) immersiveMq.addListener(applyImmersive);
+      var toggle = $("rv-filters-toggle");
+      if (toggle) {
+        toggle.addEventListener("click", function () {
+          setFiltersOpen(!document.body.classList.contains("rv-filters-open"));
+        });
+      }
     }
-    apply();
-    if (mq.addEventListener) mq.addEventListener("change", apply);
-    else if (mq.addListener) mq.addListener(apply);
-
-    var toggle = $("rv-filters-toggle");
-    if (toggle) {
-      toggle.addEventListener("click", function () {
-        setFiltersOpen(!document.body.classList.contains("rv-filters-open"));
-      });
-    }
+    applyImmersive();
   }
-
-  /* Leaving /review for another top-bar tab: same handoff token report pages use, so the
-     destination can glide the pill instead of snapping. */
-  function bindTopbarExit() {
-    document.querySelectorAll(".topbar a.tab").forEach(function (a) {
-      a.addEventListener("click", function (ev) {
-        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-        if ((a.getAttribute("href") || "").indexOf("/review") === 0) return;
-        /* Record where the pill is now (Review), so the destination starts there and glides on. */
-        try { sessionStorage.setItem("dd-via-report", "from-review"); } catch (e) {}
-      });
-    });
-  }
-
-  /* A report page writes dd-via-report when its Review tab is clicked; /review never used it, so it
-     leaked into the next exit from Review and parked the pill on Reports. Drop it on arrival. */
-  try { sessionStorage.removeItem("dd-via-report"); } catch (e) {}
 
   function bindControls() {
     document.querySelectorAll(".rv-seg-btn").forEach(function (b) {
@@ -1552,19 +1551,43 @@
     });
   }
 
-  /* ---- boot ------------------------------------------------------------------------------- */
-  function parseInitialRoute() {
-    var params = new URLSearchParams(location.search);
-    var day = (params.get("day") || "").trim();
-    var st = (params.get("status") || "").trim().toLowerCase();
-    var sc = (params.get("scope") || "").trim().toLowerCase();
+  /* ---- boot & tab lifecycle (v54) --------------------------------------------------------- */
+  var controlsBound = false;
+  function applyRouteParams(raw) {
+    var day = "", st = "", sc = "";
+    if (raw && (raw.day || raw.status || raw.scope)) {
+      day = String(raw.day || "").trim();
+      st = String(raw.status || "").trim().toLowerCase();
+      sc = String(raw.scope || "").trim().toLowerCase();
+    } else if (!window.__ddReviewHost) {
+      var params = new URLSearchParams(location.search);
+      day = (params.get("day") || "").trim();
+      st = (params.get("status") || "").trim().toLowerCase();
+      sc = (params.get("scope") || "").trim().toLowerCase();
+    } else {
+      return false;
+    }
     if (day) {
       S.mode = "day";
       S.daySlug = day;
-    } else {
+      return true;
+    }
+    if (["outstanding", "skipped", "hearted", "site"].indexOf(st) !== -1) {
       S.mode = "status";
-      if (["outstanding", "skipped", "hearted", "site"].indexOf(st) !== -1) S.statusFilter = st;
-      if (sc === "all") S.scope = "all";
+      S.statusFilter = st;
+      S.scope = (st === "outstanding" && sc === "all") ? "all" : "recent";
+      return true;
+    }
+    return false;
+  }
+
+  function resolveDaySlug() {
+    if (S.mode === "day") {
+      var clean = S.daySlug.replace(/\.html$/i, "");
+      var exists = S.editions.some(function (e) { return e.slug === clean; });
+      S.daySlug = exists ? clean : (S.editions[0] ? S.editions[0].slug : "");
+    } else if (!S.daySlug && S.editions.length) {
+      S.daySlug = S.editions[0].slug;
     }
   }
 
@@ -1575,18 +1598,30 @@
     if (loading) loading.hidden = true;
     if (app) app.hidden = true;
     if (gate) gate.hidden = false;
+    applyImmersive();
   }
 
-  function boot() {
+  function ensureControls() {
+    if (controlsBound) return;
+    controlsBound = true;
     bindControls();
     bindToast();
-    parseInitialRoute();
+    setupImmersive();
+  }
+
+  function boot(params) {
+    if (S.booting || S.booted) return;
+    S.booting = true;
+    ensureControls();
+    applyRouteParams(params);
 
     fetch("/api/review", { cache: "no-store" })
       .then(function (res) { return res.ok ? res.json() : { owner: false }; })
       .then(function (rev) {
         if (!rev || !rev.owner) {
           S.owner = false;
+          S.booting = false;
+          S.booted = true;
           showGate();
           return;
         }
@@ -1609,15 +1644,7 @@
           });
           S.adopted = new Set(Array.isArray(adoptData.adopted) ? adoptData.adopted : []);
           buildEditions(S.pieces, reports);
-
-          if (S.mode === "day") {
-            /* Match day slug cleanly even if someone passed date without -weekly or .html */
-            var clean = S.daySlug.replace(/\.html$/i, "");
-            var exists = S.editions.some(function (e) { return e.slug === clean; });
-            S.daySlug = exists ? clean : (S.editions[0] ? S.editions[0].slug : "");
-          } else if (!S.daySlug && S.editions.length) {
-            S.daySlug = S.editions[0].slug;
-          }
+          resolveDaySlug();
 
           var loading = $("rv-loading");
           var gate = $("rv-gate");
@@ -1626,22 +1653,75 @@
           if (gate) gate.hidden = true;
           if (app) app.hidden = false;
 
-          setupImmersive();
-          bindTopbarExit();
+          S.booting = false;
+          S.booted = true;
+          applyImmersive();
           rebuildQueue(true);
+          if (window.__ddLiquid && window.__ddLiquid.remeasure) {
+            requestAnimationFrame(function () { window.__ddLiquid.remeasure(); });
+          }
         });
       })
       .catch(function () {
+        S.booting = false;
+        S.booted = true;
         showGate();
       });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  function activate(params) {
+    S.active = true;
+    ensureControls();
+    if (!S.booted) {
+      if (S.booting) applyRouteParams(params);
+      else boot(params);
+      return;
+    }
+    applyImmersive();
+    if (!S.owner) {
+      showGate();
+      return;
+    }
+    var changed = applyRouteParams(params);
+    if (changed) {
+      resolveDaySlug();
+      rebuildQueue(true);
+    } else {
+      syncControlUI();
+      syncUrl();
+      focusTop();
+    }
+    if (window.__ddLiquid && window.__ddLiquid.remeasure) {
+      requestAnimationFrame(function () { window.__ddLiquid.remeasure(); });
+    }
+  }
+
+  function deactivate() {
+    S.active = false;
+    applyImmersive();
+    if (S.owner && S.cards && S.cards[0]) healFlip(S.cards[0]);
+  }
+
+  function readyInit() {
+    ensureControls();
+    if (window.__ddPendingReview) {
+      var p = window.__ddPendingReview;
+      window.__ddPendingReview = null;
+      activate(p);
+    } else if (!window.__ddReviewHost) {
+      activate(null);
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", readyInit);
+  else readyInit();
 
   window.ddReview = {
+    activate: activate,
+    deactivate: deactivate,
     state: function () {
       return {
+        active: S.active,
         owner: S.owner,
         mode: S.mode,
         statusFilter: S.statusFilter,
