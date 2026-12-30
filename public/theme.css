@@ -3602,3 +3602,9 @@ html, body { overflow-x: clip; }
    and ensure hidden panels (including flex .rv-main) take no layout space. */
 .panel[hidden], .rv-main[hidden] { display: none !important; }
 body.rv-page .wrap { display: none; }
+
+/* v55: no default teal tap highlight on tabs or pill controls; keyboard focus stays visible. */
+.tab, .subtab, .filter, .pill-link, .sw-pill, .sw-act, .load-more, .fb-chip,
+.tabs a, .tabs button, .filter-group button, .rv-filter, .rv-filters button {
+  -webkit-tap-highlight-color: transparent;
+}

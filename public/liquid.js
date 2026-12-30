@@ -289,8 +289,12 @@
     };
     function moveTo(btn) {
       if (!btn) { selected = null; pill.classList.remove("is-placed"); placed = false; return; }
+      var wasSelected = selected, wasGoal = { l: goal.l, r: goal.r, top: goal.top };
       selected = btn; st.target = btn.getAttribute("data-tab") || btn.textContent.trim();
       measure(btn);
+      /* v55: the click that follows a press must not restart a glide that already began on pointerdown. */
+      if (btn === wasSelected && placed && !arrived && !reduce.matches &&
+          Math.abs(wasGoal.l - goal.l) < 0.5 && Math.abs(wasGoal.r - goal.r) < 0.5 && Math.abs(wasGoal.top - goal.top) < 0.5) return;
       if (!placed || reduce.matches || document.visibilityState === "hidden" || goal.w === 0) { snap(); return; }
       var toC = (goal.l + goal.r) / 2, fromC = (L.x + R.x) / 2;
       if (Math.abs(toC - fromC) < 0.5 && Math.abs(goal.w - (R.x - L.x)) < 0.5 && Math.abs(goal.top - Y.x) < 0.5) return;
@@ -303,11 +307,16 @@
       lift(); wake(st);
     }
     st.moveTo = moveTo;
-    st.sync = function () { var b = current(); if (b !== selected) moveTo(b); };
+    st.sync = function () {
+      var b = current();
+      if (isTabs && press && !press.dragged && press.btn && b !== press.btn) return;
+      if (b !== selected) moveTo(b);
+    };
     st.remeasure = function () {
       var b = current();
       /* v53: fonts, the owner check and late layout used to snap the tab pill. When that landed
          just as the pill started gliding into or out of Review, the glide jumped to its end. */
+      if (isTabs && press && !press.dragged && press.btn) b = press.btn;
       if (isTabs && b && placed && !arrived && !reduce.matches) { selected = b; moveTo(b); return; }
       selected = b; if (!b) { moveTo(null); return; } measure(b); snap();
     };
@@ -320,6 +329,65 @@
       var b = e.target.closest && e.target.closest(itemSel);
       if (b && b.parentNode === box) moveTo(b);
     }, true);
+
+    /* v55: the pill used to wait for click, so on touch it sat still through the press and the
+       panel (and the tap highlight) changed first. Start the glide on pointerdown for every tab,
+       including the report-page links. A press that turns into a drag or scroll puts the pill back
+       and swallows the click so the tab does not switch. */
+    if (isTabs) {
+      var press = null;
+      var suppressClick = false;
+      function tabFrom(e) {
+        var b = e.target && e.target.closest && e.target.closest(itemSel);
+        return b && b.parentNode === box ? b : null;
+      }
+      function revertPress() {
+        if (!press) return;
+        press = null;
+        suppressClick = true;
+        var b = current();
+        if (b) moveTo(b);
+      }
+      box.addEventListener("pointerdown", function (e) {
+        if (e.button != null && e.button !== 0) return;
+        if (e.isPrimary === false) return;
+        var b = tabFrom(e);
+        suppressClick = false;
+        if (!b) { press = null; return; }
+        press = { id: e.pointerId, x: e.clientX, y: e.clientY, btn: b, dragged: false };
+        if (b !== current()) moveTo(b);
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!press || e.pointerId !== press.id || press.dragged) return;
+        var dx = e.clientX - press.x, dy = e.clientY - press.y;
+        if (dx * dx + dy * dy > 100) { press.dragged = true; revertPress(); }
+      }, { passive: true });
+      window.addEventListener("pointerup", function (e) {
+        if (!press || e.pointerId !== press.id) return;
+        var dragged = press.dragged;
+        var btn = press.btn;
+        press = null;
+        if (dragged) { suppressClick = true; return; }
+        var up = document.elementFromPoint(e.clientX, e.clientY);
+        var on = up && up.closest && up.closest(itemSel);
+        if (on !== btn) {
+          suppressClick = true;
+          var b = current();
+          if (b) moveTo(b);
+        }
+      }, { passive: true });
+      window.addEventListener("pointercancel", function (e) {
+        if (!press || (e.pointerId != null && e.pointerId !== press.id)) return;
+        revertPress();
+      }, { passive: true });
+      box.addEventListener("keydown", function () { suppressClick = false; });
+      box.addEventListener("click", function (e) {
+        if (!suppressClick) return;
+        suppressClick = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }, true);
+    }
 
     function release() { if (pressTarget) { pressTarget = 0; if (!reduce.matches && placed) lift(); wake(st); } }
     box.addEventListener("pointerdown", function (e) {
