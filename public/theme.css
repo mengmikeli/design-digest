@@ -2105,10 +2105,14 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
   position: absolute; inset: 0;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  transition: transform 520ms cubic-bezier(0.3, 1.12, 0.38, 1);
+  /* The page spring keeps a full 180deg flip's overshoot to about 12deg. */
+  transition: transform var(--dur-spring) var(--ease-spring-page);
 }
 .sw-card.is-flipped .sw-flip { transform: rotateY(180deg); }
 .sw-card.is-flipping-drag .sw-flip { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sw-flip.is-flip-returning { transition: transform var(--dur-spring-snappy) var(--ease-spring-snappy); }
+}
 .sw-face {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
@@ -2360,13 +2364,13 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
 @media (prefers-reduced-motion: no-preference) {
   .sw-root.is-in .sw-shell { animation: sw-in 320ms var(--ease-out, ease-out); }
   .sw-root.is-in .sw-scrim { animation: sw-fade 240ms ease-out; }
-  .sw-card.is-flipped .sw-flip { animation: sw-flip-breath 520ms cubic-bezier(0.3, 1.12, 0.38, 1); }
+  .sw-card.is-flipped .sw-flip { animation: sw-flip-breath 520ms var(--ease-spring-page); }
 }
 @keyframes sw-in { from { transform: translateY(18px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes sw-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sw-flip-breath { 0% { scale: 1; } 50% { scale: 1.025; } 100% { scale: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .sw-card, .sw-card.is-snapping, .sw-card.is-returning, .sw-track-fill { transition: none; }
+  .sw-card, .sw-card.is-snapping, .sw-card.is-returning, .sw-card.is-settling, .sw-track-fill { transition: none; }
   .sw-flip { transition: none; }
   .sw-flip-stage { perspective: none; }
   .sw-face { -webkit-backface-visibility: visible; backface-visibility: visible; transition: opacity 160ms ease; }
@@ -2512,7 +2516,6 @@ dl.props dd {
 .sw-card.is-armed .sw-stamp-heart { opacity: min(1, var(--p-heart)); transform: scale(1.06); box-shadow: 0 0 0 1px rgba(201, 137, 143, 0.55); }
 .sw-card.is-armed .sw-stamp-next { opacity: min(1, var(--p-next)); transform: scale(1.06); box-shadow: 0 0 0 1px rgba(228, 228, 231, 0.5); }
 .sw-card.is-armed .sw-stamp-site { opacity: min(1, var(--p-site)); transform: translateX(-50%) scale(1.06); box-shadow: 0 0 0 1px rgba(196, 180, 140, 0.6); }
-.sw-card.is-snapping { transition: transform 360ms cubic-bezier(0.2, 0.9, 0.25, 1); }
 
 /* Clean front card */
 .sw-front .sw-media { margin: 10px 10px 0; }

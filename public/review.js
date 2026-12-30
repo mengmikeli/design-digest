@@ -47,9 +47,12 @@
   var FLICK_MIN = 54;
   var FOLLOW = 0.85;
   var FLY_MS = 360;
-  var FLIP_BACK_X = 55;
-  var FLIP_BACK_Y = 60;
-  var FLICK = 0.45;
+  var FLIP_BACK_RATIO = 0.36; /* deliberate flip-back: 36% of the card width */
+  var FLIP_BACK_FLICK_MIN = 70;
+  var FLICK = 1.0;            /* flip-back flick must be clearly fast, px/ms */
+  function flipBackThreshold(card) {
+    return (card && card.offsetWidth ? card.offsetWidth : 370) * FLIP_BACK_RATIO;
+  }
   var RECENT_DAYS = 7;
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -799,7 +802,7 @@
       top.classList.add("is-returning");
       top.style.transform = "translate3d(0,0,0) rotate(0deg)";
       top.style.opacity = "1";
-      setTimeout(function () { top.classList.remove("is-returning"); }, 480);
+      setTimeout(function () { top.classList.remove("is-returning"); }, 600);
     }
   }
 
@@ -956,6 +959,8 @@
       var f = flipEl(card);
       if (!f) return;
       card.__rvFlipDrag = true;
+      clearTimeout(f.__rvReturnTimer);
+      f.classList.remove("is-flip-returning");
       f.classList.add("is-turning");
       f.style.transition = "none";
       /* v56: follow the finger's direction. Left turns toward 70deg, right toward 290deg. */
@@ -997,9 +1002,18 @@
         setTimeout(finish, 620);
         return;
       }
+      var wasTurning = !!(f && f.classList.contains("is-turning"));
       clearDragAngle();
       if (toFront && S.flipped) flipBack();
-      else healFlip(card);
+      else {
+        healFlip(card);
+        if (wasTurning && f && S.flipped && !reduce.matches) {
+          f.classList.add("is-flip-returning");
+          void f.offsetWidth;
+          clearTimeout(f.__rvReturnTimer);
+          f.__rvReturnTimer = setTimeout(function () { f.classList.remove("is-flip-returning"); }, 600);
+        }
+      }
       scheduleFlipHeal(card);
     }
 
@@ -1041,10 +1055,9 @@
       var vx = Math.abs(b.x - a.x) / dt, vy = (b.y - a.y) / dt;
       var toFront = false;
       if (!cancelled) {
-        if (wasAxis === "x" && (Math.abs(dx) > FLIP_BACK_X || (vx > FLICK && Math.abs(dx) > 24))) toFront = true;
-        if (wasAxis === "y" && (dy > FLIP_BACK_Y || (vy > FLICK && dy > 24))) toFront = true;
-      } else if (wasAxis === "x" && Math.abs(dx) > FLIP_BACK_X * 1.6) {
-        toFront = true;
+        var limit = flipBackThreshold(card);
+        if (wasAxis === "x" && (Math.abs(dx) > limit || (vx > FLICK && Math.abs(dx) >= FLIP_BACK_FLICK_MIN))) toFront = true;
+        if (wasAxis === "y" && (dy > limit || (vy > FLICK && dy >= FLIP_BACK_FLICK_MIN))) toFront = true;
       }
       settleBack(toFront, wasAxis === "x" ? dx : 0);
     }
@@ -1091,7 +1104,7 @@
       if (!touchPull) return;
       touchPull = false;
       pid = null; axis = null;
-      settleBack(!cancelled && tLastY - tSY > FLIP_BACK_Y);
+      settleBack(!cancelled && tLastY - tSY > flipBackThreshold(card));
     }
     back.addEventListener("touchend", function () { touchEndPull(false); }, { passive: true });
     back.addEventListener("touchcancel", function () {
@@ -1390,7 +1403,7 @@
       else {
         card.classList.add("is-snapping");
         card.style.transform = "translate3d(0,0,0) rotate(0deg)";
-        setTimeout(function () { card.classList.remove("is-snapping"); }, 500);
+        setTimeout(function () { card.classList.remove("is-snapping"); }, 600);
       }
     }
     card.addEventListener("pointerup", function (ev) { release(ev, false); });
