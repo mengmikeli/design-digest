@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=52">
-  <script src="/halftone.js?v=52" defer></script>
-  <script src="/glass.js?v=52" defer></script>
-  <script src="/liquid.js?v=52" defer></script>
-  <script src="/owner-key.js?v=52"></script>
-  <script src="/review.js?v=52" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=53">
+  <script src="/halftone.js?v=53" defer></script>
+  <script src="/glass.js?v=53" defer></script>
+  <script src="/liquid.js?v=53" defer></script>
+  <script src="/owner-key.js?v=53"></script>
+  <script src="/review.js?v=53" defer></script>
 </head>
 <body class="rv-page">
   <header class="topbar">
@@ -144,5 +144,36 @@
     </div>
     <div class="sw-live" id="rv-live" aria-live="polite"></div>
   </main>
+  <script>
+  /* v53: arriving on /review, the pill starts on the tab you came from and glides to Review.
+     Runs before liquid.js builds the pill, so the first placement is the source tab. */
+  (function () {
+    var from = null;
+    try { from = sessionStorage.getItem("dd-pill-from"); sessionStorage.removeItem("dd-pill-from"); } catch (e) {}
+    try { sessionStorage.removeItem("dd-via-report"); } catch (e) {}
+    if (!from || ["reports", "library", "liked"].indexOf(from) === -1) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "back_forward") return;
+    var tabs = document.querySelector(".topbar .tabs");
+    var src = tabs && tabs.querySelector('.tab[data-tab="' + from + '"]');
+    var rev = tabs && tabs.querySelector(".tab-review");
+    if (!src || !rev) return;
+    rev.removeAttribute("aria-current");
+    src.setAttribute("aria-current", "page");
+    var done = false;
+    function land() {
+      if (done) return; done = true;
+      src.removeAttribute("aria-current");
+      rev.setAttribute("aria-current", "page");
+    }
+    function start() {
+      requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(land, 60); }); });
+    }
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start);
+    setTimeout(land, 2500);
+  })();
+  </script>
 </body>
 </html>

@@ -24,6 +24,10 @@
     var link = document.createElement("a");
     link.className = "pill-link swipe-launch";
     link.href = href;
+    link.addEventListener("click", function (ev) {
+      if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      try { sessionStorage.setItem("dd-pill-from", "reports"); } catch (e) {}
+    });
     link.innerHTML = ICON_CARDS + '<span>Swipe review</span><span class="swipe-launch-count">' + count + "</span>";
     link.setAttribute("aria-label", "Swipe review: open this edition's " + count + " pieces in the review deck");
     row.appendChild(link);

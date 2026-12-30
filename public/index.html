@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=52">
-  <script src="/halftone.js?v=52" defer></script>
-  <script src="/glass.js?v=52" defer></script>
-  <script src="/liquid.js?v=52" defer></script>
-  <script src="/owner-key.js?v=52"></script>
+  <link rel="stylesheet" href="/theme.css?v=53">
+  <script src="/halftone.js?v=53" defer></script>
+  <script src="/glass.js?v=53" defer></script>
+  <script src="/liquid.js?v=53" defer></script>
+  <script src="/owner-key.js?v=53"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1138,7 +1138,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=52");
+          const pr = await fetch("/link-previews.json?v=53");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
@@ -1269,6 +1269,9 @@
       document.querySelectorAll(".tabs .tab").forEach(function (btn) {
         btn.addEventListener("click", function () {
           const tab = btn.dataset.tab;
+          /* v53: Review is a separate page. Treating it as a hash tab fell through to Reports,
+             which flashed the Reports view and made the Review page think the pill came from Reports. */
+          if (tab === "review") return;
           if (tab === "library") showView({ main: "library", lib: currentLib, piece: null, q: libraryQuery }, true);
           else if (tab === "liked") showView(parseHash("#liked"), true);
           else showView(parseHash("#" + tab), true);
@@ -1428,6 +1431,18 @@
         }).catch(function () {});
         loadAdoptions();
       });
+
+      /* v53: remember which home tab the pill is on when opening Review, so /review can glide from it. */
+      (function () {
+        const rev = document.querySelector(".tabs a.tab-review");
+        if (!rev) return;
+        rev.addEventListener("click", function (ev) {
+          if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          const on = document.querySelector('.tabs .tab[aria-selected="true"]');
+          const from = (on && on.dataset.tab) || currentMain || "reports";
+          try { sessionStorage.setItem("dd-pill-from", from); } catch (e) {}
+        }, true);
+      })();
 
       renderCounts();
       showView(parseHash(), true);

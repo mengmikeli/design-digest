@@ -88,6 +88,26 @@
     }
   }
 
+  /* v53: a cross-document view transition snapshots the top bar, so the live pill glide into or out of
+     /review played hidden behind the snapshot (or showed as a cross-fade). Skip that transition for
+     navigations to or from /review; the destination then glides the pill itself. Other navigations keep it. */
+  function reviewNav(e) {
+    try {
+      if (!e.viewTransition) return;
+      var here = location.pathname.indexOf("/review") === 0;
+      var other = "";
+      var act = e.activation;
+      if (act) {
+        var entry = e.type === "pageswap" ? act.entry : act.from;
+        if (entry && entry.url) other = new URL(entry.url, location.href).pathname;
+      }
+      var there = other.indexOf("/review") === 0;
+      if (here || there) e.viewTransition.skipTransition();
+    } catch (err) {}
+  }
+  window.addEventListener("pageswap", reviewNav);
+  window.addEventListener("pagereveal", reviewNav);
+
   consumeHashKey();
   ensureStyles();
 

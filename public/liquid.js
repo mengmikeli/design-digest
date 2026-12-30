@@ -304,7 +304,13 @@
     }
     st.moveTo = moveTo;
     st.sync = function () { var b = current(); if (b !== selected) moveTo(b); };
-    st.remeasure = function () { var b = current(); selected = b; if (!b) { moveTo(null); return; } measure(b); snap(); };
+    st.remeasure = function () {
+      var b = current();
+      /* v53: fonts, the owner check and late layout used to snap the tab pill. When that landed
+         just as the pill started gliding into or out of Review, the glide jumped to its end. */
+      if (isTabs && b && placed && !arrived && !reduce.matches) { selected = b; moveTo(b); return; }
+      selected = b; if (!b) { moveTo(null); return; } measure(b); snap();
+    };
 
     new MutationObserver(function () { st.sync(); })
       .observe(box, { attributes: true, attributeFilter: [attr], subtree: true });

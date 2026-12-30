@@ -3586,3 +3586,14 @@ html, body { overflow-x: clip; }
 .sw-card.is-liked:not(.is-adopted) .rv-back-fig::before { background: rgba(201, 137, 143, 0.3); box-shadow: inset 0 0 0 1.5px rgba(201, 137, 143, 0.6); }
 .sw-card.is-adopted .rv-back-fig::before { background: rgba(183, 165, 122, 0.32); box-shadow: inset 0 0 0 1.5px rgba(183, 165, 122, 0.62); }
 @media (prefers-reduced-motion: reduce) { .rv-back-fig img { transition: none; } }
+
+/* v53: phone fullscreen review uses the space under the banner. The body already reserves the bar
+   (--bar-reserve), so the main no longer adds its own top padding on top of it. */
+@media (max-width: 640px) {
+  body.rv-page.rv-immersive .rv-main {
+    padding-top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+  }
+  body.rv-page.rv-immersive .rv-app { gap: 6px; }
+  body.rv-page.rv-immersive .rv-deck-shell { gap: 6px; }
+  body.rv-page.rv-immersive .rv-filters-toggle { min-height: 34px; }
+}
