@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shift-select that can take a step back · Design Craft, 1 Jan 2027</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2027-01-01.md">
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")d.classList.add("dd-bf")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="/theme.css?v=60">
+  <script src="/halftone.js?v=60" defer></script>
+  <script src="/glass.js?v=60" defer></script>
+  <script src="/liquid.js?v=60" defer></script>
+  <script src="/owner-key.js?v=60"></script>
+  <script src="/report.js?v=60" defer></script>
+</head>
+<body>
+  <script>(function(){try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var SEL=".masthead,.deck,.taught,.block,.creators,.feedback,.report-card,.liked-card,.lib-card,.piece,.filter,.sw-card,.rv-controls,.rv-gate,.month-heading,.volume-heading,.empty-state,.toolbar,.summary,.show-status,h1";function jitter(el){if(!el||el.nodeType!==1||el.__ddJ)return;if(!el.matches||!el.matches(SEL))return;el.__ddJ=1;var d=Math.round(Math.random()*150);var y=(9+Math.random()*11).toFixed(1);var x=((Math.random()*2-1)*7).toFixed(1);var s=(0.968+Math.random()*0.022).toFixed(3);var r=((Math.random()*2-1)*0.7).toFixed(2);el.style.setProperty("--dd-jd",d+"ms");el.style.setProperty("--dd-jy",y+"px");el.style.setProperty("--dd-jx",x+"px");el.style.setProperty("--dd-js",s);el.style.setProperty("--dd-jr",r+"deg");}function scan(n){if(!n||n.nodeType!==1)return;jitter(n);if(n.querySelectorAll)n.querySelectorAll(SEL).forEach(jitter);}var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="attributes")scan(m.target);for(var j=0;j<m.addedNodes.length;j++)scan(m.addedNodes[j]);}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});document.addEventListener("DOMContentLoaded",function(){scan(document.body);});}catch(e){}})();</script>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+        <a class="tab tab-review" href="/#review" data-tab="review">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="7.5" y="3.5" width="12" height="15" rx="3" transform="rotate(8 13.5 11)"/><rect x="4" y="5.5" width="12" height="15" rx="3"/></svg>
+          <span class="tab-label">Review</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Daily</span>
+        <span>1 Jan 2027</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">31 Dec 2026</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">10</div></div>
+        <div class="stat stat-split"><div class="split-cols"><span class="split-col"><span class="stat-label">Insight</span><span class="stat-value">3</span></span><span class="split-col"><span class="stat-label">Web</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Mobile</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Graphics</span><span class="stat-value">1</span></span><span class="split-col"><span class="stat-label">Design</span><span class="stat-value">2</span></span></div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 10</div></div>
+      </div>
+    </header>
+
+    <h1>Shift-select that can take a step back</h1>
+    <p class="deck">Ten pieces from 31 Dec. Three lessons open the edition: a Shift-select that can step back, shadows built from three layers, and a chart that compares today at the same hour. Then controls that freeze in mid-air, a password that zips shut, glasses that pop out of their case on the Lock Screen, a wallet that prints a receipt, a particle-sea beach miniature, a luggage identity and floppy-disk icons.</p>
+
+    <section class="taught" id="taught">
+      <h2>From the hearts</h2>
+      <ul>
+        <li>All three lessons on the 31 Dec edition drew hearts: one rule, shown beside the default.</li>
+        <li>Material metaphors that do the real job, like water that rises and a map that folds, kept landing over playful gags.</li>
+      </ul>
+    </section>
+
+    <section id="insight" class="block">
+      <h2>Insight</h2>
+      <article id="d0101-i1" class="piece lib-card" data-code="D0101-I1">
+        <header class="lib-head">
+        <h3>Shift-select that can take a step back</h3>
+        <div class="heart-row">
+          <span class="code">D0101-I1</span>
+          <button type="button" class="heart" data-code="D0101-I1" aria-pressed="false" aria-label="Heart D0101-I1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-i1-range-selection-anchor.webp" alt="A dark Issues list beside Shift and arrow keys. The selection grows from the first row to five rows, then shrinks back to three and one as the up arrow is pressed." width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @agrrixm (Agrim)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@agrrixm</span><span class="prop-name">(Agrim)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 8 likes · 0 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="8 likes" aria-label="8 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">8</span></span><span class="prop-stat" title="0 bookmarks" aria-label="0 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">0</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Pin the first selection as an anchor and let Shift with the arrow keys move only the other end, so a range can be shrunk as easily as grown.</p>
+          <p>Agrim shows a small rule for multi-select lists: the first row you pick stays as an anchor. Shift and the down arrow extend the selection from it, and the counter climbs from 1 to 5 selected.</p>
+          <p>Shift and the up arrow walk the moving end back toward the anchor, so an overshoot shrinks the range instead of forcing you to start over.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="/effects/range-selection-anchor.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/agrrixm/status/2138590993410629803" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-i1-range-selection-anchor.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Keep the first selected item as an anchor</span><span class="link-meta">x.com · @agrrixm · 31 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0101-i2" class="piece lib-card" data-code="D0101-I2">
+        <header class="lib-head">
+        <h3>Three soft shadows instead of one big one</h3>
+        <div class="heart-row">
+          <span class="code">D0101-I2</span>
+          <button type="button" class="heart" data-code="D0101-I2" aria-pressed="false" aria-label="Heart D0101-I2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-i2-layered-shadows.webp" alt="Two white cards side by side, labelled Single shadow and Layered shadow. The layered card&#x27;s three shadow lines switch on one by one: contact, mid, ambient." width="640" height="400" style="aspect-ratio: 640 / 400;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @karansuthardev (Karan Suthar)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@karansuthardev</span><span class="prop-name">(Karan Suthar)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 21 likes · 5 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="21 likes" aria-label="21 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">21</span></span><span class="prop-stat" title="5 bookmarks" aria-label="5 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">5</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Build elevation from a crisp contact shadow, a mid lift and a wide ambient spread, lowering opacity as offset and blur grow.</p>
+          <p>Karan Suthar puts a card with one 0 12px 24px shadow next to a card with three stacked layers: a 1px contact shadow for a crisp edge, a 4px mid layer for lift and a 12px ambient spread.</p>
+          <p>The video toggles each layer on and off, so you can watch the edge sharpen and the halo soften. As the offset and blur grow, the opacity drops.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="/effects/layered-shadows.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/karansuthardev/status/2138636310806139036" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-i2-layered-shadows.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Use layered shadows instead of one large box-shadow</span><span class="link-meta">x.com · @karansuthardev · 31 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0101-i3" class="piece lib-card" data-code="D0101-I3">
+        <header class="lib-head">
+        <h3>A bar chart that knows today isn&#x27;t over</h3>
+        <div class="heart-row">
+          <span class="code">D0101-I3</span>
+          <button type="button" class="heart" data-code="D0101-I3" aria-pressed="false" aria-label="Heart D0101-I3">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-i3-chart-today-not-over.webp" alt="A weekly sales chart where today&#x27;s blue bar is short. Holding it fades the other days to ghost bars with only their sales up to 10 AM filled in." width="640" height="480" style="aspect-ratio: 640 / 480;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @peterdev934 (peter)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@peterdev934</span><span class="prop-name">(peter)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 10 likes · 7 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="10 likes" aria-label="10 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">10</span></span><span class="prop-stat" title="7 bookmarks" aria-label="7 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">7</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> When a period is still running, compare it with earlier periods at the same point in time, not with their finished totals.</p>
+          <p>Today&#x27;s bar in a week of sales is always short, because the day is not finished. Peter adds a hold-to-compare on it: press today&#x27;s bar and the other days fade to outlines, with only their sales up to the same hour filled in.</p>
+          <p>The header switches to all days by 10 AM and reports today as 50% above average at that point, which is the comparison that actually means something mid-day.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/peterdev934/status/2138597535149072578" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-i3-chart-today-not-over.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A bar chart that knows today isn&#x27;t over</span><span class="link-meta">x.com · @peterdev934 · 31 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="d0101-w1" class="piece lib-card" data-code="D0101-W1">
+        <header class="lib-head">
+        <h3>Hangtime UI: hold a control and time stops</h3>
+        <div class="heart-row">
+          <span class="code">D0101-W1</span>
+          <button type="button" class="heart" data-code="D0101-W1" aria-pressed="false" aria-label="Heart D0101-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-w1-hangtime-ui.webp" alt="A cream page of chunky 3D controls: a delete button bursting into pieces mid-air, sliders, stars, a bell and toggles, then the same set in blue, ending on the HANG TIME title." width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @crtvTeknologist (Justin Finkelman)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@crtvTeknologist</span><span class="prop-name">(Justin Finkelman)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 120 likes · 88 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="120 likes" aria-label="120 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">120</span></span><span class="prop-stat" title="88 bookmarks" aria-label="88 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">88</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Justin Finkelman open-sourced 24 everyday controls that each play a small action scene: delete breaks from where you press it, send is flipped over like a table, a checkbox tick drops from a great height.</p>
+          <p>Hold any of them and time stops with the pieces still in the air while moving the pointer walks you around it; let go and it lands. Each control is one custom-element file with its 3D, letters, sounds and eight colour schemes inside, MIT licensed.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/finktheartist/hang-time-ui" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/crtvTeknologist/status/2138638396440588308" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-w1-hangtime-ui.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Hangtime UI: bullet time, but it&#x27;s a checkbox</span><span class="link-meta">x.com · @crtvTeknologist · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://finktheartist.tech/hang-time" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/c514b1e11966.webp" width="480" height="313" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Hang Time UI demo</span><span class="link-meta">finktheartist.tech</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0101-w2" class="piece lib-card" data-code="D0101-W2">
+        <header class="lib-head">
+        <h3>A password confirmation that closes like a zip</h3>
+        <div class="heart-row">
+          <span class="code">D0101-W2</span>
+          <button type="button" class="heart" data-code="D0101-W2" aria-pressed="false" aria-label="Heart D0101-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-w2-zip-password.webp" alt="A row of black dots above a confirm field. Each typed character links up with the dot above it like a zipper tooth; a wrong seventh character shows a red ring until it is replaced and the row closes." width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @peterdev934 (peter)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@peterdev934</span><span class="prop-name">(peter)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 105 likes · 45 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="105 likes" aria-label="105 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">105</span></span><span class="prop-stat" title="45 bookmarks" aria-label="45 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">45</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Peter draws the original password as a row of dots and the confirmation as a second row beneath it. Every matching character clips onto its partner like a zipper tooth, so the two rows close from left to right.</p>
+          <p>A wrong character stops the zip with a red ring and the label Check character 7; replacing it lets the row finish, and Passwords match appears.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/peterdev934/status/2138651221804372362" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-w2-zip-password.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Password confirmation that closes like a zip</span><span class="link-meta">x.com · @peterdev934 · 31 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="d0101-m1" class="piece lib-card" data-code="D0101-M1">
+        <header class="lib-head">
+        <h3>Smart glasses that pop out of their case on the Lock Screen</h3>
+        <div class="heart-row">
+          <span class="code">D0101-M1</span>
+          <button type="button" class="heart" data-code="D0101-M1" aria-pressed="false" aria-label="Heart D0101-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-m1-glasses-case-live-activity.webp" alt="An iPhone Lock Screen. A Live Activity shows a closed tan glasses case waiting for connection; it opens, the glasses slide out, and the card expands with 85% battery and call controls." width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @lucashilu76 (Lucas Hilu)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@lucashilu76</span><span class="prop-name">(Lucas Hilu)</span></dd></div>
+            <div class="prop prop-date" title="Posted 30 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">30 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 92 likes · 64 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="92 likes" aria-label="92 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">92</span></span><span class="prop-stat" title="64 bookmarks" aria-label="64 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">64</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Lucas Hilu wanted his Ray-Ban Meta glasses to connect with the same little moment AirPods get. While his app waits, a Live Activity shows the closed case; when the Bluetooth connection lands, the case opens and the glasses come out.</p>
+          <p>In the thread he explains the build: the glasses and case are modelled and animated in 3D, the app&#x27;s connection state drives the Live Activity through ActivityKit, and a separate WidgetKit layout in the Dynamic Island gives the glasses a moment before sliding over for battery and controls.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/lucashilu76/status/2138400859776266439" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-m1-glasses-case-live-activity.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>How I built it with Live Activities (thread)</span><span class="link-meta">x.com · @lucashilu76 · 30 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0101-m2" class="piece lib-card" data-code="D0101-M2">
+        <header class="lib-head">
+        <h3>A leather wallet that prints your budget as a receipt</h3>
+        <div class="heart-row">
+          <span class="code">D0101-M2</span>
+          <button type="button" class="heart" data-code="D0101-M2" aria-pressed="false" aria-label="Heart D0101-M2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-m2-leather-wallet-receipt.webp" alt="A dark finance app whose balance sits in a teal leather wallet with green, blue and orange cards tucked in; a satin blue card turns, then the Budget tab feeds a paper receipt for September out of the wallet." width="360" height="640" style="aspect-ratio: 360 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @uladluch (Ulad Luch)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@uladluch</span><span class="prop-name">(Ulad Luch)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 3 likes · 1 bookmark"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="3 likes" aria-label="3 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">3</span></span><span class="prop-stat" title="1 bookmark" aria-label="1 bookmark" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">1</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Ulad Luch builds a finance app around a stitched leather wallet. Accounts are cards tucked into the top, and opening one turns a satin card toward you before its transactions.</p>
+          <p>The Budget tab prints the month as a paper receipt that feeds out of the wallet slot, with categories, a total and how it compares with August. The Figma file and the SwiftUI code are both open.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/uladluch/swiftUI-concepts" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/uladluch/status/2138708174198722908" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-m2-leather-wallet-receipt.webp" width="360" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A leather wallet, satin cards and a paper receipt</span><span class="link-meta">x.com · @uladluch · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://www.figma.com/design/FbblKvQcD2cNuhZmcBUp5z/Concepts?node-id=16-2882" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/f3cb8c0ae33b.webp" width="480" height="275" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Figma file</span><span class="link-meta">figma.com</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="d0101-g1" class="piece lib-card" data-code="D0101-G1">
+        <header class="lib-head">
+        <h3>A beach miniature with two million particles of sea</h3>
+        <div class="heart-row">
+          <span class="code">D0101-G1</span>
+          <button type="button" class="heart" data-code="D0101-G1" aria-pressed="false" aria-label="Heart D0101-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-g1-beach-miniature.webp" alt="A tabletop diorama of a rocky cove with a red and white lighthouse. Foamy turquoise water washes over the rocks and sand while a counter shows almost two million particles." width="640" height="434" style="aspect-ratio: 640 / 434;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @jeantimex (jeantimex)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@jeantimex</span><span class="prop-name">(jeantimex)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 10 likes · 4 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="10 likes" aria-label="10 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">10</span></span><span class="prop-stat" title="4 bookmarks" aria-label="4 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">4</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>jeantimex builds a tabletop beach in the browser with WebGPU: a lighthouse on mossy rocks, a strip of sand and waves breaking into foam.</p>
+          <p>The sea has two layers. Offshore the waves come from a formula with foam drawn in the shader; near the rocks and shore it is a live simulation of up to two million particles for water, foam, spray and bubbles. Both share the same waves and foam pattern, so the seam is hard to find.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="https://github.com/jeantimex/Intertidal" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/jeantimex/status/2138742395797909619" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-g1-beach-miniature.webp" width="640" height="434" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A beach miniature with the Intertidal project</span><span class="link-meta">x.com · @jeantimex · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://jeantimex.github.io/Intertidal/?scene=lighthouse" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/3bc18aab7c9e.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Intertidal live demo</span><span class="link-meta">jeantimex.github.io</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="design" class="block">
+      <h2>Design beyond code</h2>
+      <article id="d0101-b1" class="piece lib-card" data-code="D0101-B1">
+        <header class="lib-head">
+        <h3>Unladen: travel with nothing, drawn as luggage</h3>
+        <div class="heart-row">
+          <span class="code">D0101-B1</span>
+          <button type="button" class="heart" data-code="D0101-B1" aria-pressed="false" aria-label="Heart D0101-B1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-b1-unladen-identity.webp" alt="Unladen identity boards: Travel with nothing in black type, suitcases, a cello, skis and backpacks drawn as line icons on coloured blocks, and big numerals 0 and 23." width="960" height="360" style="aspect-ratio: 960 / 360;" loading="lazy" decoding="async">
+          <figcaption>Two identity boards; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @Yaxbuzz (Yax_buzz)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@Yaxbuzz</span><span class="prop-name">(Yax_buzz)</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 97 likes · 41 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="97 likes" aria-label="97 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">97</span></span><span class="prop-stat" title="41 bookmarks" aria-label="41 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">41</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Image"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/><circle cx="9" cy="9.75" r="1.6"/><path d="M20.5 15.6l-4.6-4.4-8.4 8.3"/></svg><span class="prop-val">Image</span></dd></div>
+          </dl>
+          <p>Yaxbuzz explores a visual system for Unladen, a service that carries your bags from your front door to your hotel room. Suitcases, a cello case, skis and backpacks are drawn as simple line icons on flat colour blocks.</p>
+          <p>The headline Travel with nothing sits beside big numerals: 23 for a checked bag and 0 for what you carry.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/Yaxbuzz/status/2138579616537387349" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-b1-unladen-identity.webp" width="960" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Visual department explorations with Unladen</span><span class="link-meta">x.com · @Yaxbuzz · 31 Dec</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0101-b2" class="piece lib-card" data-code="D0101-B2">
+        <header class="lib-head">
+        <h3>Floppy disks as app icons <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">D0101-B2</span>
+          <button type="button" class="heart" data-code="D0101-B2" aria-pressed="false" aria-label="Heart D0101-B2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0101-b2-floppy-skeuomorphism.webp" alt="A fanned stack of 3.5-inch floppy disks in black, clear, cream and purple plastic, each with a glossy app logo: Figma, Paper, Claude, GPT and Slack." width="512" height="640" style="aspect-ratio: 512 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @dom_strykowski (Dominik Strykowski), via @bestdesignsonx"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@dom_strykowski</span><span class="prop-name">(Dominik Strykowski), via @bestdesignsonx</span></dd></div>
+            <div class="prop prop-date" title="Posted 31 Dec 2026"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">31 Dec 2026</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 15 likes · 6 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="15 likes" aria-label="15 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">15</span></span><span class="prop-stat" title="6 bookmarks" aria-label="6 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">6</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Dominik Strykowski turns app icons into 3.5-inch floppy disks. Each one gets its own plastic, from smoked black to clear and cream, with a metal shutter, a label and a glossy logo for Figma, Paper, Claude, GPT or Slack.</p>
+          <p>The disks fan out of a stack one by one, like flipping through a box of old software.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/bestdesignsonx/status/2138545707401335241" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d0101-b2-floppy-skeuomorphism.webp" width="512" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Floppy Skeuomorphism by @dom_strykowski</span><span class="link-meta">x.com · @bestdesignsonx · 31 Dec</span></span></a></li>
+            <li><a href="https://x.com/dom_strykowski" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Dominik Strykowski</a><span class="link-meta">x.com · @dom_strykowski</span></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators today</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/agrrixm" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@agrrixm</a></li>
+        <li><a href="https://x.com/karansuthardev" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@karansuthardev</a></li>
+        <li><a href="https://x.com/peterdev934" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@peterdev934</a></li>
+        <li><a href="https://x.com/crtvTeknologist" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@crtvTeknologist</a></li>
+        <li><a href="https://x.com/lucashilu76" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@lucashilu76</a></li>
+        <li><a href="https://x.com/uladluch" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@uladluch</a></li>
+        <li><a href="https://x.com/jeantimex" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@jeantimex</a></li>
+        <li><a href="https://x.com/Yaxbuzz" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@Yaxbuzz</a></li>
+        <li><a href="https://x.com/dom_strykowski" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@dom_strykowski</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>

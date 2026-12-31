@@ -1,5 +1,21 @@
 [
   {
+    "date": "2027-01-01",
+    "title": "Shift-select that can take a step back",
+    "type": "daily",
+    "topic": "Daily design craft, 31 Dec 2026",
+    "sections": [
+      "insight",
+      "web",
+      "mobile",
+      "graphics",
+      "design"
+    ],
+    "file": "2027-01-01.html",
+    "count": 10,
+    "note": "Ten pieces from 31 Dec. Three lessons open the edition: a Shift-select that can step back, shadows built from three layers, and a chart that compares today at the same hour. Then controls that freeze in mid-air, a password that zips shut, glasses that pop out of their case on the Lock Screen, a wallet that prints a receipt, a particle-sea beach miniature, a luggage identity and floppy-disk icons."
+  },
+  {
     "date": "2026-12-31",
     "title": "Swipe a list to reveal its dates",
     "type": "daily",
