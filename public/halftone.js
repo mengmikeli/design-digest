@@ -480,6 +480,12 @@
 
     function tick(now) {
       raf = 0;
+      /* v62: pause WebGL2 renders while a pill/spring is actively gliding so 60fps UI motion never drops frames */
+      if (window.__ddLiquid && window.__ddLiquid.running) {
+        last = now;
+        raf = window.requestAnimationFrame(tick);
+        return;
+      }
       /* Full rate while the pointer trail is alive; when it has faded the field only drifts (a fraction of a pixel
          per frame), so it steps at half rate: the same picture, half the GPU work, and every glass surface over the
          field re-filters half as often. The first move after a rest renders at once (onPointer clears due). */
@@ -639,6 +645,35 @@
     applyMode();
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  function bootDeferred() {
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", bootDeferred, { once: true });
+      return;
+    }
+    var busy = !!(window.__ddLiquid && window.__ddLiquid.running);
+    if (!busy) {
+      try {
+        var raw = sessionStorage.getItem("dd-pill-handoff");
+        if (raw) {
+          var h = JSON.parse(raw);
+          if (h && Date.now() - (h.ts || 0) < 1200) busy = true;
+        }
+      } catch (e) {}
+    }
+    if (!busy) { boot(); return; }
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      window.removeEventListener("dd:liquid-idle", go);
+      boot();
+    }
+    window.addEventListener("dd:liquid-idle", go, { once: true });
+    window.setTimeout(go, 420);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootDeferred, { once: true });
+  } else {
+    bootDeferred();
+  }
 })();

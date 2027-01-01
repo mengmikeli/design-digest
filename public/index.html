@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=61">
-  <script src="/liquid.js?v=61" defer></script>
-  <script src="/halftone.js?v=61" defer></script>
-  <script src="/glass.js?v=61" defer></script>
-  <script src="/owner-key.js?v=61"></script>
-  <script src="/review.js?v=61" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=62">
+  <script src="/liquid.js?v=62" defer></script>
+  <script src="/halftone.js?v=62" defer></script>
+  <script src="/glass.js?v=62" defer></script>
+  <script src="/owner-key.js?v=62"></script>
+  <script src="/review.js?v=62" defer></script>
 </head>
 <body>
   <script>(function(){try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var SEL=".masthead,.deck,.taught,.block,.creators,.feedback,.report-card,.liked-card,.lib-card,.piece,.filter,.sw-card,.rv-skeleton,.rv-controls,.rv-gate,.month-heading,.volume-heading,.empty-state,.toolbar,.summary,.show-status,h1";function jitter(el){if(!el||el.nodeType!==1||el.__ddJ)return;if(!el.matches||!el.matches(SEL))return;el.__ddJ=1;var d=Math.round(Math.random()*150);var y=(9+Math.random()*11).toFixed(1);var x=((Math.random()*2-1)*7).toFixed(1);var s=(0.968+Math.random()*0.022).toFixed(3);var r=((Math.random()*2-1)*0.7).toFixed(2);el.style.setProperty("--dd-jd",d+"ms");el.style.setProperty("--dd-jy",y+"px");el.style.setProperty("--dd-jx",x+"px");el.style.setProperty("--dd-js",s);el.style.setProperty("--dd-jr",r+"deg");}function scan(n){if(!n||n.nodeType!==1)return;jitter(n);if(n.querySelectorAll)n.querySelectorAll(SEL).forEach(jitter);}var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="attributes")scan(m.target);for(var j=0;j<m.addedNodes.length;j++)scan(m.addedNodes[j]);}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});document.addEventListener("DOMContentLoaded",function(){scan(document.body);});}catch(e){}})();</script>
@@ -41,7 +41,7 @@
       </div>
     </div>
   </header>
-  <script>(function(){try{var t=JSON.parse(localStorage.getItem("dd-tabs")||"null");if(t&&t.badge){var b=document.getElementById("reports-badge");if(b)b.hidden=false;}var raw=sessionStorage.getItem("dd-pill-handoff");if(!raw)return;var h=JSON.parse(raw);if(!h||Date.now()-(h.ts||0)>2000)return;var box=document.querySelector(".topbar .tabs");if(!box)return;box.classList.add("has-pill");document.documentElement.classList.add("dd-liquid");var toTab=h.to||"";var target=toTab?box.querySelector('[data-tab="'+toTab+'"]'):null;if(target){box.querySelectorAll('[role="tab"]').forEach(function(el){el.setAttribute("aria-selected",el===target?"true":"false");});}var pill=document.createElement("span");pill.className="tab-pill lq-pill is-placed";pill.setAttribute("aria-hidden","true");var bw=box.clientWidth||0;var sc=(h.boxW&&bw&&Math.abs(bw-h.boxW)>1)?(bw/h.boxW):1;var lx=(h.L?+h.L.x:0)*sc,rx=(h.R?+h.R.x:0)*sc,yx=h.Y?+h.Y.x:0;var w=Math.max(1,rx-lx);var th=target?target.getBoundingClientRect().height:0;pill.style.width=w.toFixed(2)+"px";if(th>0)pill.style.height=th.toFixed(2)+"px";pill.style.transform="translate3d("+lx.toFixed(2)+"px,"+yx.toFixed(2)+"px,0)";box.insertBefore(pill,box.firstChild);}catch(e){}})();</script>
+  <script>(function(){try{var t=JSON.parse(localStorage.getItem("dd-tabs")||"null");if(t&&t.badge){var b=document.getElementById("reports-badge");if(b)b.hidden=false;}var raw=(document.prerendering ? null : sessionStorage.getItem("dd-pill-handoff"));if(!raw)return;var h=JSON.parse(raw);if(!h||Date.now()-(h.ts||0)>2000)return;var box=document.querySelector(".topbar .tabs");if(!box)return;box.classList.add("has-pill");document.documentElement.classList.add("dd-liquid");var toTab=h.to||"";var target=toTab?box.querySelector('[data-tab="'+toTab+'"]'):null;if(target){box.querySelectorAll('[role="tab"]').forEach(function(el){el.setAttribute("aria-selected",el===target?"true":"false");});}var pill=document.createElement("span");pill.className="tab-pill lq-pill is-placed";pill.setAttribute("aria-hidden","true");var bw=box.clientWidth||0;var sc=(h.boxW&&bw&&Math.abs(bw-h.boxW)>1)?(bw/h.boxW):1;var lx=(h.L?+h.L.x:0)*sc,rx=(h.R?+h.R.x:0)*sc,yx=h.Y?+h.Y.x:0;var w=Math.max(1,rx-lx);var th=target?target.getBoundingClientRect().height:0;pill.style.width=w.toFixed(2)+"px";if(th>0)pill.style.height=th.toFixed(2)+"px";pill.style.transform="translate3d("+lx.toFixed(2)+"px,"+yx.toFixed(2)+"px,0)";box.insertBefore(pill,box.firstChild);}catch(e){}})();</script>
   <div class="wrap">
     <header class="masthead">
       <div class="mast-stats">
@@ -1391,7 +1391,7 @@
 
       async function loadPieces() {
         try {
-          const pr = await fetch("/link-previews.json?v=61");
+          const pr = await fetch("/link-previews.json?v=62");
           if (pr.ok) previews = await pr.json();
         } catch (e) { /* previews are an enhancement: rows fall back to title and meta */ }
         const res = await fetch("/api/pieces", { cache: "no-store" });
@@ -1401,10 +1401,12 @@
         if (data.library) libraryMeta = data.library;
         liked = new Set(Array.isArray(data.liked) ? data.liked : allPieces.filter(function (p) { return p.liked; }).map(function (p) { return p.code; }));
         renderCounts();
-        const state = parseHash();
-        if (state.main === "library") renderLibrary(true);
-        if (state.main === "liked") renderLiked(true);
-        if (state.piece) ensureLibraryPiece(state.piece);
+        afterGlide(function () {
+          const state = parseHash();
+          if (state.main === "library") renderLibrary(true);
+          if (state.main === "liked") renderLiked(true);
+          if (state.piece) ensureLibraryPiece(state.piece);
+        });
       }
 
       async function loadReports() {
@@ -1425,8 +1427,10 @@
         if (insightBtn) insightBtn.hidden = !reports.some(function (ed) { return (ed.sections || []).indexOf("insight") !== -1; });
         updateReportsBadge();
         renderCounts();
-        if (parseHash().main === "reports") renderReports();
-        restoreReturn();
+        afterGlide(function () {
+          if (parseHash().main === "reports") renderReports();
+          restoreReturn();
+        });
       }
 
       function loadAdoptions() {
@@ -1637,7 +1641,24 @@
          scroll position and a brief ring on the card you opened back. A report card click
          records where you were ("dd-return"). With bfcache the page simply comes back as it was. */
       let via = null;
-      try { via = sessionStorage.getItem("dd-via-report"); sessionStorage.removeItem("dd-via-report"); } catch (err) {}
+      if (!document.prerendering) {
+        try { via = sessionStorage.getItem("dd-via-report"); sessionStorage.removeItem("dd-via-report"); } catch (err) {}
+      }
+      let glideGate = !document.prerendering && !!via;
+      if (!glideGate && !document.prerendering) {
+        try {
+          const hr = sessionStorage.getItem("dd-pill-handoff");
+          if (hr) { const hp = JSON.parse(hr); if (hp && Date.now() - (hp.ts || 0) < 1200) glideGate = true; }
+        } catch (e) {}
+      }
+      function afterGlide(fn) {
+        if (!glideGate || document.prerendering) { fn(); return; }
+        if (window.__ddLiquid && !window.__ddLiquid.running && performance.now() > 260) { glideGate = false; fn(); return; }
+        let ran = false;
+        function go() { if (ran) return; ran = true; glideGate = false; window.removeEventListener("dd:liquid-idle", go); fn(); }
+        window.addEventListener("dd:liquid-idle", go, { once: true });
+        window.setTimeout(go, 320);
+      }
       let navType = "";
       try { navType = (performance.getEntriesByType("navigation")[0] || {}).type || ""; } catch (err) {}
       let pendingReturn = null;
@@ -1712,6 +1733,22 @@
         history.replaceState(null, "", "/" + nextHash);
       }
 
+      if (document.prerendering) {
+        document.addEventListener("prerenderingchange", function () {
+          let pVia = null;
+          try { pVia = sessionStorage.getItem("dd-via-report"); sessionStorage.removeItem("dd-via-report"); } catch (err) {}
+          try {
+            const saved = JSON.parse(sessionStorage.getItem("dd-return") || "null");
+            if (saved && pVia && Date.now() - (saved.at || 0) < 6 * 3600 * 1000) pendingReturn = saved;
+          } catch (err) {}
+          firstShow = true;
+          clearTabExit();
+          showView(parseHash(), false);
+          if (pVia && currentMain !== "reports" && !reduceMotion.matches) window.__ddViaReportFrom = "reports";
+          if (window.__ddLiquid && window.__ddLiquid.handoff) window.__ddLiquid.handoff();
+          restoreReturn();
+        }, { once: true });
+      }
       renderCounts();
       showView(parseHash(), false);
       if (via && currentMain !== "reports" && !reduceMotion.matches) {

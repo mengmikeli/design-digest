@@ -97,9 +97,13 @@
   /* ---- one frame loop for everything that moves ------------------------------------ */
   var active = new Set(), raf = 0, last = 0;
   function step(dt) {
+    var wasRunning = api.running;
     var steps = Math.ceil(dt / 0.008), h = dt / steps;
     active.forEach(function (a) { if (a.step(dt, steps, h)) active["delete"](a); });
     api.running = active.size > 0;
+    if (wasRunning && !api.running) {
+      try { window.dispatchEvent(new Event("dd:liquid-idle")); } catch (e) {}
+    }
     return !api.running;
   }
   function frame(t) {
@@ -113,6 +117,14 @@
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   api.advance = function (dt) { return step(dt); };
+  api.handoff = function () {
+    var did = false;
+    api.groups.forEach(function (g) { if (g.initHandoff && g.initHandoff()) did = true; });
+    return did;
+  };
+  document.addEventListener("prerenderingchange", function () {
+    requestAnimationFrame(function () { api.handoff(); });
+  });
 
   /* ---- 3. container bounce (the top bar) ------------------------------------------ */
   function Bounce(el) {
@@ -470,7 +482,7 @@
     }
     /* v61: restore an in-flight pill spring from a report page, or glide once from Reports. */
     st.initHandoff = function () {
-      if (!isTabs || isNav) return false;
+      if (!isTabs || isNav || document.prerendering) return false;
       var h = null;
       try {
         var raw = sessionStorage.getItem("dd-pill-handoff");

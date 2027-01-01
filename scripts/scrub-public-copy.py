@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 61  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 62  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
@@ -77,7 +77,7 @@ ASSETS = (
 
 # Report and weekly pages also load the shared report behavior script.
 REPORT_ASSET = ("report.js", f'<script src="/report.js?v={ASSET_VERSION}" defer></script>')
-REPORT_SPECULATION = ("speculationrules", '<script type="speculationrules">{"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>')
+REPORT_SPECULATION = ("speculationrules", '<script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>')
 
 
 def ensure_assets(text: str, is_report: bool = False) -> str:
