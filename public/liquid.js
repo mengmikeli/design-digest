@@ -171,7 +171,7 @@
     var isNav = attr === "aria-current";
     var isTabs = attr === "aria-selected" || isNav;
     var itemSel = isNav ? "a.tab" : isTabs ? '[role="tab"]' : "button";
-    var pill = (isTabs && box.querySelector(":scope > .tab-pill")) || document.createElement("span");
+    var pill = (isTabs && box.querySelector(":scope > .tab-pill")) || box.querySelector(":scope > .lq-pill") || document.createElement("span");
     if (!pill.parentNode) {
       pill.className = isTabs ? "tab-pill lq-pill" : "lq-pill";
       pill.setAttribute("aria-hidden", "true");
@@ -671,7 +671,16 @@
       Object.defineProperty(tabs, "running", { get: function () { return active.has(tabs); } });
     }
   }
+  function pruneGroups() {
+    for (var i = api.groups.length - 1; i >= 0; i--) {
+      if (!api.groups[i].box || !api.groups[i].box.isConnected) {
+        active["delete"](api.groups[i]);
+        api.groups.splice(i, 1);
+      }
+    }
+  }
   function scanGroups() {
+    pruneGroups();
     document.querySelectorAll("[data-liquid-group]").forEach(function (box) {
       if (box.__ddLiquid) return;
       box.__ddLiquid = true;
@@ -681,7 +690,7 @@
     });
   }
   api.scan = scanGroups;
-  function remeasureAll() { api.groups.forEach(function (g) { g.remeasure(); }); }
+  function remeasureAll() { pruneGroups(); api.groups.forEach(function (g) { g.remeasure(); }); }
   /* one re-measure per frame on resize and rotation (each re-measure reads layout for every group) */
   var remeasureQueued = false;
   function remeasureSoon() {

@@ -543,7 +543,7 @@
     box.innerHTML = "";
     if (!total) return;
     /* Cap visible interactive segments for huge queues while keeping a scrubbable window */
-    var maxDots = 40;
+    var maxDots = window.innerWidth <= 640 ? 20 : 36;
     if (total <= maxDots) {
       S.queue.forEach(function (p, i) {
         var dot = el("button", "rv-dot");
@@ -895,6 +895,9 @@
     S.flipped = !!on;
     var app = $("rv-app");
     if (app) app.classList.toggle("is-flipped", S.flipped);
+    if (S.flipped && window.__ddLiquid && window.__ddLiquid.remeasure) {
+      requestAnimationFrame(function () { window.__ddLiquid.remeasure(); });
+    }
     if (!card) return;
     var f = flipEl(card);
     if (instant && f) { f.style.transition = "none"; }

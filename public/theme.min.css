@@ -1014,9 +1014,9 @@ body.rv-page{min-height: 100dvh;display: flex;flex-direction: column}
 .rv-toast.is-visible .rv-toast-timer{animation: dd-toast-countdown var(--dd-toast-duration, 3400ms) linear forwards}
 .rv-toast.is-visible:hover .rv-toast-timer,
 .rv-toast.is-visible:focus-within .rv-toast-timer{animation-play-state: paused}
-@supports (corner-shape: superellipse(1.8)){:is(.rv-seg, .rv-seg-btn, .rv-scope, .rv-scope-btn, .rv-day-select, .rv-pill, .rv-day-chip, .rv-dot, .rv-track, .rv-track-fill, .rv-edition-pill, .rv-st-btn, .rv-toast, .rv-toast-undo),
-:is(.rv-seg, .rv-seg-btn, .rv-scope, .rv-scope-btn, .rv-day-select, .rv-pill, .rv-day-chip, .rv-dot, .rv-track, .rv-track-fill, .rv-edition-pill, .rv-st-btn, .rv-toast, .rv-toast-undo)::before,
-:is(.rv-seg, .rv-seg-btn, .rv-scope, .rv-scope-btn, .rv-day-select, .rv-pill, .rv-day-chip, .rv-dot, .rv-track, .rv-track-fill, .rv-edition-pill, .rv-st-btn, .rv-toast, .rv-toast-undo)::after{corner-shape: round}
+@supports (corner-shape: superellipse(1.8)){:is(.rv-seg, .rv-seg-btn, .rv-scope, .rv-scope-btn, .rv-day-select, .rv-pill, .rv-day-chip, .rv-dot, .rv-track, .rv-track-fill, .rv-edition-pill, .rv-st-btn, .rv-toast, .rv-toast-undo, .rv-sum-icon, .rv-filters-toggle, .rv-status-pills, .rv-status-seg, .sw-flipback-bar),
+:is(.rv-seg, .rv-seg-btn, .rv-scope, .rv-scope-btn, .rv-day-select, .rv-pill, .rv-day-chip, .rv-dot, .rv-track, .rv-track-fill, .rv-edition-pill, .rv-st-btn, .rv-toast, .rv-toast-undo, .rv-sum-icon, .rv-filters-toggle, .rv-status-pills, .rv-status-seg, .sw-flipback-bar)::before,
+:is(.rv-seg, .rv-seg-btn, .rv-scope, .rv-scope-btn, .rv-day-select, .rv-pill, .rv-day-chip, .rv-dot, .rv-track, .rv-track-fill, .rv-edition-pill, .rv-st-btn, .rv-toast, .rv-toast-undo, .rv-sum-icon, .rv-filters-toggle, .rv-status-pills, .rv-status-seg, .sw-flipback-bar)::after{corner-shape: round}
 }
 @media (max-width: 640px){.rv-main{width: calc(100% - 20px);padding-top: calc(var(--topbar-h) + var(--space-3))}
 .rv-stage{min-height: 410px;max-height: calc(100dvh - 280px)}
@@ -1282,7 +1282,7 @@ p, .deck, .report-card p, .piece p, .lib-card p, .liked-card p,
 .heart-count, .show-status{font-variant-numeric: tabular-nums}
 .topbar-inner{box-shadow: var(--shadow-bar)}
 .masthead, .report-card, .lib-card, .liked-card, .piece,
-.taught, .creators, .feedback, .sw-card, .rv-skeleton{box-shadow: var(--shadow-card);transition:
+.taught, .creators, .feedback, .rv-skeleton{box-shadow: var(--shadow-card);transition:
 border-color var(--dur-base) var(--ease-out),
 box-shadow var(--dur-base) var(--ease-out),
 background-color var(--dur-base) var(--ease-out),
@@ -1315,3 +1315,51 @@ transform var(--dur-spring-snappy) var(--ease-spring-snappy)}
 }
 .dd-auth a.btn-primary{color: var(--text-muted);background: rgba(255, 255, 255, 0.045);border: 1px solid rgba(255, 255, 255, 0.10);box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);font-weight: 500}
 .dd-auth a.btn-primary:hover{color: var(--text);background: rgba(255, 255, 255, 0.08);border-color: rgba(255, 255, 255, 0.16)}
+.sw-card{box-shadow: none}
+.sw-card.is-top .sw-face{box-shadow: var(--shadow-card);border-color: rgba(255, 255, 255, 0.20)}
+.sw-card:not(.is-top) .sw-face{box-shadow:
+inset 0 1px 0 rgba(255, 255, 255, 0.05),
+0 10px 26px -10px rgba(0, 0, 0, 0.72);border-color: rgba(255, 255, 255, 0.10)}
+.sw-summary{border-radius: var(--radius-card);box-shadow: var(--shadow-card)}
+.rv-status-seg{-webkit-backdrop-filter: none;backdrop-filter: none;background: rgba(255, 255, 255, 0.045);border: 1px solid rgba(255, 255, 255, 0.10);box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08)}
+.rv-status-seg .lq-pill{-webkit-backdrop-filter: none;backdrop-filter: none;background: rgba(255, 255, 255, 0.12);box-shadow:
+inset 0 1px 0 rgba(255, 255, 255, 0.16),
+inset 0 0 0 1px rgba(255, 255, 255, 0.12)}
+.sw-back .takeaway{border-radius: var(--radius-sm);border: 1px solid rgba(255, 255, 255, 0.09);background: rgba(255, 255, 255, 0.035);padding: 12px 14px}
+.rv-pill, .rv-seg-btn, .rv-scope-btn, .rv-st-btn, .rv-filters-toggle,
+.rv-day-chip, .rv-dot, .rv-track, .sw-flip-hint, .sw-flipback-bar,
+.rv-sum-icon, .rv-toast-undo, .rv-back-link, .sw-act, .sw-pill{-webkit-tap-highlight-color: transparent}
+.dd-liquid .sw-act.lq-press:active:not(:disabled),
+.dd-liquid .sw-pill.lq-press:active,
+.dd-liquid .rv-filters-toggle.lq-press:active,
+.dd-liquid .rv-toast-undo.lq-press:active{transform: none;scale: none}
+.rv-seg.has-pill > .rv-seg-btn:active,
+.rv-scope.has-pill > .rv-scope-btn:active,
+.rv-status-pills.has-pill > .rv-pill:active,
+.rv-status-seg.has-pill > .rv-st-btn:active{transform: none}
+@media (hover: none){.sw-act:hover:not(:disabled){border-color: rgba(255, 255, 255, 0.09); color: rgba(255, 255, 255, 0.78)}
+.sw-heart:hover:not(:disabled){color: var(--heart); border-color: color-mix(in srgb, var(--heart) 55%, transparent)}
+.sw-site:hover:not(:disabled){color: var(--adopt-text); border-color: rgba(196, 180, 140, 0.5)}
+.sw-pill:hover, .sw-flipback-bar:hover{border-color: rgba(255, 255, 255, 0.09); background: rgba(18, 18, 22, 0.58)}
+.rv-pill:hover{color: var(--dim); border-color: transparent}
+.rv-pill[aria-pressed="true"]:hover{color: var(--ink)}
+.rv-st-btn:hover{color: rgba(255, 255, 255, 0.48)}
+.rv-st-btn.is-active[data-set-st="none"]:hover{color: var(--ink)}
+.rv-st-btn.is-active[data-set-st="skipped"]:hover{color: rgba(255, 255, 255, 0.92)}
+.rv-st-btn.is-active[data-set-st="hearted"]:hover{color: #d4a3a6}
+.rv-st-btn.is-active[data-set-st="site"]:hover{color: #d2c4a0}
+.rv-day-chip:hover:not(.is-active){color: var(--dim); border-color: var(--line); background: rgba(255, 255, 255, 0.02)}
+.rv-dot:hover:not(.is-current){height: 4px; background: rgba(255, 255, 255, 0.14)}
+.rv-sum-icon:hover{color: rgba(255, 255, 255, 0.7); border-color: rgba(255, 255, 255, 0.1)}
+}
+.rv-history{overflow: hidden}
+.rv-dot{min-width: 2px}
+@media (max-width: 640px){.rv-status-pills{flex-wrap: nowrap;width: 100%;justify-content: space-between;overflow-x: auto;scrollbar-width: none;gap: 2px;padding: 3px}
+.rv-status-pills::-webkit-scrollbar{display: none}
+.rv-status-pills .rv-pill{flex: 1 1 auto;justify-content: center;padding: 5px 7px;gap: 4px;font-size: 11.5px;white-space: nowrap}
+.rv-status-pills .rv-count{font-size: 10.5px}
+.rv-dock{gap: 10px;padding: 4px 0 6px}
+}
+@media (max-width: 640px){body.rv-page.rv-immersive,
+body.rv-page.rv-immersive .rv-main{overflow: clip}
+}
