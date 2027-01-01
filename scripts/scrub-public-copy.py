@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 60  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 61  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
@@ -77,6 +77,7 @@ ASSETS = (
 
 # Report and weekly pages also load the shared report behavior script.
 REPORT_ASSET = ("report.js", f'<script src="/report.js?v={ASSET_VERSION}" defer></script>')
+REPORT_SPECULATION = ("speculationrules", '<script type="speculationrules">{"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>')
 
 
 def ensure_assets(text: str, is_report: bool = False) -> str:
@@ -86,7 +87,7 @@ def ensure_assets(text: str, is_report: bool = False) -> str:
         lambda m: f"{m.group(1)}?v={ASSET_VERSION}",
         text,
     )
-    wanted = ASSETS + ((REPORT_ASSET,) if is_report else ())
+    wanted = ASSETS + ((REPORT_ASSET, REPORT_SPECULATION) if is_report else ())
     missing = [tag for token, tag in wanted if token not in text]
     if not missing:
         return text
@@ -109,6 +110,13 @@ REVIEW_TAB_SNIPPET = (
 )
 
 
+REPORT_BADGE_HYDRATE = '  <script>try{var t=JSON.parse(localStorage.getItem("dd-tabs")||"null");if(t&&t.badge){var b=document.querySelector(\'[data-tab-badge="reports"]\');if(b)b.hidden=false;}}catch(e){}</script>'
+
+def ensure_badge_hydrate(text: str, is_report: bool) -> str:
+    if not is_report or 'querySelector(\'[data-tab-badge="reports"]\')' in text:
+        return text
+    return text.replace('  </header>\n  <div class="wrap">', '  </header>\n' + REPORT_BADGE_HYDRATE + '\n  <div class="wrap">', 1)
+
 def ensure_review_tab(text: str) -> str:
     if 'data-tab="review"' in text:
         return text.replace('<a class="tab tab-review" href="/review" data-tab="review">', '<a class="tab tab-review" href="/#review" data-tab="review">')
@@ -122,7 +130,7 @@ def ensure_review_tab(text: str) -> str:
 def scrub_html_file(path: Path) -> bool:
     raw = path.read_text(encoding="utf-8")
     is_report = path.name not in ("index.html", "review.html")
-    next_ = ensure_review_tab(ensure_assets(scrub_text(raw), is_report=is_report))
+    next_ = ensure_badge_hydrate(ensure_review_tab(ensure_assets(scrub_text(raw), is_report=is_report)), is_report)
     # index.html specific chrome
     if path.name == "index.html":
         next_ = re.sub(

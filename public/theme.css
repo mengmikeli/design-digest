@@ -223,6 +223,7 @@
 /* ==========================================================================
    2. BASE
    ========================================================================== */
+html { scrollbar-gutter: stable; }
 * { box-sizing: border-box; }
 html {
   margin: 0;
@@ -451,7 +452,7 @@ footer {
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-base) var(--ease), transform var(--dur-fast) var(--ease);
 }
 /* With the pill: the label brightens as the pill arrives (it was white at the click, before the pill got there). */
-.tabs.has-pill .tab { transition: color 300ms var(--ease-out) 90ms, background-color var(--dur-base) var(--ease), transform var(--dur-fast) var(--ease); }
+.tabs.has-pill .tab { transition: color 300ms var(--ease-out) 90ms, transform var(--dur-fast) var(--ease); }
 .tabs.has-pill .tab:not([aria-selected="true"]):not([aria-current="page"]) { transition-delay: 0s; }
 /* Tab icons: 16px outline glyphs, currentColor, the weight of the heart icon; they follow the tab's colour. */
 .tab-icon {
@@ -1580,17 +1581,19 @@ a.report-card:active,
 
 /* v52: the floating tab bar is a shared element. Cross-document navigations keep it as its
    own layer instead of cross-fading it with the page body (report -> Library/Liked, <-> Review). */
+/* v61: show the live new topbar immediately at full opacity with no old-snapshot crossfade,
+   eliminating mid-transition alpha dips and double-pill ghosting while the spring finishes live. */
 ::view-transition-group(dd-topbar) {
-  animation-duration: var(--dur-view);
-  animation-timing-function: var(--ease-spring-page);
+  animation-duration: 0ms;
 }
-::view-transition-old(dd-topbar),
+::view-transition-old(dd-topbar) {
+  animation: none;
+  opacity: 0;
+}
 ::view-transition-new(dd-topbar) {
-  animation-duration: var(--dur-view);
-  animation-timing-function: var(--ease-spring-page);
+  animation: none;
+  opacity: 1;
   mix-blend-mode: normal;
-  height: 100%;
-  overflow: clip;
 }
 
 /* v58: incoming and outgoing panels overlap. Incoming toolbar and first cards rise immediately
@@ -1640,9 +1643,9 @@ html.dd-bf .panel.is-entering :is(.report-card, .liked-card, .lib-card, .empty-s
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-name: dd-fade-quick; animation-duration: 120ms; animation-timing-function: ease; }
   ::view-transition-old(root) { animation-direction: reverse; }
-  ::view-transition-group(dd-topbar),
-  ::view-transition-old(dd-topbar),
-  ::view-transition-new(dd-topbar) { animation-duration: 120ms; animation-timing-function: ease; }
+  ::view-transition-group(dd-topbar) { animation-duration: 0ms; }
+  ::view-transition-old(dd-topbar) { animation: none; opacity: 0; }
+  ::view-transition-new(dd-topbar) { animation: none; opacity: 1; }
   .panel.is-tab-fade { animation: dd-fade-quick 120ms ease both; }
   .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece),
   .panel.is-tab-fade :is(.summary, .toolbar, .show-status, .filters, .report-card, .liked-card, .lib-card, .empty-state, .month-heading, .volume-heading, #library-list > .piece) { animation: none; }

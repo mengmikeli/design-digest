@@ -143,6 +143,12 @@
     };
     self.land = function (q) { if (reduce.matches) return; S.v += BAR_LAND * q; el.style.willChange = "transform"; wake(self); };
     self.reset = function () { B.x = B.v = S.x = S.v = 0; paint(); el.style.willChange = ""; active["delete"](self); };
+    self.exportState = function () { return { bx: B.x, bv: B.v, sx: S.x, sv: S.v }; };
+    self.restoreState = function (st) {
+      if (!st || reduce.matches) return;
+      B.x = +st.bx || 0; B.v = +st.bv || 0; S.x = +st.sx || 0; S.v = +st.sv || 0;
+      if (!still(B, 0, 0.002) || !still(S, 0, 0.002)) { el.style.willChange = "transform"; paint(); wake(self); }
+    };
     return self;
   }
 
@@ -153,10 +159,12 @@
     var isNav = attr === "aria-current";
     var isTabs = attr === "aria-selected" || isNav;
     var itemSel = isNav ? "a.tab" : isTabs ? '[role="tab"]' : "button";
-    var pill = document.createElement("span");
-    pill.className = isTabs ? "tab-pill lq-pill" : "lq-pill";
-    pill.setAttribute("aria-hidden", "true");
-    box.insertBefore(pill, box.firstChild);
+    var pill = (isTabs && box.querySelector(":scope > .tab-pill")) || document.createElement("span");
+    if (!pill.parentNode) {
+      pill.className = isTabs ? "tab-pill lq-pill" : "lq-pill";
+      pill.setAttribute("aria-hidden", "true");
+      box.insertBefore(pill, box.firstChild);
+    }
     box.classList.add("has-pill");
     var bar = isTabs && box.closest(".topbar-inner") ? Bounce(box.closest(".topbar-inner")) : null;
 
@@ -382,10 +390,38 @@
       }, { passive: true });
       box.addEventListener("keydown", function () { suppressClick = false; });
       box.addEventListener("click", function (e) {
-        if (!suppressClick) return;
-        suppressClick = false;
-        e.preventDefault();
-        e.stopImmediatePropagation();
+        if (suppressClick) {
+          suppressClick = false;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        /* v61: carry the live pill spring and bar bounce across report -> home navigation
+           so the pill finishes one continuous glide instead of jumping back and replaying. */
+        if (isNav && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          var targetLink = tabFrom(e);
+          if (targetLink) {
+            var toTab = targetLink.getAttribute("data-tab") || "";
+            var curLink = current();
+            var fromTab = curLink ? (curLink.getAttribute("data-tab") || "") : "";
+            var saveHandoff = function () {
+              try {
+                sessionStorage.setItem("dd-pill-handoff", JSON.stringify({
+                  from: fromTab, to: toTab,
+                  L: { x: L.x, v: L.v }, R: { x: R.x, v: R.v },
+                  Y: { x: Y.x, v: Y.v }, Q: { x: Q.x, v: Q.v }, P: { x: P.x, v: P.v },
+                  dir: dir, arrived: arrived, landT: landT, homeT: homeT,
+                  boxW: boxW || box.clientWidth,
+                  bar: bar ? bar.exportState() : null,
+                  ts: Date.now()
+                }));
+              } catch (err) {}
+            };
+            saveHandoff();
+            window.addEventListener("pageswap", saveHandoff, { once: true });
+            window.addEventListener("pagehide", saveHandoff, { once: true });
+          }
+        }
       }, true);
     }
 
@@ -432,6 +468,63 @@
       watchItems();
       new MutationObserver(watchItems).observe(box, { childList: true, subtree: true });
     }
+    /* v61: restore an in-flight pill spring from a report page, or glide once from Reports. */
+    st.initHandoff = function () {
+      if (!isTabs || isNav) return false;
+      var h = null;
+      try {
+        var raw = sessionStorage.getItem("dd-pill-handoff");
+        if (raw) { sessionStorage.removeItem("dd-pill-handoff"); h = JSON.parse(raw); }
+      } catch (err) {}
+      var viaFrom = window.__ddViaReportFrom || "";
+      window.__ddViaReportFrom = "";
+      var b = current();
+      if (!b || reduce.matches) return false;
+      var toTab = b.getAttribute("data-tab") || "";
+      if (h && h.to === toTab && Date.now() - (h.ts || 0) < 2000) {
+        selected = b; st.target = toTab;
+        measure(b);
+        if (goal.w <= 0) return false;
+        sizePill();
+        var scaleX = (h.boxW && boxW && Math.abs(boxW - h.boxW) > 1) ? (boxW / h.boxW) : 1;
+        L.x = (h.L ? +h.L.x : goal.l) * scaleX; L.v = (h.L ? +h.L.v : 0) * scaleX;
+        R.x = (h.R ? +h.R.x : goal.r) * scaleX; R.v = (h.R ? +h.R.v : 0) * scaleX;
+        Y.x = h.Y ? +h.Y.x : goal.top; Y.v = h.Y ? +h.Y.v : 0;
+        Q.x = h.Q ? +h.Q.x : 0; Q.v = h.Q ? +h.Q.v : 0;
+        P.x = h.P ? +h.P.x : 0; P.v = h.P ? +h.P.v : 0;
+        dir = h.dir || (goal.l >= L.x ? 1 : -1);
+        arrived = !!h.arrived; landT = +h.landT || 0; homeT = +h.homeT || 0;
+        pill.classList.add("is-placed"); placed = true;
+        if (bar && h.bar) bar.restoreState(h.bar);
+        var atGoal = Math.abs(L.x - goal.l) < REST_PX && Math.abs(R.x - goal.r) < REST_PX &&
+                     Math.abs(L.v) < REST_V && Math.abs(R.v) < REST_V &&
+                     still(Q, 0, 0.004) && still(P, 0, 0.004);
+        if (atGoal) { snap(); return true; }
+        /* Advance forward slightly for elapsed navigation time so motion feels continuous */
+        var dt = Math.max(0, Math.min(0.12, (Date.now() - (h.ts || 0)) / 1000));
+        if (dt > 0.004) {
+          var steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+          st.step(dt, steps, dt / steps);
+        } else {
+          paint();
+        }
+        lift(); wake(st);
+        return true;
+      }
+      if (viaFrom && viaFrom !== toTab) {
+        var fromBtn = box.querySelector('[data-tab="' + viaFrom + '"]');
+        if (fromBtn && fromBtn !== b) {
+          selected = fromBtn;
+          measure(fromBtn);
+          if (goal.w > 0) {
+            snap();
+            moveTo(b);
+            return true;
+          }
+        }
+      }
+      return false;
+    };
     return st;
   }
 
@@ -559,7 +652,7 @@
       box.__ddLiquid = true;
       var g = Group(box);
       api.groups.push(g);
-      g.remeasure();
+      if (!g.initHandoff || !g.initHandoff()) g.remeasure();
     });
   }
   api.scan = scanGroups;
