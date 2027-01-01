@@ -1308,11 +1308,10 @@ transform var(--dur-spring-snappy) var(--ease-spring-snappy)}
 .report-card .tags, .report-card .chips, .report-card .report-tags{gap: 6px}
 .report-card .tag, .report-card .chip{border-color: rgba(255, 255, 255, 0.06);background: rgba(255, 255, 255, 0.03);color: var(--text-dim);font-size: 11.5px;padding: 3px 9px}
 @media (max-width: 640px){.filters{gap: 8px}
-.filter-group{flex-wrap: nowrap;overflow-x: auto;max-width: 100%;scrollbar-width: none;-webkit-overflow-scrolling: touch;padding-bottom: 2px}
-.filter-group::-webkit-scrollbar{display: none}
-.filter-group .filter{flex: 0 0 auto;white-space: nowrap}
 .masthead .stat-val{white-space: nowrap;font-size: 13px}
 }
 @media (prefers-reduced-motion: reduce){.btn-primary.is-loading::after, .btn.is-loading::after, .fb-save.is-loading::after,
 [data-busy="true"]::after{animation: none}
 }
+.dd-auth a.btn-primary{color: var(--text-muted);background: rgba(255, 255, 255, 0.045);border: 1px solid rgba(255, 255, 255, 0.10);box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);font-weight: 500}
+.dd-auth a.btn-primary:hover{color: var(--text);background: rgba(255, 255, 255, 0.08);border-color: rgba(255, 255, 255, 0.16)}

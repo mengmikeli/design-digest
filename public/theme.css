@@ -3993,21 +3993,6 @@ p, .deck, .report-card p, .piece p, .lib-card p, .liked-card p,
   .filters {
     gap: 8px;
   }
-  .filter-group {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-  .filter-group::-webkit-scrollbar {
-    display: none;
-  }
-  .filter-group .filter {
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
   .masthead .stat-val {
     white-space: nowrap;
     font-size: 13px;
@@ -4019,4 +4004,18 @@ p, .deck, .report-card p, .piece p, .lib-card p, .liked-card p,
   [data-busy="true"]::after {
     animation: none;
   }
+}
+
+/* v66: Sign in / Sign out is a quiet glass pill, like the filters beside it. */
+.dd-auth a.btn-primary {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-weight: 500;
+}
+.dd-auth a.btn-primary:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
 }

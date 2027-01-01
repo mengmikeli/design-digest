@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 65  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 66  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 CRIT_CSS_PATH = PUBLIC / "critical.css"
 THUMBS_DIR = PUBLIC / "reports" / "media" / "thumbs"
@@ -72,7 +72,7 @@ THUMBS_DIR = PUBLIC / "reports" / "media" / "thumbs"
 OWNER_BOOT_SNIPPET = '<script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>'
 
 ASSETS = (
-    ("theme.min.css", f'<link rel="preload" as="style" href="/theme.min.css?v={ASSET_VERSION}" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" href="/theme.min.css?v={ASSET_VERSION}"></noscript>'),
+    ("theme.min.css", f'<link rel="stylesheet" href="/theme.min.css?v={ASSET_VERSION}">'),
     ("glass.min.js", f'<script src="/glass.min.js?v={ASSET_VERSION}" defer></script>'),
     ("liquid.min.js", f'<script src="/liquid.min.js?v={ASSET_VERSION}" defer></script>'),
     ("owner-key.min.js", f'<script src="/owner-key.min.js?v={ASSET_VERSION}" defer></script>'),
@@ -107,8 +107,7 @@ def ensure_assets(text: str, is_report: bool = False) -> str:
         if m_theme:
             repl = (
                 crit_block
-                + f'  <link rel="preload" as="style" href="/theme.min.css?v={ASSET_VERSION}" onload="this.onload=null;this.rel=\'stylesheet\'">\n'
-                + f'  <noscript><link rel="stylesheet" href="/theme.min.css?v={ASSET_VERSION}"></noscript>\n'
+                + f'  <link rel="stylesheet" href="/theme.min.css?v={ASSET_VERSION}">\n'
             )
             text = text[:m_theme.start()] + repl + text[m_theme.end():]
         elif "</head>" in text:
