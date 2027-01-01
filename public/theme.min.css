@@ -1258,3 +1258,61 @@ html.dd-bf #panel-review.is-entering #rv-skeleton{animation: none}
 #panel-review.is-tab-fade.is-review-skeleton-entry{animation: none}
 }
 .report-card, .lib-card, .liked-card, .piece{content-visibility: auto;contain-intrinsic-size: auto 180px}
+:root{--dur-exit: 140ms;--ease-exit: cubic-bezier(0.4, 0, 1, 1);--shadow-card:
+inset 0 1px 0 rgba(255, 255, 255, 0.08),
+0 1px 2px rgba(0, 0, 0, 0.65),
+0 8px 22px -4px rgba(0, 0, 0, 0.52),
+0 24px 48px -12px rgba(0, 0, 0, 0.44);--shadow-card-hover:
+inset 0 1px 0 rgba(255, 255, 255, 0.14),
+0 2px 4px rgba(0, 0, 0, 0.72),
+0 12px 28px -4px rgba(0, 0, 0, 0.60),
+0 28px 56px -12px rgba(0, 0, 0, 0.50);--shadow-bar:
+inset 0 1px 0 rgba(255, 255, 255, 0.12),
+0 1px 3px rgba(0, 0, 0, 0.65),
+0 10px 26px -4px rgba(0, 0, 0, 0.55),
+0 24px 52px -12px rgba(0, 0, 0, 0.45)}
+h1, h2, h3,
+.report-card h2, .report-card h3,
+.piece h3, .lib-card h3, .liked-card h3,
+.month-heading, .volume-heading, .sw-title, .fb-head h2{text-wrap: balance}
+p, .deck, .report-card p, .piece p, .lib-card p, .liked-card p,
+.taught li, .sw-takeaway, .empty-state, .summary{text-wrap: pretty}
+.stat-val, .tab-count, .meta, .report-meta, .mast-top, time,
+.rv-progress, .rv-count, .badge, .chip, .pill, .tag, .piece-code,
+.heart-count, .show-status{font-variant-numeric: tabular-nums}
+.topbar-inner{box-shadow: var(--shadow-bar)}
+.masthead, .report-card, .lib-card, .liked-card, .piece,
+.taught, .creators, .feedback, .sw-card, .rv-skeleton{box-shadow: var(--shadow-card);transition:
+border-color var(--dur-base) var(--ease-out),
+box-shadow var(--dur-base) var(--ease-out),
+background-color var(--dur-base) var(--ease-out),
+transform var(--dur-spring-snappy) var(--ease-spring-snappy)}
+@media (hover: hover){.report-card:hover, .lib-card:hover, .liked-card:hover{box-shadow: var(--shadow-card-hover);border-color: rgba(255, 255, 255, 0.16)}
+}
+.rv-filters-drawer, .rv-popover, [data-popover]{transform-origin: top center}
+.dd-toast, .rv-sheet{transform-origin: bottom center}
+.dd-toast:not(.show),
+.rv-filters-drawer[hidden],
+.tab-panel.is-tab-exit{transition-duration: var(--dur-exit) !important;transition-timing-function: var(--ease-exit) !important}
+.btn-primary, .btn, button.heart, .fb-btn, .fb-save{position: relative;font-variant-numeric: tabular-nums}
+.btn-primary.is-loading, .btn.is-loading, button.heart.is-loading,
+.fb-btn.is-loading, .fb-save.is-loading,
+[data-busy="true"]{pointer-events: none}
+.btn-primary.is-loading > *, .btn.is-loading > *, .fb-save.is-loading > *,
+[data-busy="true"] > *{visibility: hidden}
+.btn-primary.is-loading::after, .btn.is-loading::after, .fb-save.is-loading::after,
+[data-busy="true"]::after{content: "";position: absolute;inset: 0;margin: auto;width: 6px;height: 6px;border-radius: 999px;background: currentColor;opacity: 0.7;animation: dd-pulse 900ms var(--ease-out) infinite}
+@keyframes dd-pulse{0%, 100%{transform: scale(0.75); opacity: 0.35}
+50%{transform: scale(1.2); opacity: 0.9}
+}
+.report-card .tags, .report-card .chips, .report-card .report-tags{gap: 6px}
+.report-card .tag, .report-card .chip{border-color: rgba(255, 255, 255, 0.06);background: rgba(255, 255, 255, 0.03);color: var(--text-dim);font-size: 11.5px;padding: 3px 9px}
+@media (max-width: 640px){.filters{gap: 8px}
+.filter-group{flex-wrap: nowrap;overflow-x: auto;max-width: 100%;scrollbar-width: none;-webkit-overflow-scrolling: touch;padding-bottom: 2px}
+.filter-group::-webkit-scrollbar{display: none}
+.filter-group .filter{flex: 0 0 auto;white-space: nowrap}
+.masthead .stat-val{white-space: nowrap;font-size: 13px}
+}
+@media (prefers-reduced-motion: reduce){.btn-primary.is-loading::after, .btn.is-loading::after, .fb-save.is-loading::after,
+[data-busy="true"]::after{animation: none}
+}

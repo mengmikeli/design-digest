@@ -14,12 +14,12 @@ html{background:#0a0a0a;color:#fff;font-family:"Geist",-apple-system,BlinkMacSys
 body{margin:0;min-height:100vh;background:#0a0a0a;color:#fff}
 [hidden]{display:none!important}
 html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{display:none!important}</style>
-  <link rel="preload" as="style" href="/theme.min.css?v=64" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="/theme.min.css?v=64"></noscript>
-  <link rel="preload" as="script" href="/liquid.min.js?v=64">
+  <link rel="preload" as="style" href="/theme.min.css?v=65" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/theme.min.css?v=65"></noscript>
+  <link rel="preload" as="script" href="/liquid.min.js?v=65">
   <script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>
-  <script src="/owner-key.min.js?v=64" defer></script>
-  <script src="/glass.min.js?v=64" defer></script>
+  <script src="/owner-key.min.js?v=65" defer></script>
+  <script src="/glass.min.js?v=65" defer></script>
 </head>
 <body>
   <script>(function(){try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var SEL=".masthead,.deck,.taught,.block,.creators,.feedback,.report-card,.liked-card,.lib-card,.piece,.filter,.sw-card,.rv-skeleton,.rv-controls,.rv-gate,.month-heading,.volume-heading,.empty-state,.toolbar,.summary,.show-status,h1";function jitter(el){if(!el||el.nodeType!==1||el.__ddJ)return;if(!el.matches||!el.matches(SEL))return;el.__ddJ=1;var d=Math.round(Math.random()*150);var y=(9+Math.random()*11).toFixed(1);var x=((Math.random()*2-1)*7).toFixed(1);var s=(0.968+Math.random()*0.022).toFixed(3);var r=((Math.random()*2-1)*0.7).toFixed(2);el.style.setProperty("--dd-jd",d+"ms");el.style.setProperty("--dd-jy",y+"px");el.style.setProperty("--dd-jx",x+"px");el.style.setProperty("--dd-js",s);el.style.setProperty("--dd-jr",r+"deg");}function scan(n){if(!n||n.nodeType!==1)return;jitter(n);if(n.querySelectorAll)n.querySelectorAll(SEL).forEach(jitter);}var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="attributes")scan(m.target);for(var j=0;j<m.addedNodes.length;j++)scan(m.addedNodes[j]);}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});document.addEventListener("DOMContentLoaded",function(){scan(document.body);});}catch(e){}})();</script>
@@ -47,7 +47,7 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
     </div>
   </header>
   <script>(function(){try{var t=JSON.parse(localStorage.getItem("dd-tabs")||"null");if(t&&t.badge){var b=document.getElementById("reports-badge");if(b)b.hidden=false;}var raw=(document.prerendering ? null : sessionStorage.getItem("dd-pill-handoff"));if(!raw)return;var h=JSON.parse(raw);if(!h||Date.now()-(h.ts||0)>2000)return;var box=document.querySelector(".topbar .tabs");if(!box)return;box.classList.add("has-pill");document.documentElement.classList.add("dd-liquid");var toTab=h.to||"";var target=toTab?box.querySelector('[data-tab="'+toTab+'"]'):null;if(target){box.querySelectorAll('[role="tab"]').forEach(function(el){el.setAttribute("aria-selected",el===target?"true":"false");});}var pill=document.createElement("span");pill.className="tab-pill lq-pill is-placed";pill.setAttribute("aria-hidden","true");var bw=box.clientWidth||0;var sc=(h.boxW&&bw&&Math.abs(bw-h.boxW)>1)?(bw/h.boxW):1;var lx=(h.L?+h.L.x:0)*sc,rx=(h.R?+h.R.x:0)*sc,yx=h.Y?+h.Y.x:0;var w=Math.max(1,rx-lx);var th=target?target.getBoundingClientRect().height:0;pill.style.width=w.toFixed(2)+"px";if(th>0)pill.style.height=th.toFixed(2)+"px";pill.style.transform="translate3d("+lx.toFixed(2)+"px,"+yx.toFixed(2)+"px,0)";box.insertBefore(pill,box.firstChild);}catch(e){}})();</script>
-  <script src="/liquid.min.js?v=64"></script>
+  <script src="/liquid.min.js?v=65"></script>
   <div class="wrap">
     <header class="masthead">
       <div class="mast-stats">
@@ -432,7 +432,10 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
         if (currentMain === "review") {
           return "review" + (reviewQs ? ("?" + reviewQs) : "");
         }
-        return "reports";
+        const rbits = [];
+        if (typeFilter && typeFilter !== "all") rbits.push("type=" + encodeURIComponent(typeFilter));
+        if (sectionFilter && sectionFilter !== "all") rbits.push("section=" + encodeURIComponent(sectionFilter));
+        return "reports" + (rbits.length ? ("?" + rbits.join("&")) : "");
       }
 
       function writeHash(push) {
@@ -1403,7 +1406,7 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
         if (reviewScriptLoaded || window.ddReview) return;
         reviewScriptLoaded = true;
         const s = document.createElement("script");
-        s.src = "/review.min.js?v=64";
+        s.src = "/review.min.js?v=65";
         s.async = true;
         document.head.appendChild(s);
       }
@@ -1422,7 +1425,7 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
       }
       async function loadPieces() {
         const [prRes, res] = await Promise.all([
-          fetch("/link-previews.json?v=64").catch(function () { return null; }),
+          fetch("/link-previews.json?v=65").catch(function () { return null; }),
           fetch("/api/pieces")
         ]);
         if (prRes && prRes.ok) {
