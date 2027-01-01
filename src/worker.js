@@ -1125,10 +1125,10 @@ async function injectOwnerScript(res) {
   const html = await res.text();
   let next = html;
   const extras = [];
-  if (!next.includes("theme.css")) extras.push(`<link rel="stylesheet" href="/theme.css?v=${ASSET_VERSION}">`);
-  if (!next.includes("glass.js")) extras.push(`<script src="/glass.js?v=${ASSET_VERSION}" defer></script>`);
-  if (!next.includes("liquid.js")) extras.push(`<script src="/liquid.js?v=${ASSET_VERSION}" defer></script>`);
-  if (!next.includes("owner-key.js")) extras.push(`<script src="/owner-key.js?v=${ASSET_VERSION}"></script>`);
+  if (!next.includes("theme.css") && !next.includes("theme.min.css")) extras.push(`<link rel="stylesheet" href="/theme.min.css?v=${ASSET_VERSION}">`);
+  if (!next.includes("glass.js") && !next.includes("glass.min.js")) extras.push(`<script src="/glass.min.js?v=${ASSET_VERSION}" defer></script>`);
+  if (!next.includes("liquid.js") && !next.includes("liquid.min.js")) extras.push(`<script src="/liquid.min.js?v=${ASSET_VERSION}" defer></script>`);
+  if (!next.includes("owner-key.js") && !next.includes("owner-key.min.js")) extras.push(`<script src="/owner-key.min.js?v=${ASSET_VERSION}" defer></script>`);
   if (extras.length) {
     const block = extras.join("\n  ");
     if (next.includes("<head>")) next = next.replace("<head>", "<head>\n  " + block);
