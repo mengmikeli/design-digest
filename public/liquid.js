@@ -642,7 +642,20 @@
   /* Heart glyph spring + halo now runs on the icon itself via window.ddHeart (v36). */
 
   /* ---- start --------------------------------------------------------------------------- */
+  var initStarted = false;
   function init() {
+    if (initStarted) {
+      scanGroups();
+      var t = api.groups.filter(function (g) { return g.isTabs; })[0];
+      if (t && !window.__ddTabs) {
+        window.__ddTabs = t;
+        t.advance = api.advance;
+        Object.defineProperty(t, "hold", { get: function () { return api.hold; }, set: function (v) { api.hold = v; } });
+        Object.defineProperty(t, "running", { get: function () { return active.has(t); } });
+      }
+      return;
+    }
+    initStarted = true;
     scanGroups();
     /* v50: /review builds card backs after load, and shows controls that start hidden. */
     if (window.MutationObserver) {
@@ -686,7 +699,15 @@
     active.clear();
   });
   api.remeasure = remeasureAll;
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+    /* Start the cross-document handoff as soon as the top bar is parsed, before the rest of
+       the home document loads or paints. */
+    if (!document.prerendering && document.querySelector(".topbar .tab-pill")) {
+      window.__ddLiquid.initEarly = true;
+      init();
+    }
+  } else init();
 /* ---- v31: hover glide (magnetic-bento-hover) --------------------------------------------
    One soft pill per tab bar (.tabs) and filter row (.filter-group). CSS anchor positioning
    ties it to whichever option is hovered or keyboard-focused (anchor-name in theme.css) and

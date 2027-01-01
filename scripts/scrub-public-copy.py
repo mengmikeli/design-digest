@@ -64,11 +64,10 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 62  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 63  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 ASSETS = (
     ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
-    ("halftone.js", f'<script src="/halftone.js?v={ASSET_VERSION}" defer></script>'),
     ("glass.js", f'<script src="/glass.js?v={ASSET_VERSION}" defer></script>'),
     ("liquid.js", f'<script src="/liquid.js?v={ASSET_VERSION}" defer></script>'),
     ("owner-key.js", f'<script src="/owner-key.js?v={ASSET_VERSION}"></script>'),
@@ -81,9 +80,12 @@ REPORT_SPECULATION = ("speculationrules", '<script type="speculationrules">{"pre
 
 
 def ensure_assets(text: str, is_report: bool = False) -> str:
+    # The animated background was removed; drop leftover tags from older pages.
+    text = re.sub(r'[ \t]*<script\b[^>]*\bsrc=["\x27]/halftone\.js(?:\?[^"\x27]*)?["\x27][^>]*>\s*<\/script>\n?', '', text)
+    text = re.sub(r'[ \t]*<canvas\b[^>]*\bid=["\x27]dd-halftone["\x27][^>]*>\s*</canvas>\n?', '', text)
     # bring existing asset tags to the current cache-bust version
     text = re.sub(
-        r"(/(?:theme\.css|halftone\.js|report\.js|glass\.js|liquid\.js|owner-key\.js|review\.js|swipe\.js|link-previews\.json))\?v=\d+",
+        r"(/(?:theme\.css|report\.js|glass\.js|liquid\.js|owner-key\.js|review\.js|swipe\.js|link-previews\.json))\?v=\d+",
         lambda m: f"{m.group(1)}?v={ASSET_VERSION}",
         text,
     )

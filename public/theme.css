@@ -131,7 +131,7 @@
   --bar-reserve: calc(var(--space-2) + var(--topbar-h));   /* what the pinned bar covers at the top */
 
   /* -- Z-index scale */
-  --z-base: 0;                             /* halftone field */
+  --z-base: 0;                             /* base layer */
   --z-content: 1;                          /* page content */
   --z-float: 20;                           /* floating chrome */
   --z-chrome: 40;                          /* pinned top bar */
@@ -245,18 +245,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100%;
-}
-#dd-halftone {
-  position: fixed;
-  inset: 0 0 auto 0;
-  width: 100%;
-  height: 100%;
-  height: 100lvh;                            /* the large viewport: no resize (and no redraw) as mobile toolbars show and hide */
-  z-index: var(--z-base);
-  pointer-events: none;
-  display: block;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
 }
 a {
   color: var(--link);

@@ -5,7 +5,7 @@
  */
 
 const WEIGHT_DELTA = 0.25;
-const ASSET_VERSION = 62;
+const ASSET_VERSION = 63;
 
 const VOLUME_LABELS = {
   insight: "Insight",
@@ -1083,7 +1083,6 @@ async function injectOwnerScript(res) {
   let next = html;
   const extras = [];
   if (!next.includes("theme.css")) extras.push(`<link rel="stylesheet" href="/theme.css?v=${ASSET_VERSION}">`);
-  if (!next.includes("halftone.js")) extras.push(`<script src="/halftone.js?v=${ASSET_VERSION}" defer></script>`);
   if (!next.includes("glass.js")) extras.push(`<script src="/glass.js?v=${ASSET_VERSION}" defer></script>`);
   if (!next.includes("liquid.js")) extras.push(`<script src="/liquid.js?v=${ASSET_VERSION}" defer></script>`);
   if (!next.includes("owner-key.js")) extras.push(`<script src="/owner-key.js?v=${ASSET_VERSION}"></script>`);

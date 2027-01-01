@@ -286,15 +286,9 @@
   state.enable = enable;
   state.refresh = refresh;
 
-  /* Step down when the field renderer reports it is struggling, or the user
-     changes the system setting while the page is open. */
+  /* Turn the lens off if the user changes the transparency setting while the page is open. */
   var tm = window.matchMedia("(prefers-reduced-transparency: reduce)");
   if (tm.addEventListener) tm.addEventListener("change", function (e) { e.matches ? disable("reduced-transparency") : enable(); });
-  setInterval(function () {
-    var h = window.__halftone;
-    if (state.stepDown !== false && h && h.quality < 1 && state.enabled) disable("field-step-down");
-  }, 2000);
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", enable);
   else enable();
 })();
