@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep the letters two button labels share · Design Craft, 2 Jan 2027</title>
+  <link rel="alternate" type="text/markdown" href="/reports/2027-01-02.md">
+  <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")d.classList.add("dd-bf")}catch(e){}</script>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+  <link rel="preload" as="style" href="/theme.min.css?v=69" onload='this.onload=null;this.rel="stylesheet"'>
+  <script src="/liquid.min.js?v=69" defer></script>
+  <script src="/glass.min.js?v=69" defer></script>
+  <script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>
+  <script src="/owner-key.min.js?v=69" defer></script>
+  <script src="/report.min.js?v=69" defer></script>
+  <script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+  <style id="dd-crit">@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/geist-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html{background:#0a0a0a;color:#fff;font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:dark}
+body{margin:0;min-height:100vh;background:#0a0a0a;color:#fff}
+[hidden]{display:none!important}
+html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{display:none!important}
+:root{--bg:#0a0a0a;--surface:#0e0e0e;--surface-raised:#141414;--card:rgba(14,14,14,0.82);--text:#ffffff;--ink:var(--text);--text-muted:#a1a1aa;--muted:var(--text-muted);--text-dim:#8b8b94;--dim:var(--text-dim);--text-dim-on-lens:#96969e;--border:rgba(255,255,255,0.10);--line:var(--border);--border-hover:rgba(255,255,255,0.18);--line-hover:var(--border-hover);--accent:#ffffff;--accent-soft:rgba(255,255,255,0.10);--link:#e4e4e7;--link-hover:#ffffff;--focus:rgba(255,255,255,0.35);--button-fg:#0a0a0a;--button-bg:#ffffff;--button-bg-hover:#e4e4e7;--heart:#c9898f;--adopt:#b7a57a;--adopt-text:#d2c4a0;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--space-4h:20px;--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius:var(--radius-md);--radius-card:20px;--radius-lg:var(--radius-card);--radius-pill:999px;--corner:round;--radius-min:4px;--border-w:1px;--inset-stats:calc(var(--space-4h) + var(--border-w));--radius-stats:max(var(--radius-min),calc(var(--radius-card) - var(--inset-stats)));--inset-liked:calc(var(--space-3) + var(--border-w));--radius-liked-thumb:max(var(--radius-min),calc(var(--radius-card) - var(--inset-liked)));--inset-taught:calc(var(--space-4h) + var(--border-w));--radius-taught-well:max(var(--radius-min),calc(var(--radius-card) - var(--inset-taught)));--radius-taught-row:max(var(--radius-min),calc(var(--radius-taught-well) - var(--well-inset)));--inset-creators:calc(var(--space-4) + var(--border-w) - var(--space-1));--radius-creators-well:max(var(--radius-min),calc(var(--radius-card) - var(--inset-creators)));--inset-feedback:calc(var(--space-3) + var(--border-w));--radius-fb-well:max(var(--radius-min),calc(var(--radius-card) - var(--inset-feedback)));--fb-well-inset:4px;--radius-fb-row:max(var(--radius-min),calc(var(--radius-fb-well) - var(--fb-well-inset)));--inset-fb-chip:4px;--radius-fb-chip:max(var(--radius-min),calc(var(--radius-fb-row) - var(--inset-fb-chip)));--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--fs-2xs:11px;--fs-xs:12px;--fs-sm:13px;--fs-md:14px;--fs-base:15px;--fs-lg:17px;--fs-xl:20px;--fs-2xl:28px;--ease:ease;--ease-out:cubic-bezier(0.22,1,0.36,1);--dur-fast:120ms;--dur-press:120ms;--dur-base:180ms;--ease-spring-snappy:var(--ease-out);--ease-spring:var(--ease-out);--ease-spring-page:var(--ease-out);--dur-spring-snappy:380ms;--dur-spring:520ms;--dur-enter:520ms;--stagger:38ms;--dur-page:460ms;--dur-page-out:90ms;--dur-view:420ms;--dur-tab:520ms;--dur-tab-press:160ms;--measure:760px;--measure-text:72ch;--bar-inset:var(--space-2);--pill-h:32px;--focus-ring:rgba(255,255,255,0.78);--topbar-h:53px;--bar-reserve:calc(var(--space-2) + var(--topbar-h));--z-base:0;--z-content:1;--z-float:20;--z-chrome:40;--glass-saturate:140%;--glass-saturate-lens:150%;--glass-lens-brightness:1.0;--glass-lens-blur-2:1px;--glass-lens-blur-3:1px;--glass-lens-bg-2:rgba(20,20,22,0.68);--glass-lens-bg-3:rgba(18,18,20,0.62);--glass-border:rgba(255,255,255,0.12);--glass-line:rgba(255,255,255,0.42);--glass-line-far:rgba(255,255,255,0.24);--glass-outline:rgba(0,0,0,0.45);--glass-highlight:rgba(255,255,255,0.20);--glass-highlight-soft:rgba(255,255,255,0.08);--glass-light:160deg;--glass-specular:none;--glass-blur-1:8px;--glass-bg-1:rgba(14,14,14,0.62);--glass-shadow-1:0 1px 0 rgba(255,255,255,0.04);--glass-blur-2:8px;--glass-bg-2:rgba(20,20,22,0.68);--glass-bg-tint:rgba(18,18,20,0.80);--glass-shadow-2:0 0 0 1px var(--glass-outline),0 16px 36px rgba(0,0,0,0.30),0 26px 56px rgba(0,0,0,0.22);--glass-blur-3:10px;--glass-bg-3:rgba(18,18,20,0.62);--glass-shadow-3:0 0 0 1px var(--glass-outline),0 12px 32px rgba(0,0,0,0.36),0 24px 56px rgba(0,0,0,0.24);--well-bg:rgba(255,255,255,0.045);--well-hover:rgba(255,255,255,0.08);--well-shadow:inset 0 1px 3px rgba(0,0,0,0.30);--well-inset:var(--space-2);--well-row:max(var(--space-1),calc(var(--radius-sm) - var(--well-inset)))}@supports (corner-shape:superellipse(1.8)){:root{--radius-xs:10px;--radius-sm:14px;--radius-md:20px;--radius-card:24px;--corner:superellipse(1.8)}*,*::before,*::after{corner-shape:var(--corner)}}@supports (transition-timing-function:linear(0,1)){:root{--ease-spring-snappy:linear(0,0.0365,0.1302,0.2595,0.406,0.5549,0.6953,0.8196,0.9235,1.0052,1.0649,1.1043,1.126,1.1332,1.1292,1.1173,1.1005,1.0811,1.0612,1.0423,1.0255,1.0114,1.0002,0.992,0.9865,0.9834,0.9823,0.9827,0.9842,0.9864,0.9889,0.9916,1);--ease-spring:linear(0,0.0258,0.0935,0.1897,0.3026,0.4227,0.5423,0.6556,0.7586,0.8486,0.9244,0.9856,1.0327,1.0668,1.0894,1.1021,1.1067,1.1049,1.0984,1.0886,1.0768,1.064,1.0512,1.0389,1.0277,1.0178,1.0094,1.0026,0.9973,0.9934,0.9908,0.9893,0.9886,0.9887,0.9893,0.9903,1);--ease-spring-page:linear(0,0.0169,0.0621,0.1278,0.2077,0.2958,0.3877,0.4795,0.5682,0.6516,0.7282,0.7969,0.8573,0.9092,0.9528,0.9884,1.0166,1.0382,1.0538,1.0643,1.0704,1.0729,1.0725,1.0698,1.0654,1.0599,1.0536,1.047,1.0402,1.0337,1.0274,1.0217,1.0164,1.0118,1.0078,1.0044,1)}}html{scrollbar-gutter:stable}*{box-sizing:border-box}html{margin:0;padding:0;scroll-padding-top:calc(var(--bar-reserve) + var(--space-3));background:var(--bg);color:var(--ink);min-height:100%}body{margin:0;padding:var(--bar-reserve) 0 0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);font-weight:400;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100%}a{color:var(--link);text-decoration:none}a:hover{color:var(--link-hover);text-decoration:underline}h1{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-0.04em;line-height:1.15;margin:var(--space-5) 0 var(--space-2)}h2{font-size:var(--fs-xl);font-weight:800;letter-spacing:-0.03em;line-height:1.25;margin:0 0 var(--space-3);text-wrap:balance}h3{font-size:var(--fs-lg);font-weight:700;letter-spacing:-0.02em;line-height:1.3;margin:0 0 var(--space-3);text-wrap:balance}h1{text-wrap:balance}p{margin:0 0 var(--space-4);text-wrap:pretty}.deck,.report-note{max-width:var(--measure-text)}.deck{color:var(--muted);margin:0 0 var(--space-2)}figure{margin:0 0 var(--space-4);background:transparent;border-radius:var(--radius-sm)}figure img,figure video,figure iframe{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm)}figure:is(video,iframe){aspect-ratio:16 / 9;height:auto}img[data-src]:not([src]){color:transparent}.wrap{width:min(var(--measure),calc(100% - 48px));margin:0 auto;padding:var(--space-5) 0 96px;position:relative;z-index:var(--z-content);background:transparent}.panel[hidden]{display:none !important}.wrap > .masthead ~ .panel{margin-top:var(--space-5)}.block{margin-top:var(--space-7)}.filters{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-5);margin:0 0 var(--space-4)}.filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}footer{margin-top:var(--space-8);padding-top:var(--space-4);font-family:var(--sans);font-size:var(--fs-sm);color:var(--dim);letter-spacing:0}.topbar{position:fixed;top:0;left:0;right:0;z-index:var(--z-chrome);pointer-events:none}.topbar::before{content:"";position:absolute;top:0;left:0;right:0;height:calc(var(--space-2) + var(--topbar-h) / 2);z-index:-1;pointer-events:none;background:none}.topbar-inner{pointer-events:auto}.topbar-inner{width:min(var(--measure),calc(100% - 48px));margin:var(--space-2) auto 0;padding:var(--bar-inset);height:var(--topbar-h);view-transition-name:dd-topbar;display:flex;align-items:center;gap:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-pill);background:rgba(0,0,0,0.65)}.tabs{display:flex;flex:1 1 auto;flex-wrap:nowrap;gap:0;margin:0;padding:0;align-self:stretch;min-width:0;overflow-x:auto;background:transparent;border:0}.tab{-webkit-tap-highlight-color:transparent;appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:1 1 0;min-height:var(--pill-h);background:transparent;color:var(--dim);border:0;border-radius:var(--radius-pill);padding:var(--space-2) var(--space-3);margin:0;cursor:pointer;font-family:var(--sans);font-size:var(--fs-base);font-weight:600;line-height:1.2;letter-spacing:-0.01em;text-align:center;transition:color var(--dur-fast) var(--ease),background-color var(--dur-base) var(--ease),transform var(--dur-fast) var(--ease)}.tabs.has-pill .tab{transition:color 300ms var(--ease-out) 90ms,transform var(--dur-fast) var(--ease)}.tabs.has-pill .tab:not([aria-selected="true"]):not([aria-current="page"]){transition-delay:0s}.tab-icon{flex:none;width:16px;height:16px;margin-right:var(--space-2);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.tab:hover{color:var(--ink);background:rgba(255,255,255,0.05)}.tab:active{transform:scale(0.98)}.tab[aria-selected="true"],.tab[aria-current="page"]{color:var(--ink);background:var(--accent-soft)}a.tab{text-decoration:none}a.tab:hover,a.tab:focus{text-decoration:none}.tab:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}.tab-badge{display:inline-block;margin-left:var(--space-2);padding:1px var(--space-2);border:1px solid var(--line);border-radius:var(--radius-pill);font-size:var(--fs-2xs);font-weight:600;letter-spacing:0;color:var(--ink);text-transform:none;vertical-align:1px;line-height:1.4}.tab-badge[hidden]{display:none}[data-liquid-group]{position:relative}.lq-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;visibility:hidden;transform-origin:0 50%;border-radius:var(--radius-pill);background:#18181c;-webkit-backdrop-filter:blur(2px) saturate(140%);backdrop-filter:blur(2px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 0 0 1px var(--glass-outline),0 4px 12px rgba(0,0,0,0.28)}.lq-pill.is-placed{visibility:visible}.filter-group.has-pill > .filter{position:relative;z-index:1}.filter-group.has-pill > .filter[aria-pressed="true"]{background:transparent;border-color:transparent}.filter-group.has-pill > .filter:active{transform:none}.tabs{position:relative;overflow:visible}.tab-pill{position:absolute;left:0;top:0;contain:layout style;z-index:0;pointer-events:none;visibility:hidden;transform-origin:0 50%;border-radius:var(--radius-pill);background:#18181c;-webkit-backdrop-filter:blur(2px) saturate(150%) brightness(1.08);backdrop-filter:blur(2px) saturate(150%) brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,0.26),inset 0 -8px 12px -10px rgba(0,0,0,0.42),inset 0 0 0 1px var(--glass-outline),0 6px 16px rgba(0,0,0,0.34)}.tab-pill.is-placed{visibility:visible}.tab-pill::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:rgba(255,255,255,0.10);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0.9}.tabs.has-pill .tab{z-index:1}.tabs.has-pill .tab:is([aria-selected="true"],[aria-current="page"]),.tabs.has-pill .tab:is([aria-selected="true"],[aria-current="page"]):hover{background:transparent}.tabs.has-pill .tab:active{transform:none}.chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}.chip{display:inline-block;padding:2px var(--space-3);border:1px solid var(--line);border-radius:var(--radius-pill);font-family:var(--sans);font-size:var(--fs-xs);font-weight:500;line-height:1.5;color:var(--dim)}.badge{display:inline-block;padding:1px var(--space-2);border:1px solid var(--line);border-radius:var(--radius-pill);font-size:var(--fs-2xs);font-weight:600;color:var(--dim)}.badge-new{color:var(--text);border-color:var(--border-hover);background:var(--accent-soft)}.filter{appearance:none;display:inline-flex;align-items:center;min-height:var(--pill-h);background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:var(--radius-pill);padding:0 var(--space-3);cursor:pointer;font-family:var(--sans);font-size:var(--fs-sm);font-weight:500;line-height:1.2;transition:color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background-color var(--dur-base) var(--ease),transform var(--dur-fast) var(--ease)}.filter:hover{color:var(--ink);border-color:var(--line-hover)}.filter:active{transform:scale(0.97)}.filter[aria-pressed="true"]{color:var(--text);border-color:transparent;background:var(--accent-soft)}.filter:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}.masthead{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-4) var(--space-4h);font-family:var(--sans)}.mast-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);font-size:var(--fs-sm);font-weight:600;line-height:1.35;letter-spacing:0;text-transform:none;color:var(--dim)}.mast-top{margin-bottom:var(--space-3)}.mast-stats{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-stats);background:var(--well-bg);box-shadow:var(--well-shadow)}.stat{min-width:96px}.stat-label{font-size:var(--fs-xs);font-weight:500;line-height:1.3;color:var(--dim);letter-spacing:0;text-transform:none}.stat-value{font-size:var(--fs-base);font-weight:700;line-height:1.35;margin-top:var(--space-1);color:var(--ink);letter-spacing:-0.02em}.stat-liked .stat-value{font-variant-numeric:tabular-nums}.month-heading{font-family:var(--sans);font-size:var(--fs-xl);font-weight:800;letter-spacing:-0.03em;color:var(--ink);text-transform:none;margin:var(--space-6) 0 var(--space-3)}.month-heading{font-size:var(--fs-sm);font-weight:600;letter-spacing:0;color:var(--dim)}.month-heading:first-child{margin-top:var(--space-2)}.report-card{display:block;margin:0 0 var(--space-3);padding:var(--space-4) var(--space-4h);border:1px solid rgba(255,255,255,0.20);border-radius:var(--radius-card);background:var(--card);color:inherit;text-decoration:none;transition:border-color var(--dur-base) var(--ease),transform var(--dur-spring) var(--ease-spring),box-shadow var(--dur-base) var(--ease)}a.report-card:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}a.report-card{color:inherit;text-decoration:none;border-bottom:none}a.report-card:hover{border-color:var(--line-hover);text-decoration:none;color:inherit}.report-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0 0 var(--space-2)}.report-date{font-size:var(--fs-sm);font-weight:500;color:var(--dim)}.report-card h3{font-size:var(--fs-lg);margin:0 0 var(--space-2)}.report-note{color:var(--muted);margin:0 0 var(--space-3);font-size:var(--fs-md)}.taught{margin:var(--space-5) 0 var(--space-2);padding:var(--space-4) var(--space-4h);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card)}.taught h2{font-family:var(--sans);font-size:var(--fs-sm);font-weight:600;letter-spacing:0;text-transform:none;color:var(--dim)}.taught ul{margin:var(--space-3) 0 0;padding:var(--well-inset);list-style:none;border-radius:var(--radius-taught-well);background:var(--well-bg);box-shadow:var(--well-shadow)}.taught li{padding:var(--space-3);border-radius:var(--radius-taught-row);color:var(--muted);transition:background-color var(--dur-base) var(--ease)}@media (hover:hover) and (pointer:fine){.taught li:hover{background:var(--well-hover)}}.taught li:focus-within{background:var(--well-hover)}article.piece{margin:var(--space-7) 0 0;padding:var(--space-4) 0 var(--space-2)}article.piece.lib-card,section.lib-card{--lib-inset:var(--space-4);--lib-inner:max(var(--radius-min),calc(var(--radius-card) - var(--lib-inset) - var(--border-w)));position:relative;margin:0 0 var(--space-4);padding:var(--lib-inset) var(--lib-inset) var(--space-4h);border:1px solid rgba(255,255,255,0.20);border-radius:var(--radius-card);background:var(--card);transition:border-color var(--dur-base) var(--ease),transform var(--dur-spring) var(--ease-spring),box-shadow var(--dur-base) var(--ease)}.lib-card:hover{border-color:var(--line-hover)}.lib-head{padding:var(--space-1) var(--space-1) 0}.lib-card h3{font-size:var(--fs-lg);line-height:1.3;margin:0 0 var(--space-2)}.lib-card .heart-row{margin:0 0 var(--space-4)}.lib-card figure{margin:0 0 var(--space-4);border-radius:var(--lib-inner)}.lib-card figure:is(img,video,iframe){border-radius:var(--lib-inner)}.block > h2 + .lib-card{margin-top:var(--space-3)}.block > h2{margin-bottom:var(--space-3)}#library-list > .lib-card:first-child{margin-top:var(--space-4)}.heart-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin:0 0 var(--space-4)}.code{font-family:var(--mono);font-size:var(--fs-xs);color:var(--dim);letter-spacing:0.02em}.masthead{background:var(--glass-specular),var(--glass-bg-1);border-color:var(--glass-border);-webkit-backdrop-filter:blur(var(--glass-blur-1)) saturate(var(--glass-saturate));backdrop-filter:blur(var(--glass-blur-1)) saturate(var(--glass-saturate));box-shadow:inset 0 1px 0 var(--glass-highlight-soft),var(--glass-shadow-1)}.report-card,.lib-card,.taught{--lens-blur:var(--glass-lens-blur-2);position:relative;background:var(--glass-specular),var(--glass-bg-2);border-color:var(--glass-border);-webkit-backdrop-filter:blur(var(--glass-blur-2)) saturate(var(--glass-saturate));backdrop-filter:blur(var(--glass-blur-2)) saturate(var(--glass-saturate));box-shadow:inset 0 1px 0 var(--glass-highlight),var(--glass-shadow-2)}.topbar-inner{--lens-blur:var(--glass-lens-blur-3);position:relative;background:transparent;border-color:var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-highlight),var(--glass-shadow-3)}.topbar-inner::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--glass-specular),var(--glass-bg-3);-webkit-backdrop-filter:blur(var(--glass-blur-3)) saturate(var(--glass-saturate));backdrop-filter:blur(var(--glass-blur-3)) saturate(var(--glass-saturate))}.report-card::after,.lib-card::after,.taught::after,.topbar-inner::after{content:"";position:absolute;inset:-1px;padding:1px;border-radius:inherit;pointer-events:none;background:rgba(255,255,255,0.10);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0.85;transition:opacity var(--dur-base) var(--ease)}a.report-card:hover::after{opacity:1}.lib-card{background:var(--glass-specular),var(--glass-bg-tint);border-color:var(--glass-border);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--glass-highlight-soft),0 1px 2px rgba(0,0,0,0.45)}.lib-card::after{display:none}.lib-card:hover{border-color:var(--border-hover)}@media (pointer:coarse),(max-width:640px){:root{--glass-blur-1:6px;--glass-blur-2:8px;--glass-blur-3:10px;--glass-bg-1:rgba(14,14,14,0.72);--glass-bg-2:rgba(20,20,22,0.72);--glass-bg-3:rgba(18,18,20,0.66)}}@media (prefers-reduced-motion:reduce){:root{--glass-blur-1:6px;--glass-blur-2:8px;--glass-blur-3:8px;--glass-saturate:120%}}@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.masthead,.report-card,.lib-card,.taught,.topbar-inner{background:var(--card);box-shadow:none}.report-card::after,.lib-card::after,.taught::after,.topbar-inner::after{display:none}.topbar-inner::before{display:none}.tab-pill,.lq-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--accent-soft);box-shadow:none}.tab-pill::after{display:none}}@media (prefers-reduced-transparency:reduce){.masthead,.report-card,.lib-card,.taught,.topbar-inner{background:var(--card);border-color:var(--line);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.report-card::after,.lib-card::after,.taught::after,.topbar-inner::after{display:none}.topbar-inner::before{display:none}.tab-pill,.lq-pill{background:var(--accent-soft);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.tab-pill::after{display:none}}.wrap > .masthead{--i:0}.wrap > h1{--i:1}.wrap > .deck{--i:2}.wrap > .taught{--i:3}.wrap > .block:nth-of-type(1){--i:3}.wrap > .block:nth-of-type(2){--i:4}.wrap > .block:nth-of-type(n+3){--i:5}.wrap > .block > .piece:nth-of-type(1){--i:1}.wrap > .block > .piece:nth-of-type(2){--i:2}.wrap > .block > .piece:nth-of-type(3){--i:3}.wrap > .block > .piece:nth-of-type(4){--i:4}.wrap > .block > .piece:nth-of-type(n+5){--i:5}@media (hover:hover) and (pointer:fine){a.report-card:hover{transform:translateY(-3px) scale(1.004);border-color:var(--line-hover)}.lib-card:hover{transform:translateY(-2px)}}a.report-card:active{transform:translateY(0) scale(0.986,0.978);transition-duration:var(--dur-press)}body:has(.wrap.is-tab-exit-wrap) > #panel-review{position:relative;z-index:2}html.dd-bf .wrap >:is(.masthead,h1,.deck,.taught,.block,.creators,.feedback),html.dd-bf .wrap > .block >:is(h2,.piece,.lib-card,.link-list),html.dd-bf .panel.is-entering > *,html.dd-bf .panel.is-entering:is(.report-card,.liked-card,.lib-card,.empty-state,.month-heading,.volume-heading,#library-list > .piece){animation:none}@media (prefers-reduced-motion:reduce){a.report-card:hover,a.report-card:active,.lib-card:hover{transform:none}.tabs.has-pill .tab{transition:none}.tab:active,.filter:active{transform:none}}[hidden]{display:none}.panel[hidden],.tab-badge[hidden]{display:none !important}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.block > h2{margin-bottom:var(--space-1)}@media (max-width:640px){.wrap{width:calc(100% - 32px);padding-top:var(--space-4h)}.topbar-inner{width:calc(100% - 32px);gap:var(--space-1)}.tab{font-size:var(--fs-md);padding:var(--space-2) 2px;white-space:nowrap}.tab-badge{margin-left:var(--space-1);padding:0 var(--space-1)}h1{font-size:24px}.mast-stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}.stat{min-width:0}}@media (max-width:430px){.tab-badge{display:none}.tab-icon{margin-right:6px}}@media (pointer:coarse){:root{--pill-h:44px;--bar-inset:var(--space-1);--topbar-h:54px}.filter{min-height:var(--pill-h)}}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.dd-fb-owner .tuned-note{display:none}@supports (anchor-name:--dd-a){.tabs,.filter-group{anchor-scope:--dd-glide}.dd-glide{position:absolute;left:0;top:0;z-index:0;pointer-events:none;position-anchor:--dd-glide;top:anchor(top);left:anchor(left);width:anchor-size(width);height:anchor-size(height);border-radius:var(--radius-pill);background:rgba(255,255,255,0.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.10);opacity:0;transition:top 320ms var(--ease-out),left 320ms var(--ease-out),width 320ms var(--ease-out),height 320ms var(--ease-out),opacity 140ms var(--ease-out)}.tabs.has-glide > .tab:hover,.filter-group.has-glide > .filter:hover{anchor-name:--dd-glide}.tabs.has-glide > .tab:focus-visible,.filter-group.has-glide > .filter:focus-visible{anchor-name:--dd-glide}.tabs.has-glide > .tab:hover,.filter-group.has-glide > .filter:hover{background-color:transparent}.filter-group.has-glide > .filter{position:relative;z-index:1}}html:not(.dd-no-owner) .swipe-launch-row{display:flex}:root{--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}body{line-height:1.55;font-variant-numeric:tabular-nums}h1{font-size:32px;font-weight:600;letter-spacing:-0.025em;line-height:1.14}h2{font-size:21px;font-weight:600;letter-spacing:-0.025em;line-height:1.25}h3,.lib-card h3,.report-card h3{font-size:18px;font-weight:570;letter-spacing:-0.018em;line-height:1.3}.month-heading{font-weight:600;letter-spacing:-0.025em}.taught h2{font-size:var(--fs-sm);font-weight:600;letter-spacing:0}.deck,.report-note,.taught li{line-height:1.55}.stat-value{font-family:var(--mono);font-size:14px;font-weight:560;letter-spacing:-0.015em;font-variant-numeric:tabular-nums}.mast-top span:last-child,.report-date{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}.code{font-family:var(--mono);font-variant-numeric:tabular-nums}.tab-label{font-weight:520}@media (max-width:640px){h1{font-size:30px}.mast-stats .stat{container-type:inline-size}.mast-stats .stat-value{font-size:clamp(11px,9.4cqi,14px)}}.dd-ico{flex:none;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.15em}.filter-icon{width:13px;height:13px;margin-right:6px;opacity:0.7;vertical-align:-0.14em;transition:opacity var(--dur-base) var(--ease)}.filter[aria-pressed="true"] .filter-icon,.filter:hover .filter-icon{opacity:1}html.dd-no-owner .tab-review{display:none}body{font-size-adjust:0.54}.code,.stat-value{font-size-adjust:0.54}.lq-pill,.tab-pill{background:rgba(255,255,255,0.08);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),inset 0 0 0 1px rgba(255,255,255,0.09)}.masthead{background:rgba(18,18,22,0.58)}.report-card,.taught{background:rgba(18,18,22,0.64);box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 0 0 1px rgba(255,255,255,0.04)}.topbar-inner{box-shadow:inset 0 1px 0 rgba(255,255,255,0.12)}.topbar-inner::before{background:rgba(18,18,22,0.62)}html,body{overflow-x:clip}*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.14) transparent}*::-webkit-scrollbar{width:6px;height:6px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.14);border-radius:999px}*::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.26)}*::-webkit-scrollbar-button{display:none;width:0;height:0}*::-webkit-scrollbar-corner{background:transparent}.tabs,.filter-group{scrollbar-width:none;-ms-overflow-style:none}.tabs::-webkit-scrollbar,.filter-group::-webkit-scrollbar{display:none}@media (prefers-color-scheme:light){*{scrollbar-color:rgba(0,0,0,0.16) transparent}*::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.16)}*::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,0.28)}}#rv-filters-label > span + span{color:var(--dim);font-weight:450}.stat-split{min-width:0}.split-cols{display:flex;flex-wrap:wrap;gap:2px 16px}.split-col{display:flex;flex-direction:column;min-width:0}.split-col .stat-value{font-variant-numeric:tabular-nums}@media (max-width:640px){.mast-stats .stat-split{grid-column:1 / -1}.split-cols{gap:2px 14px;justify-content:space-between}}.panel[hidden]{display:none !important}.tab,.filter,.tabs a,.tabs button,.filter-group button{-webkit-tap-highlight-color:transparent}#rv-loading.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}html:not(.dd-no-owner) #panel-review:has(#rv-loading:not([hidden])) #rv-app{display:flex;pointer-events:none}html:not(.dd-no-owner) #panel-review:has(#rv-loading:not([hidden])) #rv-skeleton{display:block;visibility:visible;position:absolute;inset:0;border:1px solid rgba(255,255,255,0.24);border-radius:var(--radius-card);background:rgba(15,15,18,0.94);box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 18px 40px -22px rgba(0,0,0,0.8);overflow:hidden;transform-origin:50% 100%;z-index:20}html.dd-bf #panel-review.is-entering #rv-skeleton{animation:none}.report-card,.lib-card,.piece{content-visibility:auto;contain-intrinsic-size:auto 180px}:root{--dur-exit:140ms;--ease-exit:cubic-bezier(0.4,0,1,1);--shadow-card:inset 0 1px 0 rgba(255,255,255,0.08),0 1px 2px rgba(0,0,0,0.65),0 8px 22px -4px rgba(0,0,0,0.52),0 24px 48px -12px rgba(0,0,0,0.44);--shadow-card-hover:inset 0 1px 0 rgba(255,255,255,0.14),0 2px 4px rgba(0,0,0,0.72),0 12px 28px -4px rgba(0,0,0,0.60),0 28px 56px -12px rgba(0,0,0,0.50);--shadow-bar:inset 0 1px 0 rgba(255,255,255,0.12),0 1px 3px rgba(0,0,0,0.65),0 10px 26px -4px rgba(0,0,0,0.55),0 24px 52px -12px rgba(0,0,0,0.45)}h1,h2,h3,.report-card h2,.report-card h3,.piece h3,.lib-card h3,.month-heading{text-wrap:balance}p,.deck,.report-card p,.piece p,.lib-card p,.taught li{text-wrap:pretty}.mast-top,.badge,.chip{font-variant-numeric:tabular-nums}.topbar-inner{box-shadow:var(--shadow-bar)}.masthead,.report-card,.lib-card,.piece,.taught{box-shadow:var(--shadow-card);transition:border-color var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out),background-color var(--dur-base) var(--ease-out),transform var(--dur-spring-snappy) var(--ease-spring-snappy)}@media (hover:hover){.report-card:hover,.lib-card:hover{box-shadow:var(--shadow-card-hover);border-color:rgba(255,255,255,0.16)}}[data-popover]{transform-origin:top center}[data-busy="true"]{pointer-events:none}[data-busy="true"] > *{visibility:hidden}[data-busy="true"]::after{content:"";position:absolute;inset:0;margin:auto;width:6px;height:6px;border-radius:999px;background:currentColor;opacity:0.7;animation:dd-pulse 900ms var(--ease-out) infinite}.report-card .chips{gap:6px}.report-card .chip{border-color:rgba(255,255,255,0.06);background:rgba(255,255,255,0.03);color:var(--text-dim);font-size:11.5px;padding:3px 9px}@media (max-width:640px){.filters{gap:8px}}@media (prefers-reduced-motion:reduce){[data-busy="true"]::after{animation:none}}.swipe-launch-row{display:none;margin:var(--space-4) 0 0}.heart-row .save-msg{display:none!important}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{display:none!important}</style>
+</head>
+<body>
+  <script>(function(){try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var SEL=".masthead,.deck,.taught,.block,.creators,.feedback,.report-card,.liked-card,.lib-card,.piece,.filter,.sw-card,.rv-controls,.rv-gate,.month-heading,.volume-heading,.empty-state,.toolbar,.summary,.show-status,h1";function jitter(el){if(!el||el.nodeType!==1||el.__ddJ)return;if(!el.matches||!el.matches(SEL))return;el.__ddJ=1;var d=Math.round(Math.random()*150);var y=(9+Math.random()*11).toFixed(1);var x=((Math.random()*2-1)*7).toFixed(1);var s=(0.968+Math.random()*0.022).toFixed(3);var r=((Math.random()*2-1)*0.7).toFixed(2);el.style.setProperty("--dd-jd",d+"ms");el.style.setProperty("--dd-jy",y+"px");el.style.setProperty("--dd-jx",x+"px");el.style.setProperty("--dd-js",s);el.style.setProperty("--dd-jr",r+"deg");}function scan(n){if(!n||n.nodeType!==1)return;jitter(n);if(n.querySelectorAll)n.querySelectorAll(SEL).forEach(jitter);}var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="attributes")scan(m.target);for(var j=0;j<m.addedNodes.length;j++)scan(m.addedNodes[j]);}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});document.addEventListener("DOMContentLoaded",function(){scan(document.body);});}catch(e){}})();</script>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
+          <span class="tab-label">Reports</span>
+          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
+        </a>
+        <a class="tab" href="/#library" data-tab="library">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Library</span>
+        </a>
+        <a class="tab" href="/#liked" data-tab="liked">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
+          <span class="tab-label">Liked</span>
+        </a>
+        <a class="tab tab-review" href="/#review" data-tab="review">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="7.5" y="3.5" width="12" height="15" rx="3" transform="rotate(8 13.5 11)"/><rect x="4" y="5.5" width="12" height="15" rx="3"/></svg>
+          <span class="tab-label">Review</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <script>try{var t=JSON.parse(localStorage.getItem("dd-tabs")||"null");if(t&&t.badge){var b=document.querySelector('[data-tab-badge="reports"]');if(b)b.hidden=false;}}catch(e){}</script>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Daily</span>
+        <span>2 Jan 2027</span>
+      </div>
+      <div class="mast-stats">
+        <div class="stat"><div class="stat-label">Window</div><div class="stat-value">1 Jan 2027</div></div>
+        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">10</div></div>
+        <div class="stat stat-split"><div class="split-cols"><span class="split-col"><span class="stat-label">Insight</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Web</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Mobile</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Graphics</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Design</span><span class="stat-value">2</span></span></div></div>
+        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 10</div></div>
+      </div>
+    </header>
+
+    <h1>Keep the letters two button labels share</h1>
+    <p class="deck">Ten pieces from 1 Jan. Two lessons open the edition: button labels that keep their shared letters, and a press that scales only the background. Then a metro card that marks the right door, agent progress that folds away, a world clock of miniature cities, a message scheduled by raising the sun, shoreline foam, an interactive New Year&#x27;s building, a coffee shop identity and a staggered portfolio.</p>
+
+    <section class="taught" id="taught">
+      <h2>From the hearts</h2>
+      <ul>
+        <li>Lessons on keeping layouts steady and labels readable drew hearts, including a button that holds its width and screens that align with one another.</li>
+        <li>Controls that do a real job by hand, such as dragging a receipt onto a charge, landed alongside small worlds you can play in.</li>
+      </ul>
+    </section>
+
+    <section id="insight" class="block">
+      <h2>Insight</h2>
+      <article id="d0102-i1" class="piece lib-card" data-code="D0102-I1">
+        <header class="lib-head">
+        <h3>Keep the letters two button labels share</h3>
+        <div class="heart-row">
+          <span class="code">D0102-I1</span>
+          <button type="button" class="heart" data-code="D0102-I1" aria-pressed="false" aria-label="Heart D0102-I1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-i1-shared-letter-button.webp" alt="A pill-shaped button changes from grey Continue to pale green Confirm and then green Confirmed, before returning to Continue." width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @aaapinen (Artemi Vaarakallio)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@aaapinen</span><span class="prop-name">(Artemi Vaarakallio)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 47 likes · 27 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="47 likes" aria-label="47 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">47</span></span><span class="prop-stat" title="27 bookmarks" aria-label="27 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">27</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> When a button moves between related labels, keep the letters they share so people can see exactly what changed.</p>
+          <p>Artemi Vaarakallio compares button labels by the letters they have in common. His example moves from Continue to Confirm to Confirmed, changing from grey to pale green and then bright green.</p>
+          <p>Instead of replacing the whole word, the button keeps the shared letters, making the part that changed easier to notice.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="/effects/shared-letter-label.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/aaapinen/status/2138983584144724436" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-i1-shared-letter-button.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Keep the letters two button labels share</span><span class="link-meta">x.com · @aaapinen · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0102-i2" class="piece lib-card" data-code="D0102-I2">
+        <header class="lib-head">
+        <h3>Press the button background, not its label</h3>
+        <div class="heart-row">
+          <span class="code">D0102-I2</span>
+          <button type="button" class="heart" data-code="D0102-I2" aria-pressed="false" aria-label="Heart D0102-I2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-i2-button-background-press.webp" alt="Two Save changes buttons side by side, labelled Whole button scales and Background only scales, shown at slow and normal speed." width="640" height="400" style="aspect-ratio: 640 / 400;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @karansuthardev (Karan Suthar)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@karansuthardev</span><span class="prop-name">(Karan Suthar)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 58 likes · 54 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="58 likes" aria-label="58 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">58</span></span><span class="prop-stat" title="54 bookmarks" aria-label="54 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">54</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Scale only a button’s background when it is pressed, so the label remains steady and sharp.</p>
+          <p>Karan Suthar places two identical Save changes buttons side by side. On the left, clicking shrinks the entire button; on the right, only the dark background behind the label shrinks.</p>
+          <p>The comparison plays slowly and then at normal speed, showing how the press can still feel tactile while the text stays sharp.</p>
+        </div>
+        <footer class="lib-foot">
+        <p class="piece-actions"><a class="pill-link" href="/effects/button-background-press.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/karansuthardev/status/2138994903904403743" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-i2-button-background-press.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Press the button background, not its label</span><span class="link-meta">x.com · @karansuthardev · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="web" class="block">
+      <h2>Web &amp; Front-End</h2>
+      <article id="d0102-w1" class="piece lib-card" data-code="D0102-W1">
+        <header class="lib-head">
+        <h3>A metro train that shows which door to take</h3>
+        <div class="heart-row">
+          <span class="code">D0102-W1</span>
+          <button type="button" class="heart" data-code="D0102-W1" aria-pressed="false" aria-label="Heart D0102-W1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-w1-metro-exit-door.webp" alt="A grey metro train on a card. Pulling down a handle reveals Exit A and Lift B, and orange lines connect the platform exits to highlighted train doors." width="640" height="640" style="aspect-ratio: 640 / 640;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @peterdev934 (peter)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@peterdev934</span><span class="prop-name">(peter)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 383 likes · 173 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="383 likes" aria-label="383 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">383</span></span><span class="prop-stat" title="173 bookmarks" aria-label="173 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">173</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Peter’s transit card for a trip from Park St to Museum hides the station layout behind a handle marked Pull for exits. Pulling it reveals a stair exit and a lift drawn beneath the train.</p>
+          <p>Selecting an exit marks a car and door on the train and draws a route down to the platform. The header also shows how far the walk is.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/peterdev934/status/2138885432712863909" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-w1-metro-exit-door.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A metro train that shows which door to take</span><span class="link-meta">x.com · @peterdev934 · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0102-w2" class="piece lib-card" data-code="D0102-W2">
+        <header class="lib-head">
+        <h3>Agent progress that folds away when the work is done</h3>
+        <div class="heart-row">
+          <span class="code">D0102-W2</span>
+          <button type="button" class="heart" data-code="D0102-W2" aria-pressed="false" aria-label="Heart D0102-W2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-w2-agent-run-controls.webp" alt="A chat shows a list of agent tasks with Pause and Stop buttons. After completion, the list collapses into a Done bar beneath the reply." width="640" height="480" style="aspect-ratio: 640 / 480;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @HeyAnantJ (Anant Jain)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@HeyAnantJ</span><span class="prop-name">(Anant Jain)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 107 likes · 90 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="107 likes" aria-label="107 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">107</span></span><span class="prop-stat" title="90 bookmarks" aria-label="90 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">90</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Anant Jain shows an agent carrying out a request to add dark mode to settings. Each task appears in a single list with its own icon and elapsed time, while Pause and Stop sit at the bottom.</p>
+          <p>When the agent finishes, the detailed list collapses into a small Done summary, leaving the conversation short.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/HeyAnantJ/status/2138979478261186612" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-w2-agent-run-controls.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Agent progress that folds away when the work is done</span><span class="link-meta">x.com · @HeyAnantJ · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="mobile" class="block">
+      <h2>Mobile &amp; Native</h2>
+      <article id="d0102-m1" class="piece lib-card" data-code="D0102-M1">
+        <header class="lib-head">
+        <h3>A world clock made of miniature cities</h3>
+        <div class="heart-row">
+          <span class="code">D0102-M1</span>
+          <button type="button" class="heart" data-code="D0102-M1" aria-pressed="false" aria-label="Heart D0102-M1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-m1-architectural-world-clock.webp" alt="A phone world clock switches between New York, Paris and Tokyo, each shown as a miniature city with light changing from day to night above a clock ruler." width="480" height="600" style="aspect-ratio: 480 / 600;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @leppppp1 (Jacob ZhaZha)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@leppppp1</span><span class="prop-name">(Jacob ZhaZha)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 9 likes · 9 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="9 likes" aria-label="9 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">9</span></span><span class="prop-stat" title="9 bookmarks" aria-label="9 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">9</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Jacob ZhaZha builds a world clock from white architectural models of New York, Paris and Tokyo. Tapping a city jumps to its skyline and changes the large name behind it.</p>
+          <p>A translucent ruler along the bottom scrubs through a full day, and the city moves from pale daylight through sunset to a blue night.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/leppppp1/status/2138976029989302279" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-m1-architectural-world-clock.webp" width="480" height="600" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A world clock made of miniature cities</span><span class="link-meta">x.com · @leppppp1 · 1 Jan</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://design.zhazhalab.com" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/7ff07649d58d.webp" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>ZhaZha Lab · Design</span><span class="link-meta">design.zhazhalab.com</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0102-m2" class="piece lib-card" data-code="D0102-M2">
+        <header class="lib-head">
+        <h3>Schedule a message by raising the sun</h3>
+        <div class="heart-row">
+          <span class="code">D0102-M2</span>
+          <button type="button" class="heart" data-code="D0102-M2" aria-pressed="false" aria-label="Heart D0102-M2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-m2-schedule-by-sunrise.webp" alt="A dark phone chat opens a scheduling view where a sun is lifted above a dotted hillside, then returns to the chat with a scheduled message." width="480" height="600" style="aspect-ratio: 480 / 600;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @peterdev934 (peter)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@peterdev934</span><span class="prop-name">(peter)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 25 likes · 6 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="25 likes" aria-label="25 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">25</span></span><span class="prop-stat" title="6 bookmarks" aria-label="6 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">6</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Peter places a small indicator beneath an unsent message showing that it is still the middle of the night for the recipient. Dragging the schedule control upward opens the recipient’s sky, with a dotted hillside and a small sun.</p>
+          <p>Raising the sun sets the delivery time, and the screen translates that choice into the sender’s time. The chat then holds the message as a scheduled bubble showing both times.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/peterdev934/status/2138885435107557816" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-m2-schedule-by-sunrise.webp" width="480" height="600" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Schedule a message by raising the sun</span><span class="link-meta">x.com · @peterdev934 · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="graphics" class="block">
+      <h2>Web Graphics</h2>
+      <article id="d0102-g1" class="piece lib-card" data-code="D0102-G1">
+        <header class="lib-head">
+        <h3>Shoreline foam from the depth beneath the water</h3>
+        <div class="heart-row">
+          <span class="code">D0102-G1</span>
+          <button type="button" class="heart" data-code="D0102-G1" aria-pressed="false" aria-label="Heart D0102-G1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-g1-shoreline-depth-foam.webp" alt="A shader card compares flat blue water with turquoise water ringed by white foam around small islands and a sheep, followed by three steps and a shader snippet." width="540" height="720" style="aspect-ratio: 540 / 720;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @Kong_Hank (KyLove)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@Kong_Hank</span><span class="prop-name">(KyLove)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 82 likes · 125 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="82 likes" aria-label="82 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">82</span></span><span class="prop-stat" title="125 bookmarks" aria-label="125 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">125</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p class="takeaway"><span class="takeaway-label">What you learn</span> Use the difference between water depth and the scene beneath it to place foam around shores, and break up that edge with moving noise.</p>
+          <p>KyLove turns a set of ten stylized water and foam techniques into animated shader cards. The first places a flat blue pool beside turquoise water whose white foam follows the edges of every little island.</p>
+          <p>Below the comparison are three steps and a short shader snippet: measure the depth behind the water surface, use scrolling noise to break up the shallow edge, and tint shallow and deep water differently.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/Kong_Hank/status/2139054288060231846" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-g1-shoreline-depth-foam.webp" width="540" height="720" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Shoreline foam from the depth beneath the water</span><span class="link-meta">x.com · @Kong_Hank · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0102-g2" class="piece lib-card" data-code="D0102-G2">
+        <header class="lib-head">
+        <h3>Promise!: wake a whole building for the new year <span class="nd-tag">New direction</span></h3>
+        <div class="heart-row">
+          <span class="code">D0102-G2</span>
+          <button type="button" class="heart" data-code="D0102-G2" aria-pressed="false" aria-label="Heart D0102-G2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-g2-promise-new-year.webp" alt="A purple living room fills with party lights, confetti, a pink donut and costumed characters, then pulls back to reveal a cutaway apartment building." width="640" height="360" style="aspect-ratio: 640 / 360;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @threejs (Three.js)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@threejs</span><span class="prop-name">(Three.js)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 32 likes · 15 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="32 likes" aria-label="32 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">32</span></span><span class="prop-stat" title="15 bookmarks" aria-label="15 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">15</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Promise!, shared by Three.js, is an interactive New Year’s scene. A quiet purple living room turns into a party with confetti, a disco ball and characters in party hats.</p>
+          <p>The view then widens to a cutaway building full of colourful rooms. Its description explains the game: six friends failed to stay up until midnight, and handing each one what they gave up wakes the whole building.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2138804981058965840" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-g2-promise-new-year.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Promise!: wake a whole building for the new year</span><span class="link-meta">x.com · @threejs · 1 Jan</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://lab.bramich.studio/promise" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/3f83fc429704.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Promise! interactive scene</span><span class="link-meta">lab.bramich.studio</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="design" class="block">
+      <h2>Design beyond code</h2>
+      <article id="d0102-b1" class="piece lib-card" data-code="D0102-B1">
+        <header class="lib-head">
+        <h3>Seven Grounds: a coffee cup built from an arch</h3>
+        <div class="heart-row">
+          <span class="code">D0102-B1</span>
+          <button type="button" class="heart" data-code="D0102-B1" aria-pressed="false" aria-label="Heart D0102-B1">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-b1-seven-grounds.webp" alt="A logo of pale stone-like segments forms a coffee cup for Seven Grounds, then appears on a brick-arch storefront, a hanging sign, a tote bag and business cards." width="640" height="480" style="aspect-ratio: 640 / 480;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: @mo2modesign (MO MO)"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">@mo2modesign</span><span class="prop-name">(MO MO)</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 0 likes · 0 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="0 likes" aria-label="0 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">0</span></span><span class="prop-stat" title="0 bookmarks" aria-label="0 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">0</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>MO MO designed Seven Grounds, a coffee shop under a railway arch. The mark turns the arch’s segments into the bowl of a coffee cup, with one red segment at the bottom and a curl of steam above.</p>
+          <p>The same charcoal, cream and red system carries across the storefront, a hanging sign, a tote bag and business cards.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/mo2modesign/status/2138986683748282682" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-b1-seven-grounds.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Seven Grounds: a coffee cup built from an arch</span><span class="link-meta">x.com · @mo2modesign · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+      <article id="d0102-b2" class="piece lib-card" data-code="D0102-B2">
+        <header class="lib-head">
+        <h3>Arian Atmar’s portfolio staggers its work across the page</h3>
+        <div class="heart-row">
+          <span class="code">D0102-B2</span>
+          <button type="button" class="heart" data-code="D0102-B2" aria-pressed="false" aria-label="Heart D0102-B2">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+            <span class="heart-label">Heart</span>
+          </button>
+          <span class="save-msg" hidden></span>
+        </div>
+        </header>
+        <figure>
+          <img data-src="/reports/media/d0102-b2-arian-atmar-portfolio.webp" alt="A white portfolio opens with staggered project cards above the large split name Arian Atmar, moves through project pages, and ends on a column-based gallery." width="640" height="464" style="aspect-ratio: 640 / 464;" loading="lazy" decoding="async">
+          <figcaption>Silent loop; full post on X</figcaption>
+        </figure>
+        <div class="lib-body">
+          <dl class="props props-icons">
+            <div class="prop prop-author" title="Author: Arian Atmar &amp; Oleksii Zvaholskyi, via @cssdesignawards"><dt class="sr-only">Author</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.7 7-5.7s6.3 2.1 7 5.7"/></svg><span class="prop-val">Arian Atmar &amp; Oleksii Zvaholskyi, via @cssdesignawards</span></dd></div>
+            <div class="prop prop-date" title="Posted 1 Jan 2027"><dt class="sr-only">Date</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.75" y="5" width="16.5" height="15.25" rx="2.6"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></svg><span class="prop-val">1 Jan 2027</span></dd></div>
+            <div class="prop prop-engagement" title="Engagement: 24 likes · 24 bookmarks"><dt class="sr-only">Engagement</dt><dd><span class="prop-stat" title="24 likes" aria-label="24 likes" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg><span aria-hidden="true">24</span></span><span class="prop-stat" title="24 bookmarks" aria-label="24 bookmarks" role="img"><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5a1 1 0 0 1 1 1v15.5l-6.25-4.1-6.25 4.1V4.75a1 1 0 0 1 1-1z"/></svg><span aria-hidden="true">24</span></span></dd></div>
+            <div class="prop prop-format" title="Format: Video"><dt class="sr-only">Format</dt><dd><svg class="dd-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.8"/><path d="M10.25 9.1v5.8l4.9-2.9z"/></svg><span class="prop-val">Video</span></dd></div>
+          </dl>
+          <p>Arian Atmar and Oleksii Zvaholskyi made a portfolio whose opening row of project cards hangs at different heights above the designer’s name, split between the two sides of the page.</p>
+          <p>Project pages use dark full-width images and generous white space, while the All works page gathers thumbnails into a narrow set of columns surrounded by short captions.</p>
+        </div>
+        <footer class="lib-foot">
+          <ul class="link-list">
+            <li class="has-thumb"><a class="lp" href="https://x.com/cssdesignawards/status/2138908105002102899" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-b2-arian-atmar-portfolio.webp" width="640" height="464" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Arian Atmar’s portfolio staggers its work across the page</span><span class="link-meta">x.com · @cssdesignawards · 1 Jan</span></span></a></li>
+          </ul>
+        </footer>
+      </article>
+    </section>
+
+    <section id="creators" class="block lib-card creators">
+      <h2>Creators today</h2>
+      <ul class="link-list">
+        <li><a href="https://x.com/aaapinen" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@aaapinen</a></li>
+        <li><a href="https://x.com/karansuthardev" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@karansuthardev</a></li>
+        <li><a href="https://x.com/peterdev934" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@peterdev934</a></li>
+        <li><a href="https://x.com/HeyAnantJ" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@HeyAnantJ</a></li>
+        <li><a href="https://x.com/leppppp1" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@leppppp1</a></li>
+        <li><a href="https://x.com/Kong_Hank" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@Kong_Hank</a></li>
+        <li><a href="https://x.com/threejs" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@threejs</a></li>
+        <li><a href="https://x.com/mo2modesign" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@mo2modesign</a></li>
+        <li><a href="https://x.com/cssdesignawards" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>@cssdesignawards</a></li>
+      </ul>
+    </section>
+
+    <footer></footer>
+  </div>
+</body>
+</html>
