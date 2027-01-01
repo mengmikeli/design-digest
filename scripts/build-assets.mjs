@@ -144,5 +144,8 @@ body{margin:0;min-height:100vh;background:#0a0a0a;color:#fff}
 [hidden]{display:none!important}
 html.dd-no-owner .tab-review{display:none!important}
 `.trim() + '\n';
-fs.writeFileSync(path.join(PUB, 'critical.css'), criticalRaw, 'utf8');
+// v67: critical.css holds the full first-paint CSS; only seed it when missing or still the minimal v64 block.
+const critPath = path.join(PUB, 'critical.css');
+const critExisting = fs.existsSync(critPath) ? fs.readFileSync(critPath, 'utf8') : '';
+if (!critExisting.includes('.sr-only')) fs.writeFileSync(critPath, criticalRaw, 'utf8');
 console.log(`critical.css: ${(criticalRaw.length/1024).toFixed(1)}KB`);
