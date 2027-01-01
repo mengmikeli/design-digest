@@ -83,7 +83,7 @@
 
   async function loadLikes() {
     const [likesRes, adoptRes] = await Promise.all([
-      fetch("/api/likes", { cache: "no-store" }),
+      fetch("/api/likes"),
       fetch("/api/adoptions", { cache: "no-store" }).catch(function () { return null; })
     ]);
     if (!likesRes.ok) throw new Error("load failed");
@@ -201,7 +201,7 @@
   render();
   loadLikes().catch(function () {});
 
-  /* v37: shared state API for the swipe review deck (swipe.js). Same save paths as the heart buttons,
+  /* v37: shared state API for the swipe review deck (swipe.min.js). Same save paths as the heart buttons,
      so the report page and the deck always agree. Each returns a promise of success. */
   function ownerNow() {
     return !(window.DDOwner && typeof window.DDOwner.isOwner === "function") || window.DDOwner.isOwner();
@@ -289,7 +289,7 @@
     const s = document.createElement("script");
     const me = document.querySelector('script[src*="/report.js"]');
     const v = me && (me.getAttribute("src").match(/\?v=\d+/) || [""])[0];
-    s.src = "/swipe.js" + (v || "");
+    s.src = "/swipe.min.js" + (v || "");
     s.defer = true;
     document.head.appendChild(s);
   })();

@@ -64,31 +64,98 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 63  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 64  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+
+CRIT_CSS_PATH = PUBLIC / "critical.css"
+THUMBS_DIR = PUBLIC / "reports" / "media" / "thumbs"
+
+OWNER_BOOT_SNIPPET = '<script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>'
 
 ASSETS = (
-    ("theme.css", f'<link rel="stylesheet" href="/theme.css?v={ASSET_VERSION}">'),
-    ("glass.js", f'<script src="/glass.js?v={ASSET_VERSION}" defer></script>'),
-    ("liquid.js", f'<script src="/liquid.js?v={ASSET_VERSION}" defer></script>'),
-    ("owner-key.js", f'<script src="/owner-key.js?v={ASSET_VERSION}"></script>'),
+    ("theme.min.css", f'<link rel="preload" as="style" href="/theme.min.css?v={ASSET_VERSION}" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" href="/theme.min.css?v={ASSET_VERSION}"></noscript>'),
+    ("glass.min.js", f'<script src="/glass.min.js?v={ASSET_VERSION}" defer></script>'),
+    ("liquid.min.js", f'<script src="/liquid.min.js?v={ASSET_VERSION}" defer></script>'),
+    ("owner-key.min.js", f'<script src="/owner-key.min.js?v={ASSET_VERSION}" defer></script>'),
 )
 
-
 # Report and weekly pages also load the shared report behavior script.
-REPORT_ASSET = ("report.js", f'<script src="/report.js?v={ASSET_VERSION}" defer></script>')
+REPORT_ASSET = ("report.min.js", f'<script src="/report.min.js?v={ASSET_VERSION}" defer></script>')
 REPORT_SPECULATION = ("speculationrules", '<script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>')
 
 
+def _critical_style_block() -> str:
+    crit = CRIT_CSS_PATH.read_text(encoding="utf-8").strip() if CRIT_CSS_PATH.exists() else ""
+    return (
+        '  <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>\n'
+        f'  <style id="dd-crit">{crit}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{{display:none!important}}</style>\n'
+    )
+
+
 def ensure_assets(text: str, is_report: bool = False) -> str:
-    # The animated background was removed; drop leftover tags from older pages.
+    # Drop leftover halftone tags from older pages.
     text = re.sub(r'[ \t]*<script\b[^>]*\bsrc=["\x27]/halftone\.js(?:\?[^"\x27]*)?["\x27][^>]*>\s*<\/script>\n?', '', text)
     text = re.sub(r'[ \t]*<canvas\b[^>]*\bid=["\x27]dd-halftone["\x27][^>]*>\s*</canvas>\n?', '', text)
-    # bring existing asset tags to the current cache-bust version
+
+    # Remove external Google Fonts preconnect & render-blocking stylesheet (self-hosted woff2 now in dd-crit)
+    text = re.sub(r'[ \t]*<link[^>]+fonts\.googleapis\.com[^>]*>\n?', '', text)
+    text = re.sub(r'[ \t]*<link[^>]+fonts\.gstatic\.com[^>]*>\n?', '', text)
+
+    # Upgrade legacy blocking theme.css to async theme.min.css + inline critical CSS
+    if 'id="dd-crit"' not in text:
+        crit_block = _critical_style_block()
+        m_theme = re.search(r'[ \t]*<link\s+rel="stylesheet"\s+href="/theme(?:\.min)?\.css(?:\?v=\d+)?">\n?', text)
+        if m_theme:
+            repl = (
+                crit_block
+                + f'  <link rel="preload" as="style" href="/theme.min.css?v={ASSET_VERSION}" onload="this.onload=null;this.rel=\'stylesheet\'">\n'
+                + f'  <noscript><link rel="stylesheet" href="/theme.min.css?v={ASSET_VERSION}"></noscript>\n'
+            )
+            text = text[:m_theme.start()] + repl + text[m_theme.end():]
+        elif "</head>" in text:
+            text = text.replace("</head>", crit_block + "</head>", 1)
+    else:
+        # Refresh inline dd-crit contents in case critical.css was updated
+        crit = CRIT_CSS_PATH.read_text(encoding="utf-8").strip() if CRIT_CSS_PATH.exists() else ""
+        if crit:
+            text = re.sub(
+                r'<style id="dd-crit">[\s\S]*?</style>',
+                f'<style id="dd-crit">{crit}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{{display:none!important}}</style>',
+                text,
+                count=1,
+            )
+
+    # Upgrade blocking owner-key.js to inline bootstrap + deferred owner-key.min.js
     text = re.sub(
-        r"(/(?:theme\.css|report\.js|glass\.js|liquid\.js|owner-key\.js|review\.js|swipe\.js|link-previews\.json))\?v=\d+",
-        lambda m: f"{m.group(1)}?v={ASSET_VERSION}",
+        r'<script src="/owner-key\.js(?:\?v=\d+)?"></script>',
+        OWNER_BOOT_SNIPPET + '\n  ' + f'<script src="/owner-key.min.js?v={ASSET_VERSION}" defer></script>',
         text,
     )
+
+    # Upgrade unminified JS/CSS references to .min.* with current ASSET_VERSION
+    text = re.sub(
+        r"/(theme|report|glass|liquid|owner-key|review|swipe|feedback)(?:\.min)?\.(css|js)(?:\?v=\d+)?",
+        lambda m: f"/{m.group(1)}.min.{m.group(2)}?v={ASSET_VERSION}",
+        text,
+    )
+    text = re.sub(
+        r"/link-previews\.json\?v=\d+",
+        f"/link-previews.json?v={ASSET_VERSION}",
+        text,
+    )
+
+    # Rewrite .lp-thumb animated WebPs to static 160px thumbnails when available
+    if is_report and THUMBS_DIR.exists():
+        def _swap_thumb(m):
+            prefix, fname, suffix = m.group(1), m.group(2), m.group(3)
+            if (THUMBS_DIR / fname).exists():
+                return f'{prefix}/reports/media/thumbs/{fname}{suffix}'
+            return m.group(0)
+        text = re.sub(
+            r'(<img\s+class="lp-thumb"[^>]*\bsrc=")/reports/media/([^/"]+\.webp)(")',
+            _swap_thumb,
+            text,
+        )
+
     wanted = ASSETS + ((REPORT_ASSET, REPORT_SPECULATION) if is_report else ())
     missing = [tag for token, tag in wanted if token not in text]
     if not missing:

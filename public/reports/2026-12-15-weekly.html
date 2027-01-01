@@ -6,14 +6,32 @@
   <title>Animations you can interrupt · Design Craft, 15 Dec 2026</title>
   <link rel="alternate" type="text/markdown" href="/reports/2026-12-15-weekly.md">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=63">
-  <script src="/glass.js?v=63" defer></script>
-  <script src="/liquid.js?v=63" defer></script>
-  <script src="/owner-key.js?v=63"></script>
-  <script src="/report.js?v=63" defer></script>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+  <style id="dd-crit">@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/geist-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0a0a0a;--surface:#0e0e0e;--text:#fff;--text-muted:#a1a1aa;--text-dim:#8b8b94;--border:rgba(255,255,255,.1);--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--measure:760px;--topbar-h:53px;--bar-reserve:61px;--radius-card:20px;--radius-pill:999px}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;color-scheme:dark}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.58}
+[hidden]{display:none!important}
+html.dd-no-owner .tab-review{display:none!important}
+.topbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),var(--measure));z-index:40;border-radius:var(--radius-card);background:rgba(18,18,20,.68);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
+.tabs{display:inline-flex;align-items:center;gap:2px;position:relative;flex:1;min-width:0}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-muted);font:500 13px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab[aria-selected="true"],.tab[aria-current="page"]{color:#fff}
+.wrap{max-width:var(--measure);margin:0 auto;padding:calc(var(--bar-reserve) + 20px) 16px 64px}
+.masthead{margin-bottom:24px}
+.mast-top{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--mono);color:var(--text-dim);margin-bottom:8px}
+h1{margin:0;font-size:28px;line-height:1.18;font-weight:600;letter-spacing:-0.025em;color:#fff;text-wrap:balance}
+@media(max-width:640px){.topbar{width:calc(100% - 16px)}.tab{height:42px;padding:0 10px;font-size:12px}.wrap{padding-top:calc(var(--bar-reserve) + 14px)}}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{display:none!important}</style>
+  <link rel="preload" as="style" href="/theme.min.css?v=64" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/theme.min.css?v=64"></noscript>
+  <script src="/glass.min.js?v=64" defer></script>
+  <script src="/liquid.min.js?v=64" defer></script>
+  <script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>
+  <script src="/owner-key.min.js?v=64" defer></script>
+  <script src="/report.min.js?v=64" defer></script>
   <script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>
 </head>
 <body>
@@ -62,7 +80,7 @@
     <p class="tuned-note">Tuned this week: more sound made in code, small living worlds and short lessons on motion; fewer free asset packs.</p>
     <section class="feedback" id="feedback" aria-label="Tune next week" hidden></section>
     <script type="application/json" id="dd-feedback-data">{"week": "2026-12-15", "title": "Tune next week", "intro": "Tell the next editions what to find more or less of. Choices save as you tap.", "topics": [{"id": "sound-in-code", "line": "Sound made in code — like Tune Golf and the bolt that rings", "short": "Sound made in code", "dir": "up", "tags": ["sound", "music", "web-audio", "live-coding"], "section": "graphics", "chips": [{"code": "D1209-G3", "label": "Tune Golf: a song in five lines of code", "href": "/reports/2026-12-09.html#d1209-g3", "thumb": "/media/fb/d1209-g3.webp"}, {"code": "D1210-G1", "label": "Bolt: a procedural bolt that rings when it moves", "href": "/reports/2026-12-10.html#d1210-g1", "thumb": "/media/fb/d1210-g1.webp"}, {"code": "D1213-W1", "label": "Six everyday controls in the style of Persona 5", "href": "/reports/2026-12-13.html#d1213-w1", "thumb": "/media/fb/d1213-w1.webp"}]}, {"id": "living-worlds", "line": "Tiny living worlds you can touch — like the coral and the misty meadow", "short": "Tiny living worlds", "dir": "up", "tags": ["organic", "atmosphere", "grass"], "section": "graphics", "chips": [{"code": "D1210-G2", "label": "Coral that pulls in when you stroke it", "href": "/reports/2026-12-10.html#d1210-g2", "thumb": "/media/fb/d1210-g2.webp"}, {"code": "D1211-G2", "label": "Grassworks 2.0: a misty meadow in three.js", "href": "/reports/2026-12-11.html#d1211-g2", "thumb": "/media/fb/d1211-g2.webp"}, {"code": "D1209-M1", "label": "A dandelion you blow apart, in an Expo app", "href": "/reports/2026-12-09.html#d1209-m1", "thumb": "/media/fb/d1209-m1.webp"}]}, {"id": "motion-lessons", "line": "Short lessons on why motion feels right — like origin-aware popovers", "short": "Lessons on motion", "dir": "up", "tags": ["motion-principle", "motion-principles", "transition", "design-engineering", "how-it-works"], "section": "insight", "chips": [{"code": "W7", "label": "Animations should be origin-aware", "href": "https://x.com/emilkowalski/status/2123029498694410401", "thumb": "/media/fb/w7.webp"}, {"code": "W8", "label": "Bigger elements should move slower", "href": "https://x.com/emilkowalski/status/2108531407786242389", "thumb": "/media/fb/w8.webp"}, {"code": "WK1215-W1", "label": "Animations you can interrupt", "href": "/reports/2026-12-15-weekly.html#wk1215-w1", "thumb": "/media/fb/wk1215-w1.webp"}]}, {"id": "footer-scenes", "line": "Footers drawn as little scenes — like the Sakura mountain town", "short": "Footers as scenes", "dir": "up", "tags": ["footer"], "section": "web", "chips": [{"code": "D1211-W3", "label": "Sakura Footer: a mountain town in blue ink", "href": "/reports/2026-12-11.html#d1211-w3", "thumb": "/media/fb/d1211-w3.webp"}, {"code": "D1210-B2", "label": "Alpenglow’s footer: a wordmark set in a hillside", "href": "/reports/2026-12-10.html#d1210-b2", "thumb": "/media/fb/d1210-b2.webp"}, {"code": "D1214-W1", "label": "A footer where the sun rises out of an envelope", "href": "/reports/2026-12-14.html#d1214-w1", "thumb": "/media/fb/d1214-w1.webp"}]}, {"id": "dither-ascii", "line": "Dither and ASCII on cards and logos — like the dithering logofolio", "short": "Dither and ASCII", "dir": "up", "tags": ["dither", "ascii", "halftone"], "section": "web", "chips": [{"code": "D1215-W2", "label": "A logofolio that dithers under the cursor", "href": "/reports/2026-12-15.html#d1215-w2", "thumb": "/media/fb/d1215-w2.webp"}, {"code": "D1214-B1", "label": "Finance cards drawn in dither and ASCII", "href": "/reports/2026-12-14.html#d1214-b1", "thumb": "/media/fb/d1214-b1.webp"}]}, {"id": "asset-packs", "line": "Free icon packs and colour palettes — like the 58 free icons from Keyline", "short": "Free packs and palettes", "dir": "down", "tags": ["asset-pack", "color", "icons"], "section": "design", "chips": [{"code": "D1215-B2", "label": "58 new free icons from Keyline", "href": "/reports/2026-12-15.html#d1215-b2", "thumb": "/media/fb/d1215-b2.webp"}]}], "creators": [{"handle": "emilkowalski", "line": "short lessons on motion", "section": "web"}, {"handle": "crtvTeknologist", "line": "tactile toys like the MiniDisc player", "section": "web"}, {"handle": "ClodronStudio", "line": "the riso card and the speaker you scroll apart", "section": "web"}, {"handle": "PLANT_UEKI", "line": "letters that move", "section": "design"}, {"handle": "sucodeee", "line": "shaders inside apps", "section": "mobile"}], "creators_label": "Makers who showed up this week", "note_placeholder": "Tell the algorithm anything — e.g. “more how-it-works breakdowns, fewer product launches”."}</script>
-    <script src="/feedback.js?v=45" defer></script>
+    <script src="/feedback.min.js?v=64" defer></script>
 
     <section id="web" class="block">
       <h2>Web &amp; Front-End</h2>
@@ -96,7 +114,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/emilkowalski/status/2130408379206033658" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-w1-interruptible-animations.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Make your animations interruptible</span><span class="link-meta">x.com · @emilkowalski · 8 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/emilkowalski/status/2130408379206033658" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-w1-interruptible-animations.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Make your animations interruptible</span><span class="link-meta">x.com · @emilkowalski · 8 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -130,7 +148,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/emilkowalski/status/2132510977698783668" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-w2-plus-lighter-text.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Opacity vs plus-lighter</span><span class="link-meta">x.com · @emilkowalski · 14 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/emilkowalski/status/2132510977698783668" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-w2-plus-lighter-text.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Opacity vs plus-lighter</span><span class="link-meta">x.com · @emilkowalski · 14 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -164,7 +182,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2131340466368983234" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-w3-tooltips-keep-up.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Make tooltips keep up with the cursor</span><span class="link-meta">x.com · @andreaskruszaki · 11 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/andreaskruszaki/status/2131340466368983234" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-w3-tooltips-keep-up.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Make tooltips keep up with the cursor</span><span class="link-meta">x.com · @andreaskruszaki · 11 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -198,7 +216,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/gabriell_lab/status/2131069642236211554" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-w4-drag-without-selecting.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Don’t let a drag select your page</span><span class="link-meta">x.com · @gabriell_lab · 10 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/gabriell_lab/status/2131069642236211554" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-w4-drag-without-selecting.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Don’t let a drag select your page</span><span class="link-meta">x.com · @gabriell_lab · 10 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -236,7 +254,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/_Kavsoft/status/2131084914615525436" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-m1-pull-to-search.webp" width="480" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Pull-to-Search, expanding search bar, SwiftUI</span><span class="link-meta">x.com · @_Kavsoft · 10 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/_Kavsoft/status/2131084914615525436" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-m1-pull-to-search.webp" width="480" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Pull-to-Search, expanding search bar, SwiftUI</span><span class="link-meta">x.com · @_Kavsoft · 10 Dec</span></span></a></li>
             <li><a href="https://youtu.be/1kU6jXFUpk0" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.1 8.6v6.8l5.5-3.4z"/></svg>Expanding floating search bar, step by step</a></li>
           </ul>
         </footer>
@@ -271,7 +289,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/sucodeee/status/2131539948675231774" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-m2-progress-bar-shaders.webp" width="640" height="428" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Progress bar animations for SwiftUI and React Native</span><span class="link-meta">x.com · @sucodeee · 12 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/sucodeee/status/2131539948675231774" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-m2-progress-bar-shaders.webp" width="640" height="428" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Progress bar animations for SwiftUI and React Native</span><span class="link-meta">x.com · @sucodeee · 12 Dec</span></span></a></li>
             <li class="has-thumb"><a class="lp" href="https://metalforge.xyz" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/ee133b06e8b3.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Metalforge</span><span class="link-meta">metalforge.xyz</span></span></a></li>
           </ul>
         </footer>
@@ -311,9 +329,9 @@
         <footer class="lib-foot">
         <p class="piece-actions"><a class="pill-link" href="https://github.com/BlizzardsFan/Sheepift" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/BlizzardsFan/status/2130409327215190101" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-g1-sheep-pasture.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Please take care of these sheep</span><span class="link-meta">x.com · @BlizzardsFan · 8 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/BlizzardsFan/status/2130409327215190101" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-g1-sheep-pasture.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Please take care of these sheep</span><span class="link-meta">x.com · @BlizzardsFan · 8 Dec</span></span></a></li>
             <li class="has-thumb"><a class="lp" href="https://blizzardfan.itch.io/sheepift" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/d42033016247.webp" width="480" height="381" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Play Sheepift</span><span class="link-meta">blizzardfan.itch.io</span></span></a></li>
-            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2130943188810846303" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-g1-sheep-pasture.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Shared by three.js</span><span class="link-meta">x.com · @threejs · 10 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2130943188810846303" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-g1-sheep-pasture.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Shared by three.js</span><span class="link-meta">x.com · @threejs · 10 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -348,7 +366,7 @@
         <footer class="lib-foot">
         <p class="piece-actions"><a class="pill-link" href="https://github.com/akella/codevember-2026" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/akella/status/2131318233122963596" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-g2-akella-hive.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Codevember 2026 / 28 / Hive</span><span class="link-meta">x.com · @akella · 11 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/akella/status/2131318233122963596" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-g2-akella-hive.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Codevember 2026 / 28 / Hive</span><span class="link-meta">x.com · @akella · 11 Dec</span></span></a></li>
             <li><a href="https://akella.github.io/codevember-2026/28/" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.1 8.6v6.8l5.5-3.4z"/></svg>Live demo</a></li>
           </ul>
         </footer>
@@ -387,7 +405,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/PLANT_UEKI/status/2131555387266699668" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-b1-hiragana-strokes.webp" width="360" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Hiragana in motion, four loops</span><span class="link-meta">x.com · @PLANT_UEKI · 12 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/PLANT_UEKI/status/2131555387266699668" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-b1-hiragana-strokes.webp" width="360" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Hiragana in motion, four loops</span><span class="link-meta">x.com · @PLANT_UEKI · 12 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -421,7 +439,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/Yaxbuzz/status/2131643491885482228" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk1215-b2-morula-artifacts.webp" width="720" height="900" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Experimenting artifacts for MORULA</span><span class="link-meta">x.com · @Yaxbuzz · 12 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/Yaxbuzz/status/2131643491885482228" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk1215-b2-morula-artifacts.webp" width="720" height="900" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Experimenting artifacts for MORULA</span><span class="link-meta">x.com · @Yaxbuzz · 12 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>

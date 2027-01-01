@@ -3860,3 +3860,9 @@ html.dd-bf #panel-review.is-entering #rv-skeleton { animation: none; }
     animation: none;
   }
 }
+
+/* v64: content-visibility for off-screen cards */
+.report-card, .lib-card, .liked-card, .piece {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}

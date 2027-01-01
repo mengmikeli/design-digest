@@ -6,14 +6,32 @@
   <title>A web you can pull · Design Craft, 6 Dec 2026</title>
   <link rel="alternate" type="text/markdown" href="/reports/2026-12-06.md">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=63">
-  <script src="/glass.js?v=63" defer></script>
-  <script src="/liquid.js?v=63" defer></script>
-  <script src="/owner-key.js?v=63"></script>
-  <script src="/report.js?v=63" defer></script>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+  <style id="dd-crit">@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/geist-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0a0a0a;--surface:#0e0e0e;--text:#fff;--text-muted:#a1a1aa;--text-dim:#8b8b94;--border:rgba(255,255,255,.1);--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--measure:760px;--topbar-h:53px;--bar-reserve:61px;--radius-card:20px;--radius-pill:999px}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;color-scheme:dark}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.58}
+[hidden]{display:none!important}
+html.dd-no-owner .tab-review{display:none!important}
+.topbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),var(--measure));z-index:40;border-radius:var(--radius-card);background:rgba(18,18,20,.68);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
+.tabs{display:inline-flex;align-items:center;gap:2px;position:relative;flex:1;min-width:0}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-muted);font:500 13px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab[aria-selected="true"],.tab[aria-current="page"]{color:#fff}
+.wrap{max-width:var(--measure);margin:0 auto;padding:calc(var(--bar-reserve) + 20px) 16px 64px}
+.masthead{margin-bottom:24px}
+.mast-top{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--mono);color:var(--text-dim);margin-bottom:8px}
+h1{margin:0;font-size:28px;line-height:1.18;font-weight:600;letter-spacing:-0.025em;color:#fff;text-wrap:balance}
+@media(max-width:640px){.topbar{width:calc(100% - 16px)}.tab{height:42px;padding:0 10px;font-size:12px}.wrap{padding-top:calc(var(--bar-reserve) + 14px)}}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{display:none!important}</style>
+  <link rel="preload" as="style" href="/theme.min.css?v=64" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/theme.min.css?v=64"></noscript>
+  <script src="/glass.min.js?v=64" defer></script>
+  <script src="/liquid.min.js?v=64" defer></script>
+  <script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>
+  <script src="/owner-key.min.js?v=64" defer></script>
+  <script src="/report.min.js?v=64" defer></script>
   <script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>
 </head>
 <body>
@@ -91,7 +109,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/soontiago/status/2129189401532223771" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1206-w1-glass-tab-bar.webp" width="480" height="600" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>My version of Liquid Glass tab bar with full bubble physics</span><span class="link-meta">x.com · @soontiago · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/soontiago/status/2129189401532223771" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1206-w1-glass-tab-bar.webp" width="480" height="600" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>My version of Liquid Glass tab bar with full bubble physics</span><span class="link-meta">x.com · @soontiago · 5 Dec</span></span></a></li>
             <li class="has-thumb"><a class="lp" href="https://soon.work" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/3759215f2449.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Try it on soon.work</span><span class="link-meta">soon.work</span></span></a></li>
           </ul>
         </footer>
@@ -126,7 +144,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/gouthamraj_/status/2129227172858728507" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1206-w2-refract-player.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A music player where every control is real liquid glass</span><span class="link-meta">x.com · @gouthamraj_ · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/gouthamraj_/status/2129227172858728507" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1206-w2-refract-player.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>A music player where every control is real liquid glass</span><span class="link-meta">x.com · @gouthamraj_ · 5 Dec</span></span></a></li>
             <li><a href="https://refract-player.vercel.app" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.1 8.6v6.8l5.5-3.4z"/></svg>Live demo</a></li>
           </ul>
         </footer>
@@ -161,7 +179,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/amit_sheen/status/2129037793334579456" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1206-w3-two-rings-css.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Two Rings</span><span class="link-meta">x.com · @amit_sheen · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/amit_sheen/status/2129037793334579456" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1206-w3-two-rings-css.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Two Rings</span><span class="link-meta">x.com · @amit_sheen · 5 Dec</span></span></a></li>
             <li><a href="https://codepen.io/editor/amit_sheen/pen/01a22b5c-c2ea-754c-a1f3-617d3fcaabb1?panel=false&amp;show=preview" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Live demo on CodePen</a></li>
           </ul>
         </footer>
@@ -200,7 +218,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/jacobtechtavern/status/2129245678928810225" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1206-m1-lock-screen-video.webp" width="640" height="426" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>I jerry-rigged a video player that runs on the Lock Screen</span><span class="link-meta">x.com · @jacobtechtavern · 6 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/jacobtechtavern/status/2129245678928810225" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1206-m1-lock-screen-video.webp" width="640" height="426" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>I jerry-rigged a video player that runs on the Lock Screen</span><span class="link-meta">x.com · @jacobtechtavern · 6 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -238,7 +256,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/KarimBeyrouti/status/2128998594736787946" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1206-g1-orb-weaver.webp" width="640" height="490" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Closeup of this little orb weaver hunting moths on its web</span><span class="link-meta">x.com · @KarimBeyrouti · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/KarimBeyrouti/status/2128998594736787946" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1206-g1-orb-weaver.webp" width="640" height="490" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Closeup of this little orb weaver hunting moths on its web</span><span class="link-meta">x.com · @KarimBeyrouti · 5 Dec</span></span></a></li>
             <li><a href="https://karimbeyrouti.github.io/26/12/04/orb-weaver" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.1 8.6v6.8l5.5-3.4z"/></svg>Live demo</a></li>
           </ul>
         </footer>
@@ -273,7 +291,7 @@
         <footer class="lib-foot">
         <p class="piece-actions"><a class="pill-link" href="/effects/torus-knot-type.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/iamnotsrc/status/2129293478693572789" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1206-g2-torus-type.webp" width="520" height="590" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Torus type</span><span class="link-meta">x.com · @iamnotsrc · 6 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/iamnotsrc/status/2129293478693572789" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1206-g2-torus-type.webp" width="520" height="590" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Torus type</span><span class="link-meta">x.com · @iamnotsrc · 6 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>

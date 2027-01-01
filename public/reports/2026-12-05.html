@@ -6,14 +6,32 @@
   <title>Clear plastic you can touch · Design Craft, 5 Dec 2026</title>
   <link rel="alternate" type="text/markdown" href="/reports/2026-12-05.md">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0],v=1;try{var s=sessionStorage.getItem("dd-visit");if(s){v=+s||1}else{v=(+localStorage.getItem("dd-visits")||0)+1;localStorage.setItem("dd-visits",v);sessionStorage.setItem("dd-visit",v)}}catch(e){}d.style.setProperty("--dd-enter-scale",v<2?"1":v<3?"0.65":v<4?"0.35":"0");if(v>3||document.referrer.indexOf(location.origin+"/")===0||(n&&n.type==="back_forward"))d.classList.add("dd-soft")}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=63">
-  <script src="/glass.js?v=63" defer></script>
-  <script src="/liquid.js?v=63" defer></script>
-  <script src="/owner-key.js?v=63"></script>
-  <script src="/report.js?v=63" defer></script>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+  <style id="dd-crit">@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/geist-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0a0a0a;--surface:#0e0e0e;--text:#fff;--text-muted:#a1a1aa;--text-dim:#8b8b94;--border:rgba(255,255,255,.1);--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--measure:760px;--topbar-h:53px;--bar-reserve:61px;--radius-card:20px;--radius-pill:999px}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;color-scheme:dark}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.58}
+[hidden]{display:none!important}
+html.dd-no-owner .tab-review{display:none!important}
+.topbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),var(--measure));z-index:40;border-radius:var(--radius-card);background:rgba(18,18,20,.68);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
+.tabs{display:inline-flex;align-items:center;gap:2px;position:relative;flex:1;min-width:0}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-muted);font:500 13px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab[aria-selected="true"],.tab[aria-current="page"]{color:#fff}
+.wrap{max-width:var(--measure);margin:0 auto;padding:calc(var(--bar-reserve) + 20px) 16px 64px}
+.masthead{margin-bottom:24px}
+.mast-top{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--mono);color:var(--text-dim);margin-bottom:8px}
+h1{margin:0;font-size:28px;line-height:1.18;font-weight:600;letter-spacing:-0.025em;color:#fff;text-wrap:balance}
+@media(max-width:640px){.topbar{width:calc(100% - 16px)}.tab{height:42px;padding:0 10px;font-size:12px}.wrap{padding-top:calc(var(--bar-reserve) + 14px)}}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{display:none!important}</style>
+  <link rel="preload" as="style" href="/theme.min.css?v=64" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/theme.min.css?v=64"></noscript>
+  <script src="/glass.min.js?v=64" defer></script>
+  <script src="/liquid.min.js?v=64" defer></script>
+  <script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>
+  <script src="/owner-key.min.js?v=64" defer></script>
+  <script src="/report.min.js?v=64" defer></script>
   <script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>
 </head>
 <body>
@@ -99,7 +117,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/crtvTeknologist/status/2128668386724925785" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-w1-all-clear-ui.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>All Clear: clear plastic UI controls</span><span class="link-meta">x.com · @crtvTeknologist · 4 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/crtvTeknologist/status/2128668386724925785" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-w1-all-clear-ui.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>All Clear: clear plastic UI controls</span><span class="link-meta">x.com · @crtvTeknologist · 4 Dec</span></span></a></li>
             <li class="has-thumb"><a class="lp" href="https://all-clear-ui.vercel.app" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/cca2d09b25c7.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>All Clear</span><span class="link-meta">Live demo · all-clear-ui.vercel.app</span></span></a></li>
           </ul>
         </footer>
@@ -135,7 +153,7 @@
         <footer class="lib-foot">
         <p class="piece-actions"><a class="pill-link" href="/effects/hold-to-delete.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/insporadesign/status/2128867202522832897" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-w2-hold-to-delete.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Hold-to-delete by Aadi Chowdhury</span><span class="link-meta">x.com · @insporadesign · 4 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/insporadesign/status/2128867202522832897" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-w2-hold-to-delete.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Hold-to-delete by Aadi Chowdhury</span><span class="link-meta">x.com · @insporadesign · 4 Dec</span></span></a></li>
             <li class="has-thumb"><a class="lp" href="https://chatcn.dev" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/856cda0b5c8d.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>chatcn</span><span class="link-meta">chatcn.dev</span></span></a></li>
           </ul>
         </footer>
@@ -174,7 +192,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/ybee_app/status/2128985816471142487" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-m1-ybee-liquid-glass.webp" width="520" height="520" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Liquid Glass 1.0 vs 2.0, up close</span><span class="link-meta">x.com · @ybee_app · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/ybee_app/status/2128985816471142487" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-m1-ybee-liquid-glass.webp" width="520" height="520" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Liquid Glass 1.0 vs 2.0, up close</span><span class="link-meta">x.com · @ybee_app · 5 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -208,7 +226,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/joelbqz/status/2128897718609211450" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-m2-rune-liquid-glass.webp" width="560" height="422" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Can you tell which one is SwiftUI?</span><span class="link-meta">x.com · @joelbqz · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/joelbqz/status/2128897718609211450" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-m2-rune-liquid-glass.webp" width="560" height="422" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Can you tell which one is SwiftUI?</span><span class="link-meta">x.com · @joelbqz · 5 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -246,7 +264,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/eddietree/status/2128950412950786085" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-g1-eddietree-splat-scene.webp" width="480" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>One more RSA-2048 key to crack</span><span class="link-meta">x.com · @eddietree · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/eddietree/status/2128950412950786085" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-g1-eddietree-splat-scene.webp" width="480" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>One more RSA-2048 key to crack</span><span class="link-meta">x.com · @eddietree · 5 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -280,7 +298,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/akella/status/2128911772174397559" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-g2-akella-veil.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Codevember 2026 / 25 / Veil</span><span class="link-meta">x.com · @akella · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/akella/status/2128911772174397559" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-g2-akella-veil.webp" width="560" height="560" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Codevember 2026 / 25 / Veil</span><span class="link-meta">x.com · @akella · 5 Dec</span></span></a></li>
             <li><a href="https://akella.github.io/codevember-2026/25/" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Live sketch</a></li>
           </ul>
         </footer>
@@ -316,7 +334,7 @@
         <footer class="lib-foot">
         <p class="piece-actions"><a class="pill-link" href="https://github.com/Aureliengmz/cloud-surfing" target="_blank" rel="noopener noreferrer"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Repo</a></p>
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/Aurelien_Gz/status/2128890930107208027" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-g3-cloud-surfing.webp" width="640" height="536" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Open sourced my cloud surfing experiment</span><span class="link-meta">x.com · @Aurelien_Gz · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/Aurelien_Gz/status/2128890930107208027" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-g3-cloud-surfing.webp" width="640" height="536" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Open sourced my cloud surfing experiment</span><span class="link-meta">x.com · @Aurelien_Gz · 5 Dec</span></span></a></li>
             <li><a href="https://aureliengmz.github.io/cloud-surfing/" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.1 8.6v6.8l5.5-3.4z"/></svg>Live demo</a></li>
             <li class="has-thumb"><a class="lp" href="https://github.com/Aureliengmz/cloud-surfing" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/2ae194de171d.webp" width="480" height="240" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.75 7.5L4.25 12l4.5 4.5"/><path d="M15.25 7.5l4.5 4.5-4.5 4.5"/><path d="M13.6 5.25l-3.2 13.5"/></svg>Code</span><span class="link-meta">github.com · Aureliengmz</span></span></a></li>
           </ul>
@@ -351,7 +369,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/iamnotsrc/status/2128931090538573871" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/d1205-g4-helix-type.webp" width="520" height="592" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Helix type</span><span class="link-meta">x.com · @iamnotsrc · 5 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/iamnotsrc/status/2128931090538573871" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d1205-g4-helix-type.webp" width="520" height="592" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Helix type</span><span class="link-meta">x.com · @iamnotsrc · 5 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>

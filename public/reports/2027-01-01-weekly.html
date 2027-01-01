@@ -6,14 +6,32 @@
   <title>Patient form errors, one wheel for every alarm and huddling snow birds · Design Craft, 1 Jan 2027</title>
   <link rel="alternate" type="text/markdown" href="/reports/2027-01-01-weekly.md">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")d.classList.add("dd-bf")}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="/theme.css?v=63">
-  <script src="/liquid.js?v=63" defer></script>
-  <script src="/glass.js?v=63" defer></script>
-  <script src="/owner-key.js?v=63"></script>
-  <script src="/report.js?v=63" defer></script>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+  <style id="dd-crit">@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/geist-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0a0a0a;--surface:#0e0e0e;--text:#fff;--text-muted:#a1a1aa;--text-dim:#8b8b94;--border:rgba(255,255,255,.1);--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--measure:760px;--topbar-h:53px;--bar-reserve:61px;--radius-card:20px;--radius-pill:999px}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;color-scheme:dark}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.58}
+[hidden]{display:none!important}
+html.dd-no-owner .tab-review{display:none!important}
+.topbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),var(--measure));z-index:40;border-radius:var(--radius-card);background:rgba(18,18,20,.68);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
+.tabs{display:inline-flex;align-items:center;gap:2px;position:relative;flex:1;min-width:0}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-muted);font:500 13px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab[aria-selected="true"],.tab[aria-current="page"]{color:#fff}
+.wrap{max-width:var(--measure);margin:0 auto;padding:calc(var(--bar-reserve) + 20px) 16px 64px}
+.masthead{margin-bottom:24px}
+.mast-top{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--mono);color:var(--text-dim);margin-bottom:8px}
+h1{margin:0;font-size:28px;line-height:1.18;font-weight:600;letter-spacing:-0.025em;color:#fff;text-wrap:balance}
+@media(max-width:640px){.topbar{width:calc(100% - 16px)}.tab{height:42px;padding:0 10px;font-size:12px}.wrap{padding-top:calc(var(--bar-reserve) + 14px)}}html.dd-no-owner button.heart,html.dd-no-owner .heart-label{display:none!important}</style>
+  <link rel="preload" as="style" href="/theme.min.css?v=64" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/theme.min.css?v=64"></noscript>
+  <script src="/liquid.min.js?v=64" defer></script>
+  <script src="/glass.min.js?v=64" defer></script>
+  <script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>
+  <script src="/owner-key.min.js?v=64" defer></script>
+  <script src="/report.min.js?v=64" defer></script>
   <script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>
 </head>
 <body>
@@ -62,7 +80,7 @@
     <p class="tuned-note">Tuned this week: more controls you can play with, practical interface lessons and brand identities; fewer decorative animations and standalone 3D scenes.</p>
     <section class="feedback" id="feedback" aria-label="Tune next week" hidden></section>
     <script type="application/json" id="dd-feedback-data">{"week": "2027-01-01", "title": "Tune next week", "intro": "Tell the next editions what to find more or less of. Choices save as you tap.", "topics": [{"id": "playable-controls", "line": "Controls you can play with — like the hold-to-delete button and the cinema ticket dispenser", "short": "Controls you can play with", "dir": "up", "tags": ["interaction", "ui-components", "micro-interaction"], "section": "web", "chips": [{"code": "D1205-W2", "label": "A hold-to-delete button that fills as you press", "href": "/reports/2026-12-05.html#d1205-w2", "thumb": "/media/fb/d1205-w2.webp"}, {"code": "D1216-W2", "label": "A cinema ticket that prints out of a dispenser", "href": "/reports/2026-12-16.html#d1216-w2", "thumb": "/media/fb/d1216-w2.webp"}]}, {"id": "motion-lessons", "line": "Short lessons on why motion feels right — like faster exits and menus that open from their trigger", "short": "Lessons on motion", "dir": "up", "tags": ["motion-principle", "motion-principles", "transition", "design-engineering", "how-it-works"], "section": "insight", "chips": [{"code": "D1217-I1", "label": "Exit animations that leave faster than they arrive", "href": "/reports/2026-12-17.html#d1217-i1", "thumb": "/media/fb/d1217-i1.webp"}, {"code": "D1231-I2", "label": "Open a menu from its trigger, not from its center", "href": "/reports/2026-12-31.html#d1231-i2", "thumb": "/media/fb/d1231-i2.webp"}, {"code": "D1217-I2", "label": "A send button that feels like something left", "href": "/reports/2026-12-17.html#d1217-i2", "thumb": "/media/fb/d1217-i2.webp"}]}, {"id": "brand-identities", "line": "Brands drawn as one complete visual system — like the Handsel identity and LULL’s power-diagram posters", "short": "Brand identities", "dir": "up", "tags": ["brand-identity", "visual-system", "visual-design"], "section": "design", "chips": [{"code": "D1217-B2", "label": "A hand-drawn identity for Handsel", "href": "/reports/2026-12-17.html#d1217-b2", "thumb": "/media/fb/d1217-b2.webp"}, {"code": "D1225-B1", "label": "LULL: identity posters drawn as power diagrams", "href": "/reports/2026-12-25.html#d1225-b1", "thumb": "/media/fb/d1225-b1.webp"}]}, {"id": "site-design", "line": "Websites built around one distinctive idea — like the woodblock bird site and a landing page of posters", "short": "Distinctive websites", "dir": "up", "tags": ["site-design"], "section": "web", "chips": [{"code": "D1212-B1", "label": "/stay-for-a-while: woodblock birds and a sky of names", "href": "/reports/2026-12-12.html#d1212-b1", "thumb": "/media/fb/d1212-b1.webp"}, {"code": "D1227-B1", "label": "A landing page where every section is a poster", "href": "/reports/2026-12-27.html#d1227-b1", "thumb": "/media/fb/d1227-b1.webp"}]}, {"id": "swiftui-iphone", "line": "Phone apps with distinctive native controls — like the scrolling list that softens at its edge and garments swinging on hangers", "short": "Native phone controls", "dir": "up", "tags": ["swiftui", "react-native", "ios"], "section": "mobile", "chips": [{"code": "D1210-M1", "label": "Edge List: a Metal shader that softens a scrolling list", "href": "/reports/2026-12-10.html#d1210-m1", "thumb": "/media/fb/d1210-m1.webp"}, {"code": "D1216-M1", "label": "Garments that swing like cloth on their hangers", "href": "/reports/2026-12-16.html#d1216-m1", "thumb": "/media/fb/d1216-m1.webp"}]}, {"id": "threejs-scenes", "line": "Small 3D scenes and toys in the browser — like the cake you can cut and the Christmas pyramid", "short": "Small 3D scenes", "dir": "down", "tags": ["three.js", "threejs"], "section": "graphics", "chips": [{"code": "D1223-G1", "label": "A whole cake you can cut anywhere", "href": "/reports/2026-12-23.html#d1223-g1", "thumb": "/media/fb/d1223-g1.webp"}, {"code": "D1224-G1", "label": "A snowed-in Christmas pyramid you bring back to life", "href": "/reports/2026-12-24.html#d1224-g1", "thumb": "/media/fb/d1224-g1.webp"}, {"code": "D1225-G1", "label": "A purple creature learning to swing like Tarzan", "href": "/reports/2026-12-25.html#d1225-g1", "thumb": "/media/fb/d1225-g1.webp"}]}], "creators": [{"handle": "gkurttech", "line": "before-and-after interface fixes", "section": "insight"}, {"handle": "Yaxbuzz", "line": "hand-drawn and technical brand identities", "section": "design"}, {"handle": "karansuthardev", "line": "lessons on menus, labels and shadows", "section": "insight"}, {"handle": "peterdev934", "line": "folding maps and hands-on controls", "section": "mobile"}, {"handle": "sucodeee", "line": "water-filled drink tracker and cloth", "section": "mobile"}], "creators_label": "Makers who showed up this week", "note_placeholder": "Tell the algorithm anything — e.g. “more CSS lessons, fewer standalone 3D scenes”."}</script>
-    <script src="/feedback.js?v=63" defer></script>
+    <script src="/feedback.min.js?v=64" defer></script>
 
     <section id="insight" class="block">
       <h2>Insight</h2>
@@ -97,7 +115,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/jh3yy/status/2138758752061042750" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-i1-patient-form-validation.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>CSS tip: :user-invalid and :user-valid</span><span class="link-meta">x.com · @jh3yy · 1 Jan</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/jh3yy/status/2138758752061042750" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-i1-patient-form-validation.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>CSS tip: :user-invalid and :user-valid</span><span class="link-meta">x.com · @jh3yy · 1 Jan</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -132,7 +150,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/gkurttech/status/2137453999968153607" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-i2-unslop-part-four.webp" width="640" height="1138" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>How to unslop your UI, part 4</span><span class="link-meta">x.com · @gkurttech · 28 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/gkurttech/status/2137453999968153607" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-i2-unslop-part-four.webp" width="640" height="1138" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>How to unslop your UI, part 4</span><span class="link-meta">x.com · @gkurttech · 28 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -167,7 +185,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/lokidotdev/status/2137148992765198680" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-i3-relative-sliders.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Design engineering tip: relative sliders</span><span class="link-meta">x.com · @lokidotdev · 27 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/lokidotdev/status/2137148992765198680" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-i3-relative-sliders.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Design engineering tip: relative sliders</span><span class="link-meta">x.com · @lokidotdev · 27 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -202,7 +220,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/aaapinen/status/2137294921790890031" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-i4-steady-button-labels.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Design engineering tip: steady button labels</span><span class="link-meta">x.com · @aaapinen · 28 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/aaapinen/status/2137294921790890031" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-i4-steady-button-labels.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Design engineering tip: steady button labels</span><span class="link-meta">x.com · @aaapinen · 28 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -240,7 +258,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/moguzbulbul/status/2136460822599864647" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-w1-receipt-onto-charge.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Drag receipt onto charge</span><span class="link-meta">x.com · @moguzbulbul · 25 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/moguzbulbul/status/2136460822599864647" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-w1-receipt-onto-charge.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Drag receipt onto charge</span><span class="link-meta">x.com · @moguzbulbul · 25 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -278,7 +296,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/peterdev934/status/2138647854646211022" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-m1-alarm-wheel.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>One wheel moves all your alarms</span><span class="link-meta">x.com · @peterdev934 · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/peterdev934/status/2138647854646211022" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-m1-alarm-wheel.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>One wheel moves all your alarms</span><span class="link-meta">x.com · @peterdev934 · 31 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -312,7 +330,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/sumitXbravo/status/2138550601701339182" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-m2-decision-wheel.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Let the wheel decide</span><span class="link-meta">x.com · @sumitXbravo · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/sumitXbravo/status/2138550601701339182" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-m2-decision-wheel.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Let the wheel decide</span><span class="link-meta">x.com · @sumitXbravo · 31 Dec</span></span></a></li>
             <li class="has-thumb"><a class="lp" href="https://tesseraui.in" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/media/previews/e11dbb49a91e.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Tessera UI</span><span class="link-meta">tesseraui.in</span></span></a></li>
           </ul>
         </footer>
@@ -351,8 +369,8 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/wobsobby/status/2138387480739213708" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-g1-snow-tit-huddle.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Snow Tit Huddle</span><span class="link-meta">x.com · @wobsobby · 31 Dec</span></span></a></li>
-            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2138539839691821109" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-g1-snow-tit-huddle.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Shared by @threejs</span><span class="link-meta">x.com · @threejs · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/wobsobby/status/2138387480739213708" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-g1-snow-tit-huddle.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Snow Tit Huddle</span><span class="link-meta">x.com · @wobsobby · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/threejs/status/2138539839691821109" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-g1-snow-tit-huddle.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Shared by @threejs</span><span class="link-meta">x.com · @threejs · 31 Dec</span></span></a></li>
             <li><a href="https://snowtithuddle.fun" target="_blank" rel="noopener noreferrer"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.1 8.6v6.8l5.5-3.4z"/></svg>Play Snow Tit Huddle</a><span class="link-meta">snowtithuddle.fun · demo</span></li>
           </ul>
         </footer>
@@ -387,7 +405,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/akirodic/status/2137700290241400940" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-g2-jellyfish.webp" width="640" height="270" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Jellyfish rebuilt with WebGPU</span><span class="link-meta">x.com · @akirodic · 29 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/akirodic/status/2137700290241400940" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-g2-jellyfish.webp" width="640" height="270" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Jellyfish rebuilt with WebGPU</span><span class="link-meta">x.com · @akirodic · 29 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>
@@ -425,7 +443,7 @@
         </div>
         <footer class="lib-foot">
           <ul class="link-list">
-            <li class="has-thumb"><a class="lp" href="https://x.com/jshguo/status/2138530598138610046" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/wk0101-b1-hemisphere-index.webp" width="720" height="900" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Micrographics: Hemisphere Index / Photon / Phase Concave</span><span class="link-meta">x.com · @jshguo · 31 Dec</span></span></a></li>
+            <li class="has-thumb"><a class="lp" href="https://x.com/jshguo/status/2138530598138610046" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/wk0101-b1-hemisphere-index.webp" width="720" height="900" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Micrographics: Hemisphere Index / Photon / Phase Concave</span><span class="link-meta">x.com · @jshguo · 31 Dec</span></span></a></li>
           </ul>
         </footer>
       </article>

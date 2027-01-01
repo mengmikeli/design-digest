@@ -1,3 +1,5 @@
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 /media/*
   Cache-Control: public, max-age=31536000, immutable
 /reports/media/*
@@ -9,21 +11,41 @@
 /index.html
   Cache-Control: no-cache
 /reports/index.json
-  Cache-Control: no-store
+  Cache-Control: public, max-age=60, stale-while-revalidate=600
 /weekly/index.json
-  Cache-Control: no-store
+  Cache-Control: public, max-age=60, stale-while-revalidate=600
 /theme.css
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
+/theme.min.css
+  Cache-Control: public, max-age=31536000, immutable
 /report.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
+/report.min.js
+  Cache-Control: public, max-age=31536000, immutable
 /glass.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
+/glass.min.js
+  Cache-Control: public, max-age=31536000, immutable
 /liquid.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
+/liquid.min.js
+  Cache-Control: public, max-age=31536000, immutable
 /swipe.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
+/swipe.min.js
+  Cache-Control: public, max-age=31536000, immutable
 /review.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
+/review.min.js
+  Cache-Control: public, max-age=31536000, immutable
+/owner-key.js
+  Cache-Control: public, max-age=31536000, immutable
+/owner-key.min.js
+  Cache-Control: public, max-age=31536000, immutable
+/feedback.js
+  Cache-Control: public, max-age=31536000, immutable
+/feedback.min.js
+  Cache-Control: public, max-age=31536000, immutable
 /review
   Cache-Control: no-cache
 /review.html
@@ -41,4 +63,4 @@
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=300
 /link-previews.json
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=31536000, immutable

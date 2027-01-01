@@ -5,7 +5,18 @@
  */
 
 const WEIGHT_DELTA = 0.25;
-const ASSET_VERSION = 63;
+const ASSET_VERSION = 64;
+
+const CACHE_KEY_PIECES = "https://cache.x.tasteful.work/api/pieces/v64";
+const CACHE_KEY_LIKES = "https://cache.x.tasteful.work/api/likes/v64";
+
+async function bustPublicCache() {
+  try {
+    const c = caches.default;
+    await Promise.all([c.delete(CACHE_KEY_PIECES), c.delete(CACHE_KEY_LIKES)]);
+  } catch {}
+}
+
 
 const VOLUME_LABELS = {
   insight: "Insight",
@@ -65,13 +76,39 @@ async function handle(request, env) {
   }
 
   if (path === "/api/likes" && request.method === "GET") {
+    const fresh = url.searchParams.get("fresh") === "1";
+    if (!fresh) {
+      try {
+        const hit = await caches.default.match(CACHE_KEY_LIKES);
+        if (hit) return hit;
+      } catch {}
+    }
     const ledger = await loadLedger(env);
     const codes = likedCodes(ledger);
-    return json({ liked: codes, count: codes.length }, 200, { "Cache-Control": "no-store" });
+    const cc = fresh ? "no-store" : "public, max-age=15, stale-while-revalidate=120";
+    const res = json({ liked: codes, count: codes.length }, 200, { "Cache-Control": cc });
+    if (!fresh) {
+      try { await caches.default.put(CACHE_KEY_LIKES, res.clone()); } catch {}
+    }
+    return res;
   }
 
   if (path === "/api/pieces" && request.method === "GET") {
-    return json(await piecesPayload(env, url.searchParams), 200, { "Cache-Control": "no-store" });
+    const hasQuery = Array.from(url.searchParams.keys()).length > 0;
+    if (!hasQuery) {
+      try {
+        const hit = await caches.default.match(CACHE_KEY_PIECES);
+        if (hit) return hit;
+      } catch {}
+    }
+    const payload = await piecesPayload(env, url.searchParams);
+    const fresh = url.searchParams.get("fresh") === "1";
+    const cc = fresh ? "no-store" : "public, max-age=30, stale-while-revalidate=300";
+    const res = json(payload, 200, { "Cache-Control": cc });
+    if (!hasQuery) {
+      try { await caches.default.put(CACHE_KEY_PIECES, res.clone()); } catch {}
+    }
+    return res;
   }
 
   if (path === "/api/ledger" && request.method === "GET") {
@@ -159,9 +196,14 @@ async function handle(request, env) {
   if (path.startsWith("/media/") || path.startsWith("/reports/media/") || path.startsWith("/weekly/media/")) {
     return withMediaCache(assetRes);
   }
-  if (path === "/" || path === "/index.html" || path === "/review" || path === "/review/" || path === "/reports/index.json" || path === "/weekly/index.json") {
+  if (path === "/reports/index.json" || path === "/weekly/index.json") {
     const headers = new Headers(assetRes.headers);
-    headers.set("Cache-Control", "no-store");
+    headers.set("Cache-Control", "public, max-age=60, stale-while-revalidate=600");
+    return new Response(assetRes.body, { status: assetRes.status, headers });
+  }
+  if (path === "/" || path === "/index.html" || path === "/review" || path === "/review/") {
+    const headers = new Headers(assetRes.headers);
+    headers.set("Cache-Control", "no-cache");
     return new Response(assetRes.body, { status: assetRes.status, headers });
   }
   return assetRes;
@@ -492,6 +534,7 @@ async function saveLedger(env, ledger) {
   )
     .bind("ledger", value)
     .run();
+  await bustPublicCache();
 }
 
 async function loadReports(env) {
