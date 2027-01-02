@@ -303,3 +303,28 @@
         if (Array.isArray(data.adopted_codes)) {
           adopted = new Set(data.adopted_codes.filter(function (c) { return codes.indexOf(c) !== -1; }));
         }
+        if (Array.isArray(data.liked_codes)) {
+          liked = new Set(data.liked_codes.filter(function (c) { return codes.indexOf(c) !== -1; }));
+        }
+        render();
+        return true;
+      }).catch(function () {
+        if (seqs[code] !== seq) return false;
+        if (next) adopted.delete(code); else adopted.add(code);
+        if (next && !prevLiked) liked.delete(code);
+        render();
+        if (window.ddToast) window.ddToast("Couldn't save", true);
+        return false;
+      });
+  }
+
+  /* v37: swipe review deck, report pages only. */
+  (function () {
+    const s = document.createElement("script");
+    const me = document.querySelector('script[src*="/report.js"]');
+    const v = me && (me.getAttribute("src").match(/\?v=\d+/) || [""])[0];
+    s.src = "/swipe.min.js" + (v || "");
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
+})();
