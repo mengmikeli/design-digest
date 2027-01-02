@@ -975,7 +975,10 @@
       if (flyer.parentNode) flyer.remove();
     }
     anim.onfinish = done;
-    setTimeout(done, 700);
+    /* Safety net only. Scale by playbackRate so a slowed flyer is not cut off before it lands. */
+    var flyerRate = Math.abs(anim.playbackRate || 1) || 1;
+    setTimeout(done, Math.ceil(700 / Math.max(0.05, flyerRate)) + 400);
+    if (anim.finished && anim.finished.then) anim.finished.then(done, function () {});
   }
 
     /* Optical circular loupe: real magnified <img> computed against painted object-fit box */
