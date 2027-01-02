@@ -2717,7 +2717,7 @@ dl.props.props-icons .prop-author .prop-name { margin-left: 5px; }
    ========================================================================== */
 
 /* Owner-only Review tab in top bar (visitors never see it). */
-html.dd-no-owner .tab-review { display: none; }
+html.dd-no-owner .tab-review, html.dd-no-owner .wall-owner-seg { display: none !important; }
 
 /* D1223-I2: Match fallback fonts by x-height so text shifts less during font swap. */
 body {

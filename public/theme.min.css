@@ -885,7 +885,7 @@ dl.props.props-icons .prop-note{color: var(--dim)}
 dl.props.props-icons .prop-author dd:has(> .dd-ico){display: block;position: relative;padding-left: 18px}
 dl.props.props-icons .prop-author dd:has(> .dd-ico) > .dd-ico{position: absolute;left: 0;top: 2.5px}
 dl.props.props-icons .prop-author .prop-name{margin-left: 5px}
-html.dd-no-owner .tab-review{display: none}
+html.dd-no-owner .tab-review, html.dd-no-owner .wall-owner-seg{display: none !important}
 body{font-size-adjust: 0.54}
 .code, code, pre, dl.props, dl.props dd, .stat-value, .sw-code, .rv-progress{font-size-adjust: 0.54}
 .fb-note-text,

@@ -67,7 +67,8 @@
     style.textContent =
       "html.dd-no-owner button.heart{display:none!important}" +
       "html.dd-no-owner .heart-label{display:none!important}" +
-      "html.dd-no-owner .tab-review{display:none!important}";
+      "html.dd-no-owner .tab-review{display:none!important}" +
+      "html.dd-no-owner .wall-owner-seg{display:none!important}";
     document.documentElement.appendChild(style);
   }
 
