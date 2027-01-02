@@ -2202,10 +2202,9 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
   position: absolute; z-index: 2;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 14px;
-  border: 2px solid currentColor; border-radius: 999px;
+  border: 1px solid currentColor; border-radius: 999px;
   font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  background: rgba(10, 10, 10, 0.62);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: rgba(12, 12, 14, 0.92);
   opacity: 0;
   pointer-events: none;
 }
@@ -2215,15 +2214,7 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
 .sw-stamp-heart { top: 26px; left: 22px; color: #c9898f; transform: scale(calc(0.9 + 0.1 * var(--p-heart))); opacity: min(1, calc(var(--p-heart) * 1.15)); box-shadow: none; }
 .sw-stamp-next { top: 26px; right: 22px; color: #d4d4d8; transform: scale(calc(0.9 + 0.1 * var(--p-next))); opacity: min(1, calc(var(--p-next) * 1.15)); }
 .sw-stamp-site { top: 22px; left: 50%; color: var(--adopt-text); transform: translateX(-50%) scale(calc(0.9 + 0.1 * var(--p-site))); opacity: min(1, calc(var(--p-site) * 1.35)); box-shadow: none; }
-.sw-card.is-top .sw-front::after {
-  content: "";
-  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: none;
-  box-shadow:
-    inset 0 0 0 1.5px rgba(201, 137, 143, calc(0.85 * min(1, var(--p-heart)))),
-    inset 0 0 0 1.5px rgba(212, 212, 216, calc(0.55 * min(1, var(--p-next)))),
-    inset 0 0 0 1.5px rgba(196, 180, 140, calc(0.85 * min(1, var(--p-site))));
-}
+/* v70: no drag ring around the card face; the stamp is the one drag indicator. */
 .sw-root:not(.is-owner) .sw-stamp-site, .sw-root:not(.is-owner) .sw-site { display: none; }
 
 /* Back face */
@@ -2275,7 +2266,7 @@ html.sw-locked, html.sw-locked body { overflow: hidden; overscroll-behavior: non
 .sw-act svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sw-act.sw-undo { width: 44px; height: 44px; margin-right: 4px; }
 .sw-act:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.24); color: var(--ink); }
-.sw-act:active:not(:disabled) { transform: scale(0.93, 0.89); transition-duration: var(--dur-press); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px -2px rgba(0, 0, 0, 0.7); }
+.sw-act:active:not(:disabled) { transform: scale(0.93, 0.89); transition-duration: var(--dur-press); }
 .sw-act:disabled { opacity: 0.32; cursor: default; }
 .sw-heart {
   color: #c9898f;
@@ -2503,12 +2494,12 @@ dl.props dd {
 
 /* Stamps stay soft until the commit threshold, then pop. */
 .sw-card .sw-stamp { transition: opacity 120ms ease; }
-.sw-card:not(.is-armed) .sw-stamp-heart { opacity: min(0.55, calc(var(--p-heart) * 0.7)); }
-.sw-card:not(.is-armed) .sw-stamp-next { opacity: min(0.55, calc(var(--p-next) * 0.7)); }
-.sw-card:not(.is-armed) .sw-stamp-site { opacity: min(0.55, calc(var(--p-site) * 0.7)); }
-.sw-card.is-armed .sw-stamp-heart { opacity: min(1, var(--p-heart)); transform: scale(1.06); box-shadow: 0 0 0 1px rgba(201, 137, 143, 0.55); }
-.sw-card.is-armed .sw-stamp-next { opacity: min(1, var(--p-next)); transform: scale(1.06); box-shadow: 0 0 0 1px rgba(228, 228, 231, 0.5); }
-.sw-card.is-armed .sw-stamp-site { opacity: min(1, var(--p-site)); transform: translateX(-50%) scale(1.06); box-shadow: 0 0 0 1px rgba(196, 180, 140, 0.6); }
+.sw-card:not(.is-armed) .sw-stamp-heart { opacity: min(0.8, calc(var(--p-heart) * 1.1)); }
+.sw-card:not(.is-armed) .sw-stamp-next { opacity: min(0.8, calc(var(--p-next) * 1.1)); }
+.sw-card:not(.is-armed) .sw-stamp-site { opacity: min(0.8, calc(var(--p-site) * 1.1)); }
+.sw-card.is-armed .sw-stamp-heart { opacity: min(1, var(--p-heart)); transform: scale(1.06); }
+.sw-card.is-armed .sw-stamp-next { opacity: min(1, var(--p-next)); transform: scale(1.06); }
+.sw-card.is-armed .sw-stamp-site { opacity: min(1, var(--p-site)); transform: translateX(-50%) scale(1.06); }
 
 /* Clean front card */
 .sw-front .sw-media { margin: 10px 10px 0; }
@@ -2863,9 +2854,12 @@ body.rv-page {
   font-variant-numeric: tabular-nums;
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
+.rv-seg:not(.has-pill) > .rv-seg-btn[aria-pressed="true"],
+.rv-scope:not(.has-pill) > .rv-scope-btn[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.12);
+}
 .rv-seg-btn[aria-pressed="true"],
 .rv-scope-btn[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.12);
   color: var(--ink);
 }
 .rv-seg-btn:hover,
@@ -2916,16 +2910,9 @@ body.rv-page {
 .rv-pill:hover { color: var(--ink); border-color: var(--line-hover); }
 .rv-pill[aria-pressed="true"] {
   color: var(--ink);
+}
+.rv-status-pills:not(.has-pill) > .rv-pill[aria-pressed="true"] {
   background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.22);
-}
-.rv-pill[data-status="hearted"][aria-pressed="true"] {
-  border-color: rgba(201, 137, 143, 0.45);
-  background: rgba(201, 137, 143, 0.16);
-}
-.rv-pill[data-status="site"][aria-pressed="true"] {
-  border-color: rgba(196, 180, 140, 0.45);
-  background: rgba(183, 165, 122, 0.16);
 }
 .rv-count {
   font-family: var(--mono);
@@ -2962,11 +2949,13 @@ body.rv-page {
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
-.rv-day-chip:hover,
+/* v70: a chosen day chip is one quiet fill; its border stays the resting hairline. */
 .rv-day-chip.is-active {
   color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.08);
+}
+@media (hover: hover) {
+  .rv-day-chip:hover:not(.is-active) { color: var(--ink); }
 }
 .rv-day-chip-n {
   font-family: var(--mono);
@@ -3103,11 +3092,9 @@ body.rv-page {
   color: #c6b48a;
   border-color: rgba(196, 180, 140, 0.65);
   background: rgba(24, 18, 8, 0.92);
-  box-shadow: none;
 }
 .rv-card.is-armed-undo .rv-stamp-undo {
   transform: translateX(-50%) scale(1.08);
-  box-shadow: 0 0 0 1px rgba(196, 180, 140, 0.7);
 }
 
 /* Icon status control on the back face */
@@ -3145,12 +3132,12 @@ body.rv-page {
 .rv-st-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rv-st-btn .sw-heart-icon { fill: none; }
 .rv-st-btn:hover { color: var(--ink); }
-.rv-st-btn:active { transform: scale(0.94); }
-.rv-st-btn.is-active[data-set-st="none"] { color: var(--ink); background: rgba(255, 255, 255, 0.12); }
-.rv-st-btn.is-active[data-set-st="skipped"] { color: rgba(255, 255, 255, 0.92); background: rgba(255, 255, 255, 0.1); }
-.rv-st-btn.is-active[data-set-st="hearted"] { color: #d4a3a6; background: rgba(201, 137, 143, 0.18); }
+.rv-status-seg:not(.has-pill) > .rv-st-btn.is-active { background: rgba(255, 255, 255, 0.12); }
+.rv-st-btn.is-active[data-set-st="none"] { color: var(--ink); }
+.rv-st-btn.is-active[data-set-st="skipped"] { color: rgba(255, 255, 255, 0.92); }
+.rv-st-btn.is-active[data-set-st="hearted"] { color: #d4a3a6; }
 .rv-st-btn.is-active[data-set-st="hearted"] .sw-heart-icon { fill: rgba(201, 137, 143, 0.35); }
-.rv-st-btn.is-active[data-set-st="site"] { color: #d2c4a0; background: rgba(183, 165, 122, 0.18); }
+.rv-st-btn.is-active[data-set-st="site"] { color: #d2c4a0; }
 
 .rv-tally {
   display: flex;
@@ -3280,7 +3267,9 @@ body.rv-page {
   cursor: pointer;
 }
 .rv-toast-undo[hidden] { display: none; }
-.rv-toast-undo:hover { background: rgba(255, 255, 255, 0.18); }
+@media (hover: hover) {
+  .rv-toast-undo:hover { background: rgba(255, 255, 255, 0.18); }
+}
 .rv-toast-timer {
   position: absolute;
   left: 0;
@@ -3396,15 +3385,16 @@ html:has(body.rv-page), body.rv-page { overflow-x: clip; }
   backdrop-filter: blur(12px) saturate(140%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
+/* v70: the track is one quiet fill with one hairline; no inset highlight. */
 .rv-seg,
 .rv-scope,
 .rv-status-seg,
 .rv-status-pills {
-  background: rgba(18, 18, 22, 0.58);
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.09);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   backdrop-filter: blur(12px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  box-shadow: none;
 }
 .rv-status-pills {
   display: flex;
@@ -3432,8 +3422,12 @@ html:has(body.rv-page), body.rv-page { overflow-x: clip; }
   background: transparent;
   border-color: transparent;
 }
-.rv-status-seg .lq-pill {
-  background: rgba(255, 255, 255, 0.10);
+/* v70: Review sliding indicators are one flat fill: no blur, no inset ring, no top highlight. */
+#panel-review .lq-pill {
+  background: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 
@@ -3480,81 +3474,8 @@ html, body { overflow-x: clip; }
    - D1230-I1: one strong visual anchor; filters stay in the URL (review.js)
    ========================================================================== */
 
-/* Settled status on the cover (paused-song lesson): dim / tint the media. */
-.sw-media img {
-  transition: filter 240ms ease, scale 240ms ease;
-}
-.sw-card.is-skipped .sw-media img {
-  filter: brightness(0.52) saturate(0.28);
-  scale: 0.97;
-}
-.sw-card.is-liked:not(.is-adopted) .sw-media img {
-  filter: brightness(0.8) saturate(0.5) sepia(0.18);
-  scale: 0.975;
-}
-.sw-card.is-adopted .sw-media img {
-  filter: brightness(0.82) saturate(0.55) sepia(0.22);
-  scale: 0.975;
-}
-.sw-card.is-skipped .sw-media::before,
-.sw-card.is-liked .sw-media::before,
-.sw-card.is-adopted .sw-media::before,
-.sw-card.is-top .sw-media::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  transition: background-color 240ms ease, box-shadow 240ms ease;
-}
-.sw-card.is-skipped .sw-media::before {
-  background: rgba(0, 0, 0, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-.sw-card.is-liked:not(.is-adopted) .sw-media::before {
-  background: rgba(201, 137, 143, 0.3);
-  box-shadow: inset 0 0 0 1.5px rgba(201, 137, 143, 0.6);
-}
-.sw-card.is-adopted .sw-media::before {
-  background: rgba(183, 165, 122, 0.32);
-  box-shadow: inset 0 0 0 1.5px rgba(183, 165, 122, 0.62);
-}
-/* The state also reaches the card body, so the whole card reads as hearted / for site. */
-.sw-card.is-liked:not(.is-adopted) .sw-front {
-  border-color: rgba(201, 137, 143, 0.42);
-}
-.sw-card.is-adopted .sw-front {
-  border-color: rgba(183, 165, 122, 0.44);
-}
-/* Live drag wash on the cover — same colours as the stamps, on the large surface. */
-.sw-card.is-top:not(.is-liked):not(.is-skipped) .sw-media::before {
-  background-image:
-    linear-gradient(rgba(201, 137, 143, calc(0.34 * min(1, var(--p-heart)))), rgba(201, 137, 143, calc(0.34 * min(1, var(--p-heart))))),
-    linear-gradient(rgba(183, 165, 122, calc(0.34 * min(1, var(--p-site)))), rgba(183, 165, 122, calc(0.34 * min(1, var(--p-site))))),
-    linear-gradient(rgba(0, 0, 0, calc(0.22 * min(1, var(--p-next)))), rgba(0, 0, 0, calc(0.22 * min(1, var(--p-next)))));
-  box-shadow:
-    inset 0 0 0 1px rgba(201, 137, 143, calc(0.45 * min(1, var(--p-heart)))),
-    inset 0 0 0 1px rgba(196, 180, 140, calc(0.45 * min(1, var(--p-site)))),
-    inset 0 0 0 1px rgba(212, 212, 216, calc(0.28 * min(1, var(--p-next))));
-  transition: none;
-}
-.sw-card.is-top.is-liked:not(.is-adopted) .sw-media::before {
-  background: rgba(201, 137, 143, calc(0.3 + 0.16 * min(1, var(--p-heart))));
-}
-.sw-card.is-top.is-adopted .sw-media::before {
-  background: rgba(183, 165, 122, calc(0.32 + 0.16 * min(1, var(--p-site))));
-}
-.sw-card.is-top.is-skipped .sw-media::before {
-  background: rgba(0, 0, 0, calc(0.28 + 0.12 * min(1, var(--p-next))));
-}
-@media (prefers-reduced-motion: reduce) {
-  .sw-media img { transition: none; }
-  .sw-card.is-skipped .sw-media::before,
-  .sw-card.is-liked .sw-media::before,
-  .sw-card.is-adopted .sw-media::before { transition: none; }
-}
-
+/* v70: settled status is shown once, by the .sw-state badge in the card foot.
+   The cover image is never dimmed, tinted, scaled or ringed for a status. */
 /* Phone immersive review: lock page scroll so card swipes never fight the document. */
 .rv-filters-toggle { display: none; }
 .rv-filters-panel {
@@ -3719,25 +3640,7 @@ html, body { overflow-x: clip; }
   .split-cols { gap: 2px 14px; justify-content: space-between; }
 }
 
-/* v52: the flipped card's image carries the same settled state as the front cover. */
-.rv-back-fig { position: relative; }
-.rv-back-fig img { transition: filter 240ms ease, scale 240ms ease; }
-.sw-card.is-skipped .rv-back-fig img { filter: brightness(0.52) saturate(0.28); scale: 0.97; }
-.sw-card.is-liked:not(.is-adopted) .rv-back-fig img { filter: brightness(0.8) saturate(0.5) sepia(0.18); scale: 0.975; }
-.sw-card.is-adopted .rv-back-fig img { filter: brightness(0.82) saturate(0.55) sepia(0.22); scale: 0.975; }
-.sw-card.is-skipped .rv-back-fig::before,
-.sw-card.is-liked .rv-back-fig::before,
-.sw-card.is-adopted .rv-back-fig::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-}
-.sw-card.is-skipped .rv-back-fig::before { background: rgba(0, 0, 0, 0.28); }
-.sw-card.is-liked:not(.is-adopted) .rv-back-fig::before { background: rgba(201, 137, 143, 0.3); box-shadow: inset 0 0 0 1.5px rgba(201, 137, 143, 0.6); }
-.sw-card.is-adopted .rv-back-fig::before { background: rgba(183, 165, 122, 0.32); box-shadow: inset 0 0 0 1.5px rgba(183, 165, 122, 0.62); }
+/* v70: the back-face image is not tinted or ringed for a status; the status control shows it. */
 @media (prefers-reduced-motion: reduce) { .rv-back-fig img { transition: none; } }
 
 /* v53: phone fullscreen review uses the space under the banner. The body already reserves the bar
@@ -4050,20 +3953,19 @@ p, .deck, .report-card p, .piece p, .lib-card p, .liked-card p,
 
 /* Back-face status control lives inside preserve-3d (.sw-flip): never use backdrop-filter there
    (WebKit/Safari breaks backface-visibility and misplaces blurred pills inside 3D transforms). */
+/* v70: one flat indicator, no inset ring or top highlight. */
 .rv-status-seg {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background: rgba(255, 255, 255, 0.045);
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 .rv-status-seg .lq-pill {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
 }
 
 /* Concentric rounded corners for the "What you learn" box inside the 20px-rounded back face */
@@ -4109,8 +4011,8 @@ p, .deck, .report-card p, .piece p, .lib-card p, .liked-card p,
   .rv-st-btn.is-active[data-set-st="skipped"]:hover { color: rgba(255, 255, 255, 0.92); }
   .rv-st-btn.is-active[data-set-st="hearted"]:hover { color: #d4a3a6; }
   .rv-st-btn.is-active[data-set-st="site"]:hover { color: #d2c4a0; }
-  .rv-day-chip:hover:not(.is-active) { color: var(--dim); border-color: var(--line); background: rgba(255, 255, 255, 0.02); }
-  .rv-dot:hover:not(.is-current) { height: 4px; background: rgba(255, 255, 255, 0.14); }
+  .rv-dot:hover:not(.is-current) { height: 4px; }
+  .rv-dot:hover:not(.is-current):not([data-st]) { background: rgba(255, 255, 255, 0.14); }
   .rv-sum-icon:hover { color: rgba(255, 255, 255, 0.7); border-color: rgba(255, 255, 255, 0.1); }
 }
 
@@ -4202,11 +4104,11 @@ p, .deck, .report-card p, .piece p, .lib-card p, .liked-card p,
   color: var(--text);
   font: 500 12.5px/1 var(--sans);
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0)), #1b1b1f;
+  /* v70: one flat surface, one hairline; no sheen gradient and no inset highlight. */
+  background: #1b1b1f;
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
     0 1px 2px rgba(0, 0, 0, 0.65),
     0 8px 18px -6px rgba(0, 0, 0, 0.55);
   overflow: hidden;

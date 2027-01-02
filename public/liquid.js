@@ -541,7 +541,7 @@
   }
 
   /* ---- 2. press and hover on standalone controls & cards (v57) ------------------------ */
-  var PRESS_SEL = ".heart, .pill-link, .load-more, .dd-auth a.btn-primary, .sw-pill:not(.sw-flipback-bar), .sw-act, .rv-pill, .rv-filters-toggle, .rv-edition-pill, .rv-toast-undo, .fb-btn, .fb-save, .fb-toggle";
+  var PRESS_SEL = ".heart, .pill-link, .load-more, .dd-auth a.btn-primary, .sw-pill:not(.sw-flipback-bar), .sw-act, .rv-pill, .rv-filters-toggle, .rv-edition-pill, .rv-toast-undo, .rv-sum-icon, .fb-btn, .fb-save, .fb-toggle";
   var CARD_SEL = "a.report-card, .liked-card, .lib-card";
   var INNER_INTERACTIVE = "button, input, textarea, select, summary, video, iframe";
   var CARD_PRESS_X = 0.012, CARD_PRESS_Y = 0.020, CARD_RELEASE_ZETA = 0.56;
