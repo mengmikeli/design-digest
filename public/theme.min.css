@@ -1639,3 +1639,28 @@ body:not(.rv-page) #rv-loading{display: none !important}
 .cs-enlarger-meta{opacity: 0;transform: translate3d(0, 8px, 0);transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1)}
 .cs-enlarger.is-meta-in .cs-enlarger-head,
 .cs-enlarger.is-meta-in .cs-enlarger-meta{opacity: 1;transform: translate3d(0, 0, 0)}
+.lt-strip-rail{display: flex;align-items: center;justify-content: space-around;height: 18px;padding: 0 6px;background: #0c0c0f;border-top: 1px solid rgba(255, 255, 255, 0.07);border-bottom: 1px solid rgba(255, 255, 255, 0.07);user-select: none;flex: none;overflow: hidden}
+.lt-strip-rail .lt-perf{flex: none}
+.lt-skel-strip > .lt-strip-rail{width: 100%}
+.sw-media > .lt-gesture-marks{position: absolute;inset: 0;overflow: hidden;border-radius: inherit;z-index: 6}
+.sw-media > .lt-gesture-marks .lt-mark-grease,
+.sw-media > .lt-gesture-marks .lt-mark-cull{inset: 7px;width: calc(100% - 14px);height: calc(100% - 14px);overflow: hidden}
+.topbar .tab.is-wall-bump{animation: dd-wall-tab-bump-v76 360ms cubic-bezier(0.22, 1.2, 0.36, 1) !important;z-index: 6;position: relative}
+@keyframes dd-wall-tab-bump-v76{0%{transform: scale(1); box-shadow: 0 0 0 0 rgba(183, 165, 122, 0); background-color: transparent}
+30%{transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--adopt), 0 0 22px 4px rgba(210, 196, 160, 0.55); background-color: rgba(183, 165, 122, 0.28)}
+62%{transform: scale(1.12); box-shadow: 0 0 0 2px var(--adopt), 0 0 16px 2px rgba(210, 196, 160, 0.40); background-color: rgba(183, 165, 122, 0.20)}
+100%{transform: scale(1); box-shadow: 0 0 0 0 rgba(183, 165, 122, 0); background-color: transparent}
+}
+.lt-skel-cells{display: flex !important;flex-direction: row;justify-content: center;align-items: stretch;gap: 10px;padding: 0 !important;overflow: hidden}
+.lt-skel-cell{flex: none;width: min(78%, 368px);display: flex;flex-direction: column;min-height: 0}
+.lt-skel-cell.is-side{width: min(78%, 368px); opacity: 0.55}
+.lt-skel-edge{display: flex;justify-content: space-between;padding: 4px 8px;font-family: var(--mono);font-size: 9.5px;letter-spacing: 0.12em;text-transform: uppercase;color: rgba(255, 255, 255, 0.32);background: #0c0c0f}
+.lt-skel-strip .lt-skel-frame{flex: 1 1 auto;margin: 0 4px 4px;display: flex;flex-direction: column;background: #101013;border: 1px solid rgba(255, 255, 255, 0.12);border-radius: 16px;padding: 10px;min-height: 0}
+.lt-skel-img{flex: 1 1 auto;min-height: 120px;border-radius: 10px;background: linear-gradient(110deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.13) 45%, rgba(255,255,255,0.07) 80%);border: 1px solid rgba(255, 255, 255, 0.08)}
+.lt-skel-lines{display: flex; flex-direction: column; gap: 9px; padding: 16px 10px 10px}
+.lt-skel-lines i{display: block; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.11)}
+.lt-skel-lines i:nth-child(1){width: 38%; height: 8px; background: rgba(255, 255, 255, 0.08)}
+.lt-skel-lines i:nth-child(2){width: 86%; height: 18px; background: rgba(255, 255, 255, 0.15)}
+.lt-skel-lines i:nth-child(3){width: 64%}
+.cs-enlarger.is-closing{opacity: 1;pointer-events: none}
+.cs-enlarger-card{touch-action: pan-x}

@@ -137,35 +137,70 @@
       return "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
     }
 
+    /* v76: FLIP runs on the Web Animations API so it is inspectable (and slowable) and always
+       completes; every close path (backdrop, ×, Esc, swipe down) reverses the same FLIP. */
+    let flipAnim = null;
+    let flipRan = 0;
+
+    function thumbRect() {
+      const thumbImg = activeCell && (activeCell.querySelector(".cs-thumb-wrap img") || activeCell.querySelector("img"));
+      const r = (thumbImg || activeCell) ? (thumbImg || activeCell).getBoundingClientRect() : null;
+      return r && r.width ? r : null;
+    }
+
+    function runFlip(mat, from, to, duration, easing) {
+      if (flipAnim) { try { flipAnim.cancel(); } catch (e) {} flipAnim = null; }
+      mat.style.transition = "none";
+      mat.style.transform = "";
+      const anim = mat.animate([{ transform: from }, { transform: to }], { duration: duration, easing: easing, fill: "both" });
+      flipAnim = anim;
+      flipRan++;
+      mat.dataset.flip = String(flipRan);
+      return anim;
+    }
+
     function closeModal(immediate) {
       if (!modal || !modal.classList.contains("is-open") || closing) return;
       closing = true;
       modal.classList.remove("is-meta-in");
       const mat = modal.querySelector(".cs-enlarger-mat");
-      const thumbImg = activeCell && activeCell.querySelector(".cs-thumb-wrap img");
-      if (immediate || (reduce && reduce.matches) || !mat || !thumbImg) {
+      const card = modal.querySelector(".cs-enlarger-card");
+      const dest = thumbRect();
+      if (immediate || (reduce && reduce.matches) || !mat || !dest || !mat.animate) {
         modal.classList.remove("is-open");
         document.body.style.overflow = "";
         closing = false;
         return;
       }
-      const fromRect = thumbImg.getBoundingClientRect();
-      const curRect = mat.getBoundingClientRect();
-      const inv = computeFlip(fromRect, curRect);
-      if (inv) {
-        mat.style.transition = "transform 260ms cubic-bezier(0.4, 0, 0.2, 1)";
-        mat.style.transform = inv;
-      }
-      setTimeout(function () { modal.classList.remove("is-open"); }, 80);
-      setTimeout(function () {
-        if (mat) { mat.style.transition = ""; mat.style.transform = ""; }
+      if (flipAnim) { try { flipAnim.cancel(); } catch (e) {} flipAnim = null; }
+      if (card) { card.style.transition = "none"; card.style.transform = ""; }
+      const cur = mat.getBoundingClientRect();
+      const inv = computeFlip(dest, cur);
+      modal.dataset.close = "flip";
+      const anim = runFlip(mat, "translate3d(0,0,0) scale(1,1)", inv || "translate3d(0,0,0) scale(1,1)", 300, "cubic-bezier(0.4, 0, 0.2, 1)");
+      modal.style.transition = "opacity 140ms ease 150ms";
+      modal.classList.add("is-closing");
+      modal.classList.remove("is-open");
+      const finish = function () {
+        if (!closing) return;
+        try { anim.cancel(); } catch (e) {}
+        if (flipAnim === anim) flipAnim = null;
+        modal.classList.remove("is-closing");
+        modal.style.transition = "";
+        modal.style.transform = "";
+        if (mat) { mat.style.transform = ""; mat.style.transition = ""; }
         document.body.style.overflow = "";
         closing = false;
-      }, 280);
+      };
+      anim.onfinish = finish;
+      setTimeout(finish, 1400);
     }
 
     function openEnlarger(cell) {
-      if (closing) return;
+      if (closing) {
+        closing = false;
+        if (modal) modal.classList.remove("is-closing");
+      }
       activeCell = cell;
       const code = cell.getAttribute("data-cs-code") || "";
       const numEl = cell.querySelector(".cs-num");
@@ -190,7 +225,9 @@
       const jump = m.querySelector(".cs-enlarger-jump");
       jump.setAttribute("href", cell.getAttribute("href") || ("#" + code.toLowerCase()));
 
-      m.classList.remove("is-meta-in");
+      m.classList.remove("is-meta-in", "is-closing");
+      m.style.transition = "";
+      if (flipAnim) { try { flipAnim.cancel(); } catch (e) {} flipAnim = null; }
       mat.style.transition = "none";
       mat.style.transform = "none";
       m.classList.add("is-open");
@@ -198,21 +235,60 @@
 
       if (reduce && reduce.matches) {
         m.classList.add("is-meta-in");
+        mat.style.transform = "";
+        m.dataset.flip = "reduced";
         return;
       }
 
       const lastRect = mat.getBoundingClientRect();
       const inv = computeFlip(firstRect, lastRect);
-      if (inv) {
-        mat.style.transform = inv;
-        void mat.offsetWidth;
-        mat.style.transition = "transform 360ms cubic-bezier(0.22, 1.08, 0.36, 1)";
-        mat.style.transform = "translate3d(0,0,0) scale(1,1)";
+      if (inv && mat.animate) {
+        const anim = runFlip(mat, inv, "translate3d(0,0,0) scale(1,1)", 380, "cubic-bezier(0.22, 1.08, 0.36, 1)");
+        m.dataset.flip = "ran";
+        anim.onfinish = function () {
+          if (flipAnim === anim) { try { anim.cancel(); } catch (e) {} flipAnim = null; }
+          mat.style.transform = "";
+        };
+      } else {
+        m.dataset.flip = "fallback";
+        mat.style.transform = "";
       }
       setTimeout(function () {
         if (m.classList.contains("is-open") && !closing) m.classList.add("is-meta-in");
-      }, 170);
+      }, 190);
     }
+
+    /* Swipe down on the print reverses the FLIP back into the tapped thumbnail. */
+    let sy = null, sx = 0, dy = 0, st = 0;
+    document.addEventListener("pointerdown", function (ev) {
+      if (!modal || !modal.classList.contains("is-open") || closing) return;
+      if (!modal.contains(ev.target) || (ev.target.closest && ev.target.closest(".cs-enlarger-close, a"))) return;
+      sy = ev.clientY; sx = ev.clientX; dy = 0; st = performance.now();
+    }, { passive: true });
+    document.addEventListener("pointermove", function (ev) {
+      if (sy === null || !modal) return;
+      dy = ev.clientY - sy;
+      const dx = ev.clientX - sx;
+      if (dy > 0 && Math.abs(dy) > Math.abs(dx)) {
+        const card = modal.querySelector(".cs-enlarger-card");
+        if (card) { card.style.transition = "none"; card.style.transform = "translate3d(0," + (dy * 0.6).toFixed(1) + "px,0)"; }
+      }
+    }, { passive: true });
+    function endSwipe() {
+      if (sy === null || !modal) return;
+      const card = modal.querySelector(".cs-enlarger-card");
+      const v = dy / Math.max(1, performance.now() - st);
+      sy = null;
+      if (dy > 70 || (dy > 30 && v > 0.5)) {
+        closeModal();
+        if (card) { card.style.transition = ""; card.style.transform = ""; }
+      } else if (card) {
+        card.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+        card.style.transform = "";
+      }
+    }
+    document.addEventListener("pointerup", endSwipe, { passive: true });
+    document.addEventListener("pointercancel", endSwipe, { passive: true });
 
     sheet.addEventListener("click", function (ev) {
       const cell = ev.target && ev.target.closest ? ev.target.closest(".cs-cell[data-cs-code]") : null;

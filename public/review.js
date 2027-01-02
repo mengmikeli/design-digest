@@ -551,7 +551,7 @@
     syncControlUI();
     syncUrl();
     renderHistoryStrip();
-    renderStack();
+    renderStack(enterDir);
     focusTop();
     /* Phone immersive: after picking a filter, collapse the sheet so the deck fills the screen again. */
     if (document.body.classList.contains("rv-immersive") && document.body.classList.contains("rv-filters-open")) {
@@ -706,6 +706,17 @@
     var media = piece.thumb
       ? '<div class="sw-media' + (ratio && ratio < 1.15 ? " is-tall" : "") + '"><img src="' + escapeHtml(piece.thumb) + '" alt="" decoding="async" draggable="false"></div>'
       : '<div class="sw-media sw-media-empty" aria-hidden="true"></div>';
+    var marks =
+        '<div class="lt-gesture-marks" aria-hidden="true">' +
+          '<svg class="lt-mark-grease" viewBox="0 0 280 300" preserveAspectRatio="none">' +
+            '<path pathLength="100" d="M56,30 C122,10 228,16 256,78 C276,130 252,240 166,272 C82,300 22,252 18,160 C14,72 48,26 124,28 C156,30 180,38 196,48" />' +
+          '</svg>' +
+          '<svg class="lt-mark-cull" viewBox="0 0 280 300" preserveAspectRatio="none">' +
+            '<path class="cull-a" pathLength="100" d="M44,52 C78,90 134,150 182,204 C206,230 222,248 238,262" />' +
+            '<path class="cull-b" pathLength="100" d="M236,48 C196,94 142,154 92,210 C68,236 52,252 38,266" />' +
+          '</svg>' +
+        '</div>';
+    media = media.replace(/<\/div>$/, marks + "</div>");
 
     var author = handleOf((piece.props && piece.props.author) || (piece.creator ? "@" + piece.creator : ""));
     var excerpt = piece.takeaway || (piece.summary && piece.summary[0]) || "";
@@ -727,15 +738,6 @@
         '<div class="sw-foot">' +
           '<span class="sw-state" hidden></span>' +
           '<span class="sw-flip-hint" aria-hidden="true">' + ICON.flip + '</span>' +
-        '</div>' +
-        '<div class="lt-gesture-marks" aria-hidden="true">' +
-          '<svg class="lt-mark-grease" viewBox="0 0 280 420" preserveAspectRatio="none">' +
-            '<path pathLength="100" d="M56,36 C122,12 228,18 256,96 C276,162 252,334 166,380 C82,422 22,354 18,218 C14,96 48,30 124,34 C156,36 180,46 196,58" />' +
-          '</svg>' +
-          '<svg class="lt-mark-cull" viewBox="0 0 280 420" preserveAspectRatio="none">' +
-            '<path class="cull-a" pathLength="100" d="M44,82 C78,128 134,202 182,268 C206,300 222,322 238,340" />' +
-            '<path class="cull-b" pathLength="100" d="M236,78 C196,134 142,208 92,276 C68,308 52,328 38,344" />' +
-          '</svg>' +
         '</div>' +
       '</div>';
 
@@ -949,6 +951,8 @@
       { transform: "translate3d(" + endLeft.toFixed(1) + "px," + endTop.toFixed(1) + "px,0) scale(" + (targetScale * 0.75).toFixed(3) + ")", opacity: 0, offset: 1 }
     ], { duration: 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
 
+    /* v76: the bump starts exactly when the flyer lands (offset 0.94 of 540ms = 508ms),
+       driven by the flyer's own timeline so it stays in sync even when slowed down. */
     var bumped = false;
     function bumpWall() {
       if (bumped) return;
@@ -956,15 +960,22 @@
       wallTab.classList.remove("is-wall-bump");
       void wallTab.offsetWidth;
       wallTab.classList.add("is-wall-bump");
-      setTimeout(function () { wallTab.classList.remove("is-wall-bump"); }, 480);
+      var clearBump = function () { wallTab.classList.remove("is-wall-bump"); };
+      wallTab.addEventListener("animationend", clearBump, { once: true });
+      setTimeout(clearBump, 2400);
     }
-    setTimeout(bumpWall, 470);
+    var landAt = 540 * 0.94;
+    function watchLanding() {
+      if (!bumped && anim.currentTime !== null && Number(anim.currentTime) >= landAt) bumpWall();
+      if (!bumped && anim.playState !== "finished") requestAnimationFrame(watchLanding);
+    }
+    requestAnimationFrame(watchLanding);
     function done() {
       bumpWall();
       if (flyer.parentNode) flyer.remove();
     }
     anim.onfinish = done;
-    setTimeout(done, 620);
+    setTimeout(done, 700);
   }
 
     /* Optical circular loupe: real magnified <img> computed against painted object-fit box */
@@ -1043,12 +1054,17 @@
     LT.loupeEl.style.transform = "translate3d(-999px,-999px,0) scale(0.84)";
   }
 
-  function makePerfRail() {
-    var rail = el("div", "lt-cell-rail");
+  /* v76: ONE continuous sprocket rail above and one below the frames, both children of the
+     moving .lt-strip-track, so rails, edge print and frames travel as one physical strip.
+     Perforations are laid out at a fixed pitch across the whole track (no per-cell seams). */
+  function makeStripRail(totalW) {
+    var rail = el("div", "lt-strip-rail");
     rail.setAttribute("aria-hidden", "true");
+    var pitch = 34;
+    var n = Math.ceil(totalW / pitch) + 1;
     var html = "";
-    for (var i = 0; i < 8; i++) {
-      html += '<span class="lt-perf' + (i === 0 || i === 4 ? " is-index" : "") + '"></span>';
+    for (var i = 0; i < n; i++) {
+      html += '<span class="lt-perf' + (i % 6 === 0 ? " is-index" : "") + '"></span>';
     }
     rail.innerHTML = html;
     return rail;
@@ -1079,7 +1095,6 @@
   function buildStripCell(piece, slotIndex, role) {
     var cell = el("div", "lt-strip-cell " + (role === "current" ? "is-current" : "is-neighbor"));
     cell.style.width = LT.cellW + "px";
-    cell.appendChild(makePerfRail());
     var num = slotIndex >= 0 ? String(slotIndex + 1).padStart(2, "0") + " ▸" : "··";
     var edge = el("div", "lt-strip-cell-edge");
     if (piece) {
@@ -1103,8 +1118,24 @@
       stub.textContent = slotIndex < 0 ? "DD 400 · LEADER" : "END OF ROLL";
       cell.appendChild(stub);
     }
-    cell.appendChild(makePerfRail());
     return cell;
+  }
+
+  /* v76: slide the loaded strip into the gate with the backlight rising (tab re-entry). */
+  function playGateEntry() {
+    var track = LT.stripTrack;
+    if (!track || reduce.matches) return;
+    if (LT.lightBox) {
+      LT.lightBox.classList.remove("is-entering-gate");
+      void LT.lightBox.offsetWidth;
+      LT.lightBox.classList.add("is-entering-gate");
+      setTimeout(function () { if (LT.lightBox) LT.lightBox.classList.remove("is-entering-gate"); }, 520);
+    }
+    setStripX(LT.centerX + LT.pitch * 0.55, false);
+    void track.offsetWidth;
+    track.classList.add("is-entering-gate");
+    setStripX(LT.centerX, true);
+    setTimeout(function () { track.classList.remove("is-entering-gate"); }, 520);
   }
 
   function renderStack(enterDir) {
@@ -1144,7 +1175,10 @@
     cells.appendChild(buildStripCell(S.queue[S.index + 1] || null, S.index + 1, "next"));
     cells.appendChild(buildStripCell(S.queue[S.index + 2] || null, S.index + 2, "next2"));
 
+    var trackW = cellW * 5 + gap * 4;
+    track.appendChild(makeStripRail(trackW));
     track.appendChild(cells);
+    track.appendChild(makeStripRail(trackW));
     vp.appendChild(track);
     stage.appendChild(vp);
     LT.stripTrack = track;
@@ -2131,7 +2165,7 @@
           S.booting = false;
           S.booted = true;
           applyImmersive();
-          rebuildQueue(true);
+          rebuildQueue(true, "enter");
           if (fromSkeleton && skeletonTime !== null && !reduce.matches) {
             var next = (S.cards && S.cards[0]) || document.querySelector("#rv-stage .sw-card");
             if (next) {
@@ -2178,8 +2212,9 @@
     var changed = applyRouteParams(params);
     if (changed) {
       resolveDaySlug();
-      rebuildQueue(true);
+      rebuildQueue(true, "enter");
     } else {
+      playGateEntry();
       syncControlUI();
       syncUrl();
       focusTop();
