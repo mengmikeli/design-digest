@@ -189,7 +189,6 @@
     paintCounts();
     paintCardStates(code);
     syncFromIndex();
-    syncFilmGate(0);
 
     return enqueue(code, function () {
       var p = Promise.resolve();
@@ -939,6 +938,7 @@
     Array.prototype.slice.call(stage.querySelectorAll(".sw-card, .sw-summary")).forEach(function (n) { n.remove(); });
     S.cards = [];
     syncFromIndex();
+    syncFilmGate(0);
 
     var total = S.queue.length;
     if (!total) { renderEmpty(stage); return; }
