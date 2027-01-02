@@ -4554,13 +4554,15 @@ a.stat-link {
   }
 }
 
-/* === DARKROOM v73 TACTILE FILM === */
+/* === DARKROOM v74 TACTILE FILM === */
 
-/* 1. 35mm Film Sprocket Rail Geometry (pure SVG rounded-rect cutouts, zero noise/grain) */
+/* 1. 35mm Film Sprocket Rail Geometry (crisp SVG rounded-rect perforations, zero noise/grain) */
 :root {
   --film-base: #0c0c0e;
   --film-rail-h: 16px;
   --film-sprocket-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16' viewBox='0 0 20 16'%3E%3Crect x='4.5' y='4.5' width='11' height='7' rx='2' fill='%23050506' stroke='rgba(255,255,255,0.13)' stroke-width='0.8'/%3E%3C/svg%3E");
+  --film-sprocket-lit-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16' viewBox='0 0 20 16'%3E%3Crect x='4.5' y='4.5' width='11' height='7' rx='2' fill='rgba(244,242,236,0.24)' stroke='rgba(255,255,255,0.28)' stroke-width='0.8'/%3E%3C/svg%3E");
+  --lt-backlight: #232327;
 }
 
 .film-rail {
@@ -4572,17 +4574,15 @@ a.stat-link {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   user-select: none;
+  flex: none;
 }
 .film-rail-track {
   position: absolute;
-  inset: 0 -96px 0 -96px;
+  inset: 0;
   background-image: var(--film-sprocket-svg);
   background-repeat: repeat-x;
   background-position: left center;
   background-size: 20px 16px;
-  transform: translate3d(var(--rail-x, 0px), 0, 0);
-  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 .film-edge-print {
   display: flex;
@@ -4596,22 +4596,22 @@ a.stat-link {
   line-height: 1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.40);
   font-variant-numeric: tabular-nums;
 }
 .film-stock {
   color: var(--adopt-text);
-  opacity: 0.85;
+  opacity: 0.88;
   font-weight: 500;
 }
 
-/* 2. Darkroom Develop Transition (negative -> positive, once per session per image) */
+/* 2. Darkroom Develop Transition (negative -> positive on scroll-into-view, once per session) */
 img.dd-dev-neg {
-  filter: invert(0.84) contrast(0.74) brightness(0.46) saturate(0.25);
+  filter: invert(0.86) contrast(0.72) brightness(0.46) saturate(0.22);
   opacity: 0.28;
   transition:
-    filter 720ms cubic-bezier(0.22, 1, 0.36, 1) var(--dev-d, 0ms),
-    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--dev-d, 0ms);
+    filter 760ms cubic-bezier(0.22, 1, 0.36, 1) var(--dev-d, 0ms),
+    opacity 660ms cubic-bezier(0.22, 1, 0.36, 1) var(--dev-d, 0ms);
 }
 img.dd-dev-pos {
   filter: none;
@@ -4626,52 +4626,78 @@ img.dd-dev-pos {
   }
 }
 
-/* 3. Report Contact Sheet — Cut 35mm Film Strips */
+/* 3. Report Contact Sheet — Unified Contact Sheet Surface + Cut 35mm Strips + Loose Grease Marks + Enlarger */
 .cs-sheet {
-  background: #09090b;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: var(--radius-card);
-  padding: 14px 14px 16px;
+  background: #0c0c0e;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 14px;
+  padding: 14px 12px 16px;
   overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.cs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 12px;
 }
 .cs-strips {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 .cs-strip-row {
-  background: var(--film-base);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  overflow: hidden;
+  background: #08080a;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  overflow: visible;
 }
 .cs-strip-frames {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px;
-  background: #08080a;
+  gap: 2px;
+  padding: 4px 6px 6px;
+  background: #050506;
 }
 .cs-cell {
   position: relative;
   display: flex;
   flex-direction: column;
   text-decoration: none;
-  background: #101013;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  overflow: hidden;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 3px 3px 4px;
+  overflow: visible;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cs-cell:hover {
-  transform: translate3d(0, -2px, 0);
-  border-color: rgba(255, 255, 255, 0.24);
+  transform: translate3d(0, -1px, 0);
+}
+.cs-cell:focus-visible {
+  outline: 1.5px solid var(--adopt);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .cs-thumb-wrap {
   position: relative;
   aspect-ratio: 16 / 10;
   background: #050506;
   overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .cs-thumb-wrap img {
   width: 100%;
@@ -4679,24 +4705,28 @@ img.dd-dev-pos {
   object-fit: cover;
   display: block;
 }
-/* Hand-drawn grease-pencil oval overlay directly on circled contact-sheet frames */
+/* Loose, thin, hand-drawn grease-pencil mark looping around BOTH frame and frame number */
 .cs-grease-svg {
   position: absolute;
-  inset: 3px;
-  width: calc(100% - 6px);
-  height: calc(100% - 6px);
+  inset: -4px -5px -4px -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 8px);
   pointer-events: none;
+  z-index: 3;
   opacity: 0;
+  overflow: visible;
   transition: opacity 220ms ease;
 }
 .cs-grease-svg path {
   fill: none;
   stroke: var(--heart);
-  stroke-width: 2.1;
+  stroke-width: 1.55;
   stroke-linecap: round;
-  stroke-dasharray: 104;
-  stroke-dashoffset: 104;
-  transition: stroke-dashoffset 380ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  stroke-linejoin: round;
+  stroke-dasharray: 100 1000;
+  stroke-dashoffset: 100;
+  opacity: 0.88;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 .cs-cell.is-liked .cs-grease-svg {
   opacity: 1;
@@ -4704,27 +4734,30 @@ img.dd-dev-pos {
 .cs-cell.is-liked .cs-grease-svg path {
   stroke-dashoffset: 0;
 }
+.cs-cell.is-adopted .cs-thumb-wrap {
+  box-shadow: 0 0 0 1.5px var(--adopt), 0 0 0 3px rgba(183, 165, 122, 0.16);
+}
 .cs-adopt-pin {
   position: absolute;
   top: 5px;
   right: 5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round !important;
   background: var(--adopt);
-  box-shadow: 0 0 0 2px rgba(10, 10, 12, 0.85);
+  box-shadow: 0 0 0 1.5px rgba(8, 8, 10, 0.9);
   opacity: 0;
   transform: scale(0.5);
-  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cs-cell.is-adopted .cs-adopt-pin {
   opacity: 1;
   transform: scale(1);
 }
 .cs-cap {
-  padding: 5px 6px 6px;
-  background: #0c0c0e;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 4px 2px 1px;
+  background: transparent;
 }
 .cs-cap-top {
   display: flex;
@@ -4732,31 +4765,143 @@ img.dd-dev-pos {
   justify-content: space-between;
   gap: 4px;
   font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.56);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.48);
 }
 .cs-num { color: var(--adopt-text); font-weight: 500; }
 .cs-title {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.25;
-  color: #e4e4e7;
+  color: rgba(236, 236, 240, 0.88);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 4. Sheets List — 35mm Film Roll Cards with Canister Leader & Advancing Sprockets */
+/* Contact Sheet Enlarger Modal (developed print view on tap) */
+.cs-enlarger {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(6, 6, 8, 0.86);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.cs-enlarger.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cs-enlarger-easel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  background: #101013;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85);
+  transform: scale(0.95) translate3d(0, 8px, 0);
+  transition: transform 320ms var(--ease-spring-snappy, cubic-bezier(0.22, 1.12, 0.36, 1));
+}
+.cs-enlarger.is-open .cs-enlarger-easel {
+  transform: scale(1) translate3d(0, 0, 0);
+}
+.cs-enlarger-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+.cs-enlarger-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.cs-enlarger-mat {
+  background: #ece8df;
+  padding: 10px;
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+.cs-enlarger-mat img {
+  width: 100%;
+  max-height: 46dvh;
+  object-fit: contain;
+  display: block;
+  background: #0a0a0c;
+  border-radius: 2px;
+}
+.cs-enlarger-meta {
+  margin-top: 14px;
+}
+.cs-enlarger-title {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  color: #f4f4f5;
+  font-weight: 560;
+}
+.cs-enlarger-note {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+.cs-enlarger-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cs-enlarger-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* 4. Sheets List — 35mm Film Roll Cards with Actual Scrubbable Thumbnail Film Strip */
 .report-card.roll-card {
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: 34px minmax(0, 1fr);
   padding: 0;
   overflow: hidden;
   border-radius: 16px;
   background: var(--film-base);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.11);
 }
 .roll-canister {
   display: flex;
@@ -4772,7 +4917,7 @@ img.dd-dev-pos {
   width: 14px;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.22);
 }
 .roll-canister-code {
   writing-mode: vertical-rl;
@@ -4781,7 +4926,7 @@ img.dd-dev-pos {
   font-size: 9px;
   letter-spacing: 0.14em;
   color: var(--adopt-text);
-  opacity: 0.85;
+  opacity: 0.88;
 }
 .roll-body {
   min-width: 0;
@@ -4789,27 +4934,113 @@ img.dd-dev-pos {
   flex-direction: column;
 }
 .roll-body-inner {
-  padding: 12px 16px 14px;
+  padding: 11px 14px 10px;
 }
-.report-card.roll-card:hover .film-rail-track {
-  transform: translate3d(calc(var(--rail-x, 0px) - 18px), 0, 0);
+/* Real horizontally scrubbable 35mm thumbnail strip under the title */
+.roll-film-strip {
+  position: relative;
+  margin: 0;
+  background: #08080a;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x pan-y;
+}
+.roll-film-strip::-webkit-scrollbar { display: none; }
+.roll-film-strip-inner {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 100%;
+  background: var(--film-base);
+}
+.roll-film-frames {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 5px 8px;
+  background: #050506;
+}
+.roll-film-frame {
+  flex: none;
+  width: 82px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.roll-film-thumb {
+  width: 82px;
+  height: 52px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #101014;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+.roll-film-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.roll-film-fnum {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
+  font-variant-numeric: tabular-nums;
+}
+.roll-foot-chips {
+  padding: 8px 14px 11px;
 }
 
-/* 5. Light Table — 35mm Film Gate, Mechanical Counter Drum, Grease-Pencil Draw-On, Print-to-Wall, Optical Loupe */
+/* 5. Light Table — Luminous Backlit Surface + Continuous 35mm Film Strip + Zero Text Pills */
+.topbar { z-index: 60 !important; }
+.rv-deck-shell {
+  position: relative;
+  overflow: clip;
+}
+.rv-progress-bar {
+  position: relative;
+  z-index: 30;
+}
+
+/* Backlit neutral light-table box */
+.lt-light-box {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--lt-backlight);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 0 48px rgba(248, 246, 240, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 36px rgba(255, 255, 255, 0.035);
+  padding: 8px 0 8px;
+  overflow: clip;
+  z-index: 10;
+}
 .lt-gate-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 4px 10px;
-  background: var(--film-base);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  padding: 4px 12px 6px;
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.09em;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.62);
+  flex: none;
 }
 .lt-counter-wrap {
   display: inline-flex;
@@ -4842,21 +5073,15 @@ img.dd-dev-pos {
   0% { transform: translate3d(0, -100%, 0); opacity: 0.25; }
   100% { transform: translate3d(0, 0, 0); opacity: 1; }
 }
-.lt-gate-rail {
-  width: 100%;
-  height: 14px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
 .lt-loupe-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: 5px;
+  padding: 3px 9px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 10, 12, 0.55);
+  color: rgba(255, 255, 255, 0.78);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -4865,42 +5090,318 @@ img.dd-dev-pos {
 .lt-loupe-btn[aria-pressed="true"] {
   border-color: var(--adopt);
   color: var(--adopt-text);
-  background: rgba(183, 165, 122, 0.12);
+  background: rgba(183, 165, 122, 0.14);
 }
 
-/* Grease-pencil SVG stroke draw-on + rub-out */
-.sw-stamp.sw-grease-mark {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 12px 24px !important;
+/* Continuous horizontal 35mm film strip viewport */
+.rv-stage.lt-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 360px;
+  overflow: clip !important;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
 }
-.sw-grease-ring {
-  position: absolute;
-  inset: -6px -12px;
-  width: calc(100% + 24px);
-  height: calc(100% + 12px);
-  overflow: visible;
+.lt-strip-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  display: flex;
+  align-items: stretch;
+}
+/* Continuous film strip holding prev, current, next frames + top/bottom sprocket rails */
+.lt-strip-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--film-base);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  will-change: transform;
+  transform: translate3d(var(--strip-x, 0px), 0, 0);
+}
+.lt-strip-track.is-advancing {
+  transition: transform 380ms var(--ease-spring-snappy, cubic-bezier(0.22, 1.12, 0.36, 1));
+}
+.lt-strip-track .film-rail {
+  background: #0c0c0f;
+  height: 16px;
+}
+.lt-strip-track .film-rail-track {
+  background-image: var(--film-sprocket-lit-svg);
+}
+.lt-strip-cells {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  padding: 6px 0;
+  background: #08080a;
+}
+.lt-strip-cell {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.lt-strip-cell-edge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 4px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  flex: none;
+}
+.lt-strip-cell.is-neighbor {
+  opacity: 0.36;
   pointer-events: none;
+  transition: opacity 280ms ease;
 }
-.sw-grease-ring path {
+.lt-strip-cell.is-current {
+  opacity: 1;
+  z-index: 4;
+}
+.lt-strip-cell.is-empty-slot {
+  opacity: 0.18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lt-leader-stub {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.32);
+}
+
+/* Cards inside the continuous 35mm strip */
+.lt-strip-cell .sw-card {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  transform: translate3d(0, 0, 0);
+}
+.lt-strip-cell.is-current .sw-card .sw-face {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 24px rgba(255, 255, 255, 0.05);
+}
+.lt-strip-cell.is-neighbor .sw-card .sw-face {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.lt-strip-cell .sw-card:not(.is-top) .sw-face > * {
+  opacity: 1 !important;
+}
+
+/* REMOVE ALL TEXT GESTURE PILLS */
+.sw-stamps { display: none !important; }
+
+/* Pure SVG Darkroom Gesture Marks (Grease-pencil oval, Cull X, Print border) */
+.lt-gesture-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+.lt-mark-grease,
+.lt-mark-cull {
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  overflow: visible;
+}
+.lt-mark-grease path {
   fill: none;
   stroke: var(--heart);
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 1000;
+  stroke-dashoffset: var(--gp-off, 100);
+  opacity: var(--gp-op, 0);
+}
+.lt-mark-cull path.cull-a {
+  fill: none;
+  stroke: rgba(215, 215, 222, 0.72);
   stroke-width: 2.1;
   stroke-linecap: round;
-  stroke-dasharray: 108;
-  stroke-dashoffset: var(--gp-off, 108);
-  transition: stroke-dashoffset 360ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  stroke-dasharray: 100 1000;
+  stroke-dashoffset: var(--cx-a, 100);
+  opacity: var(--cx-op, 0);
 }
-.sw-card.is-grease-drawing .sw-grease-ring path {
-  stroke-dashoffset: 0;
+.lt-mark-cull path.cull-b {
+  fill: none;
+  stroke: rgba(215, 215, 222, 0.62);
+  stroke-width: 2.0;
+  stroke-linecap: round;
+  stroke-dasharray: 100 1000;
+  stroke-dashoffset: var(--cx-b, 100);
+  opacity: var(--cx-op, 0);
 }
-.sw-card.is-grease-rubbing .sw-grease-ring path {
-  stroke-dashoffset: 108;
-  transition: stroke-dashoffset 240ms ease-out;
+.sw-card.is-printing .sw-front {
+  box-shadow:
+    inset 0 0 0 3px #eae6dc,
+    0 0 0 2px var(--adopt),
+    0 12px 30px rgba(0, 0, 0, 0.65) !important;
+  transition: box-shadow 180ms ease-out;
+}
+.sw-card[style*="--p-site"] .sw-front {
+  outline: calc(var(--p-site, 0) * 2px) solid rgba(183, 165, 122, calc(var(--p-site, 0) * 0.9));
+  outline-offset: -2px;
 }
 
-/* Print to Wall: brief exposure pulse + white-bordered gallery print mat */
+/* Visible Backlit Strip Skeleton while Light Table boots (Zero pitch-black empty frame) */
+#rv-loading.lt-loading-skeleton {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 0;
+}
+#rv-loading.lt-loading-skeleton[hidden] {
+  display: none !important;
+}
+.lt-skel-box {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 420px;
+  border-radius: 18px;
+  background: var(--lt-backlight);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 0 36px rgba(255, 255, 255, 0.065),
+    0 0 32px rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  animation: lt-backlight-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lt-skel-strip {
+  background: var(--film-base);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  animation: lt-strip-glide 420ms var(--ease-spring-page, cubic-bezier(0.22, 1.08, 0.36, 1)) both;
+}
+.lt-skel-strip .film-rail-track {
+  background-image: var(--film-sprocket-lit-svg);
+}
+.lt-skel-cells {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  gap: 10px;
+  padding: 10px 0;
+  background: #08080a;
+}
+.lt-skel-frame {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.lt-skel-frame.is-side {
+  opacity: 0.35;
+}
+@keyframes lt-backlight-rise {
+  from { opacity: 0.3; box-shadow: inset 0 0 0 rgba(255, 255, 255, 0); }
+  to { opacity: 1; box-shadow: inset 0 0 36px rgba(255, 255, 255, 0.065), 0 0 32px rgba(255, 255, 255, 0.04); }
+}
+@keyframes lt-strip-glide {
+  from { opacity: 0.4; transform: translate3d(38px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Override old v59 hidden skeleton rules so #rv-loading shows our backlit strip skeleton cleanly */
+html:not(.dd-no-owner) #panel-review:has(#rv-loading:not([hidden])) #rv-app {
+  display: none !important;
+}
+
+/* 6. True Circular Optical Loupe (real magnified img, centered under finger) */
+.lt-loupe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 132px;
+  height: 132px;
+  border-radius: 50% !important;
+  corner-shape: round !important;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 95;
+  opacity: 0;
+  border: 2px solid rgba(255, 255, 255, 0.46);
+  box-shadow:
+    inset 0 0 0 2px #070709,
+    inset 0 1px 2px rgba(255, 255, 255, 0.32),
+    0 14px 36px rgba(0, 0, 0, 0.82);
+  background: #060608;
+  transform: translate3d(-999px, -999px, 0) scale(0.84);
+  transition: opacity 150ms ease, transform 160ms cubic-bezier(0.22, 1.15, 0.36, 1);
+  will-change: transform, opacity;
+}
+.lt-loupe.is-active {
+  opacity: 1;
+}
+.lt-loupe-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none !important;
+  max-height: none !important;
+  pointer-events: none;
+  user-select: none;
+  display: block;
+}
+.lt-loupe::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  border: 1px solid rgba(210, 196, 160, 0.48);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 7. Print to Wall: Exposure Pulse + Matted Print Flyer + Wall Tab Bump + Wall Arrival Settle */
 .lt-expose-flash {
   position: fixed;
   inset: 0;
@@ -4910,57 +5411,72 @@ img.dd-dev-pos {
   opacity: 0;
 }
 .lt-expose-flash.is-flashing {
-  animation: dd-expose-pulse 180ms ease-out;
+  animation: dd-expose-pulse 170ms ease-out;
 }
 @keyframes dd-expose-pulse {
   0% { opacity: 0; }
-  35% { opacity: 0.15; }
+  35% { opacity: 0.14; }
   100% { opacity: 0; }
 }
-.sw-card.is-printing {
-  box-shadow: 0 0 0 4px #eae6dc, 0 18px 44px rgba(0, 0, 0, 0.72) !important;
-  border-color: #eae6dc !important;
-  transition: box-shadow 220ms ease-out, border-color 220ms ease-out;
-}
-
-/* Optical Loupe magnifying lens */
-.lt-loupe {
+.lt-print-flyer {
   position: fixed;
   top: 0;
   left: 0;
-  width: 124px;
-  height: 124px;
-  border-radius: 999px;
+  z-index: 92;
   pointer-events: none;
-  z-index: 95;
-  opacity: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 12px 32px rgba(0, 0, 0, 0.78);
-  background-color: #08080a;
-  background-repeat: no-repeat;
-  transform: translate3d(-999px, -999px, 0) scale(0.74);
-  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.2, 1.2, 0.3, 1);
+  background: #ece8df;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1.5px solid var(--adopt);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
+  transform-origin: center center;
   will-change: transform, opacity;
+  overflow: hidden;
 }
-.lt-loupe.is-active {
-  opacity: 1;
+.lt-print-flyer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
 }
-.lt-loupe::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border-radius: 999px;
-  border: 1px solid rgba(210, 196, 160, 0.42);
+.topbar .tab.is-wall-bump {
+  animation: dd-wall-tab-bump 380ms var(--ease-spring-snappy, cubic-bezier(0.22, 1.18, 0.36, 1));
+}
+@keyframes dd-wall-tab-bump {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.11); box-shadow: inset 0 0 0 1px var(--adopt); }
+  72% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+.wall-print {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+}
+.wall-print:hover {
+  transform: translate3d(0, -2px, 0);
+}
+.wall-print.is-new-print {
+  animation: dd-wall-print-settle 560ms var(--ease-spring, cubic-bezier(0.22, 1.12, 0.36, 1)) both;
+}
+@keyframes dd-wall-print-settle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.94);
+    box-shadow: 0 0 0 2px var(--adopt), 0 18px 40px rgba(0, 0, 0, 0.7);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(1.015);
+    box-shadow: 0 0 0 1.5px var(--adopt), 0 10px 26px rgba(0, 0, 0, 0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: none;
+  }
 }
 
-/* 6. Archive Negative Binder Sleeves */
+/* 8. Archive Negative Binder Sleeves */
 .lib-card.neg-sleeve,
 .liked-card.neg-sleeve {
   position: relative;
@@ -4984,26 +5500,64 @@ img.dd-dev-pos {
   pointer-events: none;
 }
 
-/* 7. Wall Print Arrival Settle */
-.wall-print {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+/* 9. Spatial Darkroom Section Transitions */
+.panel.is-tab-fade.dd-trans-strip {
+  animation: dd-trans-strip-in 420ms var(--ease-spring-page, cubic-bezier(0.22, 1.08, 0.36, 1)) both;
 }
-.wall-print:hover {
-  transform: translate3d(0, -2px, 0);
+.panel.is-tab-fade.dd-trans-wall {
+  animation: dd-trans-wall-in 440ms var(--ease-spring-page, cubic-bezier(0.22, 1.08, 0.36, 1)) both;
 }
-
-/* 8. Pull-through Section Transitions */
-.panel.is-tab-fade {
-  animation: dd-strip-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.panel.is-tab-fade.dd-trans-lighttable {
+  animation: dd-trans-lt-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes dd-strip-in {
+.panel.is-tab-fade.dd-trans-lighttable .lt-light-box {
+  animation: lt-backlight-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.panel.is-tab-fade.dd-trans-lighttable .lt-strip-track {
+  animation: lt-strip-glide 440ms var(--ease-spring-page, cubic-bezier(0.22, 1.08, 0.36, 1)) both;
+}
+@keyframes dd-trans-strip-in {
   from {
     opacity: 0;
-    transform: translate3d(calc(var(--dd-dir, 1) * 28px), 0, 0);
+    transform: translate3d(calc(var(--dd-dir, 1) * 44px), 0, 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes dd-trans-wall-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes dd-trans-lt-in {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.is-tab-fade.dd-trans-strip,
+  .panel.is-tab-fade.dd-trans-wall,
+  .panel.is-tab-fade.dd-trans-lighttable,
+  .panel.is-tab-fade.dd-trans-lighttable .lt-light-box,
+  .panel.is-tab-fade.dd-trans-lighttable .lt-strip-track,
+  .lt-skel-box,
+  .lt-skel-strip,
+  .wall-print.is-new-print,
+  .topbar .tab.is-wall-bump {
+    animation: none !important;
   }
 }
 
@@ -5014,4 +5568,9 @@ img.dd-dev-pos {
   .report-card.roll-card {
     grid-template-columns: 28px minmax(0, 1fr);
   }
+  .rv-stage.lt-stage {
+    min-height: 320px;
+  }
 }
+
+.report-card.roll-card .report-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; }

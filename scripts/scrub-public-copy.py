@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 73  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 74  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 CRIT_CSS_PATH = PUBLIC / "critical.css"
 THUMBS_DIR = PUBLIC / "reports" / "media" / "thumbs"
@@ -275,6 +275,29 @@ def scrub_json(path: Path) -> bool:
             return {k: walk(v) for k, v in node.items()}
         return node
     next_ = walk(data)
+    if isinstance(next_, list) and path.parent.name == "reports":
+        for ed in next_:
+            if not isinstance(ed, dict) or not ed.get("file"):
+                continue
+            rpath = path.parent / ed["file"]
+            if not rpath.is_file():
+                continue
+            rhtml = rpath.read_text(encoding="utf-8")
+            thumbs = []
+            for code, body in re.findall(r'<article[^>]+data-code="([^"]+)"[^>]*>(.*?)</article>', rhtml, re.S):
+                im = re.search(r'<img[^>]+src="([^"]+)"', body)
+                if not im:
+                    continue
+                src = im.group(1)
+                if src.startswith("/reports/media/") and "/thumbs/" not in src:
+                    fname = src.rsplit("/", 1)[-1]
+                    if (THUMBS_DIR / fname).exists():
+                        src = f"/reports/media/thumbs/{fname}"
+                thumbs.append({"code": code, "src": src})
+                if len(thumbs) >= 10:
+                    break
+            if thumbs:
+                ed["thumbs"] = thumbs
     out = json.dumps(next_, indent=2, ensure_ascii=False) + "\n"
     if out != raw:
         path.write_text(out, encoding="utf-8")
@@ -310,14 +333,16 @@ DARKROOM_REPORT_TOPBAR = (
 )
 
 
+GREASE_PATHS = [
+    "M24,10 C56,2 106,6 116,28 C123,49 107,84 68,90 C28,95 6,79 5,48 C4,21 20,7 52,8 C66,8 78,11 86,15",
+    "M18,14 C48,3 102,4 114,24 C124,44 110,82 72,91 C34,98 8,82 6,52 C4,24 22,9 58,9 C74,9 84,13 90,16",
+    "M28,11 C62,3 108,8 117,31 C122,52 104,86 64,91 C26,95 7,77 6,46 C5,20 24,8 56,9 C70,10 82,13 88,16",
+]
+
+
 def _build_cut_film_sheet(arts, roll_label):
     import html as _h
     NL = chr(10)
-    grease_svg = (
-        '<svg class="cs-grease-svg" viewBox="0 0 120 74" preserveAspectRatio="none" aria-hidden="true">'
-        '<path pathLength="100" d="M22,12 C52,2 102,5 113,26 C121,44 103,67 66,70 C31,72 8,59 6,38 C4,19 20,8 48,8"/>'
-        '</svg>'
-    )
     strips = []
     for start in range(0, len(arts), 5):
         grp = arts[start:start + 5]
@@ -325,15 +350,21 @@ def _build_cut_film_sheet(arts, roll_label):
         cells = []
         for offset, (code, title, src, w, h) in enumerate(grp):
             idx = start + offset + 1
+            gp = GREASE_PATHS[idx % len(GREASE_PATHS)]
+            grease_svg = (
+                '<svg class="cs-grease-svg" viewBox="0 0 124 98" preserveAspectRatio="none" aria-hidden="true">'
+                f'<path vector-effect="non-scaling-stroke" pathLength="100" d="{gp}"/>'
+                '</svg>'
+            )
             thumb = (
-                f'<span class="cs-thumb-wrap"><img src="{src}" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">{grease_svg}<span class="cs-adopt-pin" aria-hidden="true"></span></span>'
-                if src else f'<span class="cs-thumb-wrap">{grease_svg}<span class="cs-adopt-pin" aria-hidden="true"></span></span>'
+                f'<span class="cs-thumb-wrap"><img src="{src}" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"><span class="cs-adopt-pin" aria-hidden="true"></span></span>'
+                if src else '<span class="cs-thumb-wrap"><span class="cs-adopt-pin" aria-hidden="true"></span></span>'
             )
             cells.append(
                 f'            <a class="cs-cell" href="#{_h.escape(code.lower(), True)}" data-cs-code="{_h.escape(code, True)}">'
                 f'{thumb}<span class="cs-cap"><span class="cs-cap-top"><span class="cs-num">{idx:02d} ▸</span>'
                 f'<span class="cs-code">{_h.escape(code, True)}</span></span>'
-                f'<span class="cs-title">{_h.escape(title, True)}</span></span></a>'
+                f'<span class="cs-title">{_h.escape(title, True)}</span></span>{grease_svg}</a>'
             )
         strips.append(NL.join([
             '        <div class="cs-strip-row">',
@@ -368,8 +399,8 @@ def upgrade_darkroom_report(text: str, stem: str) -> str:
             title = re.sub(r'<[^>]+>', '', tm.group(1)).strip() if tm else code
             im = re.search(r'<img[^>]+src="([^"]+)"[^>]*>', body)
             src = im.group(1) if im else ""
-            wm = re.search(r'width="(d+)"', im.group(0)) if im else None
-            hm = re.search(r'height="(d+)"', im.group(0)) if im else None
+            wm = re.search(r'width="(\d+)"', im.group(0)) if im else None
+            hm = re.search(r'height="(\d+)"', im.group(0)) if im else None
             arts.append((code, title, src, wm.group(1) if wm else "640", hm.group(1) if hm else "360"))
         mdate = re.match(r'(\d{4}-\d{2}-\d{2})', stem)
         roll_label = f"ROLL {mdate.group(1)}" if mdate else "ROLL"

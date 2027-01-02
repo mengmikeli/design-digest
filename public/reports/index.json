@@ -13,7 +13,49 @@
     ],
     "file": "2027-01-02.html",
     "count": 10,
-    "note": "Ten pieces from 1 Jan. Two lessons open the edition: button labels that keep their shared letters, and a press that scales only the background. Then a metro card that marks the right door, agent progress that folds away, a world clock of miniature cities, a message scheduled by raising the sun, shoreline foam, an interactive New Year's building, a coffee shop identity and a staggered portfolio."
+    "note": "Ten pieces from 1 Jan. Two lessons open the edition: button labels that keep their shared letters, and a press that scales only the background. Then a metro card that marks the right door, agent progress that folds away, a world clock of miniature cities, a message scheduled by raising the sun, shoreline foam, an interactive New Year's building, a coffee shop identity and a staggered portfolio.",
+    "thumbs": [
+      {
+        "code": "D0102-I1",
+        "src": "/reports/media/thumbs/d0102-i1-shared-letter-button.webp"
+      },
+      {
+        "code": "D0102-I2",
+        "src": "/reports/media/thumbs/d0102-i2-button-background-press.webp"
+      },
+      {
+        "code": "D0102-W1",
+        "src": "/reports/media/thumbs/d0102-w1-metro-exit-door.webp"
+      },
+      {
+        "code": "D0102-W2",
+        "src": "/reports/media/thumbs/d0102-w2-agent-run-controls.webp"
+      },
+      {
+        "code": "D0102-M1",
+        "src": "/reports/media/thumbs/d0102-m1-architectural-world-clock.webp"
+      },
+      {
+        "code": "D0102-M2",
+        "src": "/reports/media/thumbs/d0102-m2-schedule-by-sunrise.webp"
+      },
+      {
+        "code": "D0102-G1",
+        "src": "/reports/media/thumbs/d0102-g1-shoreline-depth-foam.webp"
+      },
+      {
+        "code": "D0102-G2",
+        "src": "/reports/media/thumbs/d0102-g2-promise-new-year.webp"
+      },
+      {
+        "code": "D0102-B1",
+        "src": "/reports/media/thumbs/d0102-b1-seven-grounds.webp"
+      },
+      {
+        "code": "D0102-B2",
+        "src": "/reports/media/thumbs/d0102-b2-arian-atmar-portfolio.webp"
+      }
+    ]
   },
   {
     "date": "2027-01-01",
@@ -29,7 +71,49 @@
     ],
     "file": "2027-01-01-weekly.html",
     "count": 10,
-    "note": "Missed this week: ten popular pieces no daily carried, led by jhey’s lesson on patient form errors, peter’s alarm wheel and david’s huddling snow birds."
+    "note": "Missed this week: ten popular pieces no daily carried, led by jhey’s lesson on patient form errors, peter’s alarm wheel and david’s huddling snow birds.",
+    "thumbs": [
+      {
+        "code": "WK0101-I1",
+        "src": "/reports/media/thumbs/wk0101-i1-patient-form-validation.webp"
+      },
+      {
+        "code": "WK0101-I2",
+        "src": "/reports/media/thumbs/wk0101-i2-unslop-part-four.webp"
+      },
+      {
+        "code": "WK0101-I3",
+        "src": "/reports/media/thumbs/wk0101-i3-relative-sliders.webp"
+      },
+      {
+        "code": "WK0101-I4",
+        "src": "/reports/media/thumbs/wk0101-i4-steady-button-labels.webp"
+      },
+      {
+        "code": "WK0101-W1",
+        "src": "/reports/media/thumbs/wk0101-w1-receipt-onto-charge.webp"
+      },
+      {
+        "code": "WK0101-M1",
+        "src": "/reports/media/thumbs/wk0101-m1-alarm-wheel.webp"
+      },
+      {
+        "code": "WK0101-M2",
+        "src": "/reports/media/thumbs/wk0101-m2-decision-wheel.webp"
+      },
+      {
+        "code": "WK0101-G1",
+        "src": "/reports/media/thumbs/wk0101-g1-snow-tit-huddle.webp"
+      },
+      {
+        "code": "WK0101-G2",
+        "src": "/reports/media/thumbs/wk0101-g2-jellyfish.webp"
+      },
+      {
+        "code": "WK0101-B1",
+        "src": "/reports/media/thumbs/wk0101-b1-hemisphere-index.webp"
+      }
+    ]
   },
   {
     "date": "2027-01-01",
@@ -45,7 +129,49 @@
     ],
     "file": "2027-01-01.html",
     "count": 10,
-    "note": "Ten pieces from 31 Dec. Three lessons open the edition: a Shift-select that can step back, shadows built from three layers, and a chart that compares today at the same hour. Then controls that freeze in mid-air, a password that zips shut, glasses that pop out of their case on the Lock Screen, a wallet that prints a receipt, a particle-sea beach miniature, a luggage identity and floppy-disk icons."
+    "note": "Ten pieces from 31 Dec. Three lessons open the edition: a Shift-select that can step back, shadows built from three layers, and a chart that compares today at the same hour. Then controls that freeze in mid-air, a password that zips shut, glasses that pop out of their case on the Lock Screen, a wallet that prints a receipt, a particle-sea beach miniature, a luggage identity and floppy-disk icons.",
+    "thumbs": [
+      {
+        "code": "D0101-I1",
+        "src": "/reports/media/thumbs/d0101-i1-range-selection-anchor.webp"
+      },
+      {
+        "code": "D0101-I2",
+        "src": "/reports/media/thumbs/d0101-i2-layered-shadows.webp"
+      },
+      {
+        "code": "D0101-I3",
+        "src": "/reports/media/thumbs/d0101-i3-chart-today-not-over.webp"
+      },
+      {
+        "code": "D0101-W1",
+        "src": "/reports/media/thumbs/d0101-w1-hangtime-ui.webp"
+      },
+      {
+        "code": "D0101-W2",
+        "src": "/reports/media/thumbs/d0101-w2-zip-password.webp"
+      },
+      {
+        "code": "D0101-M1",
+        "src": "/reports/media/thumbs/d0101-m1-glasses-case-live-activity.webp"
+      },
+      {
+        "code": "D0101-M2",
+        "src": "/reports/media/thumbs/d0101-m2-leather-wallet-receipt.webp"
+      },
+      {
+        "code": "D0101-G1",
+        "src": "/reports/media/thumbs/d0101-g1-beach-miniature.webp"
+      },
+      {
+        "code": "D0101-B1",
+        "src": "/reports/media/thumbs/d0101-b1-unladen-identity.webp"
+      },
+      {
+        "code": "D0101-B2",
+        "src": "/reports/media/thumbs/d0101-b2-floppy-skeuomorphism.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-31",
@@ -61,7 +187,49 @@
     ],
     "file": "2026-12-31.html",
     "count": 10,
-    "note": "Ten pieces from 30 Dec. Three lessons open the edition: dates that slide in when you swipe a list, menus that open from their trigger, and headlines balanced across lines. Then water that rises as you log a drink, a chess-piece theme toggle, a keyboard rebuilt as a label maker, a map that folds itself for offline use, a portfolio revealed layer by layer, and two poster and identity studies."
+    "note": "Ten pieces from 30 Dec. Three lessons open the edition: dates that slide in when you swipe a list, menus that open from their trigger, and headlines balanced across lines. Then water that rises as you log a drink, a chess-piece theme toggle, a keyboard rebuilt as a label maker, a map that folds itself for offline use, a portfolio revealed layer by layer, and two poster and identity studies.",
+    "thumbs": [
+      {
+        "code": "D1231-I1",
+        "src": "/reports/media/thumbs/d1231-i1-swipe-reveal-dates.webp"
+      },
+      {
+        "code": "D1231-I2",
+        "src": "/reports/media/thumbs/d1231-i2-menu-origin.webp"
+      },
+      {
+        "code": "D1231-I3",
+        "src": "/reports/media/thumbs/d1231-i3-text-wrap-balance.webp"
+      },
+      {
+        "code": "D1231-W1",
+        "src": "/reports/media/thumbs/d1231-w1-water-tracker.webp"
+      },
+      {
+        "code": "D1231-W2",
+        "src": "/reports/media/thumbs/d1231-w2-chess-theme-toggle.webp"
+      },
+      {
+        "code": "D1231-M1",
+        "src": "/reports/media/thumbs/d1231-m1-label-maker-keyboard.webp"
+      },
+      {
+        "code": "D1231-M2",
+        "src": "/reports/media/thumbs/d1231-m2-fold-offline-map.webp"
+      },
+      {
+        "code": "D1231-G1",
+        "src": "/reports/media/thumbs/d1231-g1-layered-portfolio.webp"
+      },
+      {
+        "code": "D1231-B1",
+        "src": "/reports/media/thumbs/d1231-b1-motion-posters.webp"
+      },
+      {
+        "code": "D1231-B2",
+        "src": "/reports/media/thumbs/d1231-b2-letup-identity.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-30",
@@ -77,7 +245,45 @@
     ],
     "file": "2026-12-30.html",
     "count": 9,
-    "note": "Nine pieces from 29 Dec. Two lessons open the edition: ten final fixes for a generic interface, and why a paused song should dim its whole cover. Then a run chart linked to its route, a signature that writes itself, a phone setting sent as a text, a budget where dollars take up space, thirteen code-grown creatures, and two poster series."
+    "note": "Nine pieces from 29 Dec. Two lessons open the edition: ten final fixes for a generic interface, and why a paused song should dim its whole cover. Then a run chart linked to its route, a signature that writes itself, a phone setting sent as a text, a budget where dollars take up space, thirteen code-grown creatures, and two poster series.",
+    "thumbs": [
+      {
+        "code": "D1230-I1",
+        "src": "/reports/media/thumbs/d1230-i1-unslop-ui-part-5.webp"
+      },
+      {
+        "code": "D1230-I2",
+        "src": "/reports/media/thumbs/d1230-i2-dim-paused-cover.webp"
+      },
+      {
+        "code": "D1230-W1",
+        "src": "/reports/media/thumbs/d1230-w1-linked-run-chart.webp"
+      },
+      {
+        "code": "D1230-W2",
+        "src": "/reports/media/thumbs/d1230-w2-penstroke-signature.webp"
+      },
+      {
+        "code": "D1230-M1",
+        "src": "/reports/media/thumbs/d1230-m1-text-a-setting.webp"
+      },
+      {
+        "code": "D1230-M2",
+        "src": "/reports/media/thumbs/d1230-m2-budget-tray.webp"
+      },
+      {
+        "code": "D1230-G1",
+        "src": "/reports/media/thumbs/d1230-g1-morphogenesis-creatures.webp"
+      },
+      {
+        "code": "D1230-B1",
+        "src": "/reports/media/thumbs/d1230-b1-imaginary-signals.webp"
+      },
+      {
+        "code": "D1230-B2",
+        "src": "/reports/media/thumbs/d1230-b2-button-and-fuse.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-29",
@@ -93,7 +299,45 @@
     ],
     "file": "2026-12-29.html",
     "count": 9,
-    "note": "Nine pieces from 28 Dec. Two lessons open the edition: why spring animations survive an interruption, and how to give floating labels weight. Then twelve controls animated by living black tar, a recording whose noise you pull out by hand, a backspace key that restores text when you slide back, a pocket flight tracker with a throttle, drawings that come alive as clay characters, a motion-trail brand identity, and a series of typographic posters."
+    "note": "Nine pieces from 28 Dec. Two lessons open the edition: why spring animations survive an interruption, and how to give floating labels weight. Then twelve controls animated by living black tar, a recording whose noise you pull out by hand, a backspace key that restores text when you slide back, a pocket flight tracker with a throttle, drawings that come alive as clay characters, a motion-trail brand identity, and a series of typographic posters.",
+    "thumbs": [
+      {
+        "code": "D1229-I1",
+        "src": "/reports/media/thumbs/d1229-i1-interruptible-springs.webp"
+      },
+      {
+        "code": "D1229-I2",
+        "src": "/reports/media/thumbs/d1229-i2-smoothed-floating-labels.webp"
+      },
+      {
+        "code": "D1229-W1",
+        "src": "/reports/media/thumbs/d1229-w1-specimen-ui.webp"
+      },
+      {
+        "code": "D1229-W2",
+        "src": "/reports/media/thumbs/d1229-w2-pull-out-noise.webp"
+      },
+      {
+        "code": "D1229-M1",
+        "src": "/reports/media/thumbs/d1229-m1-two-way-backspace.webp"
+      },
+      {
+        "code": "D1229-M2",
+        "src": "/reports/media/thumbs/d1229-m2-pocket-flight-throttle.webp"
+      },
+      {
+        "code": "D1229-G1",
+        "src": "/reports/media/thumbs/d1229-g1-claymation-drawing.webp"
+      },
+      {
+        "code": "D1229-B1",
+        "src": "/reports/media/thumbs/d1229-b1-kinetic-intelligence.webp"
+      },
+      {
+        "code": "D1229-B2",
+        "src": "/reports/media/thumbs/d1229-b2-whatsit-posters.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-28",
@@ -109,7 +353,49 @@
     ],
     "file": "2026-12-28.html",
     "count": 10,
-    "note": "Ten pieces: two lessons on keeping web bottom-sheet swipes smooth with CSS scroll snap and ten concrete fixes to unslop a UI, a Kyoto location pin that opens like a window blind, playable controls in the rueca living case study, walking-radius rings for Google Maps, a smart home app controlled on the hardware itself, an open-source GLSL cutaway shader pipeline, a pure-math WebGPU ravine in Rust and Wasm, a tape recorder that prints call-note receipts, and redlining a vibecoded dashboard."
+    "note": "Ten pieces: two lessons on keeping web bottom-sheet swipes smooth with CSS scroll snap and ten concrete fixes to unslop a UI, a Kyoto location pin that opens like a window blind, playable controls in the rueca living case study, walking-radius rings for Google Maps, a smart home app controlled on the hardware itself, an open-source GLSL cutaway shader pipeline, a pure-math WebGPU ravine in Rust and Wasm, a tape recorder that prints call-note receipts, and redlining a vibecoded dashboard.",
+    "thumbs": [
+      {
+        "code": "D1228-I1",
+        "src": "/reports/media/thumbs/d1228-i1-scroll-snap-sheet.webp"
+      },
+      {
+        "code": "D1228-I2",
+        "src": "/reports/media/thumbs/d1228-i2-unslop-ui-part3.webp"
+      },
+      {
+        "code": "D1228-W1",
+        "src": "/reports/media/thumbs/d1228-w1-location-blinds.webp"
+      },
+      {
+        "code": "D1228-W2",
+        "src": "/reports/media/thumbs/d1228-w2-rueca-controls.webp"
+      },
+      {
+        "code": "D1228-M1",
+        "src": "/reports/media/thumbs/d1228-m1-walking-radius.webp"
+      },
+      {
+        "code": "D1228-M2",
+        "src": "/reports/media/thumbs/d1228-m2-hardware-smart-home.webp"
+      },
+      {
+        "code": "D1228-G1",
+        "src": "/reports/media/thumbs/d1228-g1-sections-cutaway.webp"
+      },
+      {
+        "code": "D1228-G2",
+        "src": "/reports/media/thumbs/d1228-g2-webgpu-ravine.webp"
+      },
+      {
+        "code": "D1228-B1",
+        "src": "/reports/media/thumbs/d1228-b1-ajar-tape-notes.webp"
+      },
+      {
+        "code": "D1228-B2",
+        "src": "/reports/media/thumbs/d1228-b2-unslop-dashboard.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-27",
@@ -124,7 +410,37 @@
     ],
     "file": "2026-12-27.html",
     "count": 7,
-    "note": "Seven pieces: two lessons on shared layout animation and hiding a filter-row scrollbar, peelable buttons, a travel journal of string-tie envelopes, a frosted gym bag that spills open, the rueca landing page as a set of posters, and exploded technical illustrations."
+    "note": "Seven pieces: two lessons on shared layout animation and hiding a filter-row scrollbar, peelable buttons, a travel journal of string-tie envelopes, a frosted gym bag that spills open, the rueca landing page as a set of posters, and exploded technical illustrations.",
+    "thumbs": [
+      {
+        "code": "D1227-I1",
+        "src": "/reports/media/thumbs/d1227-i1-shared-layout.webp"
+      },
+      {
+        "code": "D1227-I2",
+        "src": "/reports/media/thumbs/d1227-i2-filter-scrollbar.webp"
+      },
+      {
+        "code": "D1227-W1",
+        "src": "/reports/media/thumbs/d1227-w1-peelable-button.webp"
+      },
+      {
+        "code": "D1227-M1",
+        "src": "/reports/media/thumbs/d1227-m1-envelope-trips.webp"
+      },
+      {
+        "code": "D1227-M2",
+        "src": "/reports/media/thumbs/d1227-m2-frosted-gym-bag.webp"
+      },
+      {
+        "code": "D1227-B1",
+        "src": "/reports/media/thumbs/d1227-b1-rueca-poster-page.webp"
+      },
+      {
+        "code": "D1227-B2",
+        "src": "/reports/media/thumbs/d1227-b2-daksh-exploded.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-26",
@@ -139,7 +455,45 @@
     ],
     "file": "2026-12-26.html",
     "count": 9,
-    "note": "Nine pieces: two lessons on taking the generic look out of an interface, a music player whose pup chases the cursor, a font you can play games in, a notebook page that peels away, streak trophies that change with the day, delivery tracking as a pixel game, Christmas micrographics on ornaments and packs, and ciguleva's Christmas illustrations."
+    "note": "Nine pieces: two lessons on taking the generic look out of an interface, a music player whose pup chases the cursor, a font you can play games in, a notebook page that peels away, streak trophies that change with the day, delivery tracking as a pixel game, Christmas micrographics on ornaments and packs, and ciguleva's Christmas illustrations.",
+    "thumbs": [
+      {
+        "code": "D1226-I1",
+        "src": "/reports/media/thumbs/d1226-i1-unslop-part2.webp"
+      },
+      {
+        "code": "D1226-I2",
+        "src": "/reports/media/thumbs/d1226-i2-unslop-dashboard.webp"
+      },
+      {
+        "code": "D1226-W1",
+        "src": "/reports/media/thumbs/d1226-w1-pup-volume.webp"
+      },
+      {
+        "code": "D1226-W2",
+        "src": "/reports/media/thumbs/d1226-w2-gamefont.webp"
+      },
+      {
+        "code": "D1226-W3",
+        "src": "/reports/media/thumbs/d1226-w3-notebook-peel.webp"
+      },
+      {
+        "code": "D1226-M1",
+        "src": "/reports/media/thumbs/d1226-m1-streaks-trophies.webp"
+      },
+      {
+        "code": "D1226-M2",
+        "src": "/reports/media/thumbs/d1226-m2-pixel-delivery.webp"
+      },
+      {
+        "code": "D1226-B1",
+        "src": "/reports/media/thumbs/d1226-b1-christmas-micrographics.webp"
+      },
+      {
+        "code": "D1226-B2",
+        "src": "/reports/media/thumbs/d1226-b2-ciguleva-christmas.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-25",
@@ -155,7 +509,49 @@
     ],
     "file": "2026-12-25-weekly.html",
     "count": 10,
-    "note": "Missed this week: ten popular pieces no daily carried, led by Dmitry Kurash’s micrographics generator, FinkTheArtist’s Moveset UI and four practical design-engineering lessons."
+    "note": "Missed this week: ten popular pieces no daily carried, led by Dmitry Kurash’s micrographics generator, FinkTheArtist’s Moveset UI and four practical design-engineering lessons.",
+    "thumbs": [
+      {
+        "code": "WK1225-I1",
+        "src": "/reports/media/thumbs/wk1225-i1-stacked-shadows.webp"
+      },
+      {
+        "code": "WK1225-I2",
+        "src": "/reports/media/thumbs/wk1225-i2-button-spinner-width.webp"
+      },
+      {
+        "code": "WK1225-I3",
+        "src": "/reports/media/thumbs/wk1225-i3-safe-area-inset.webp"
+      },
+      {
+        "code": "WK1225-I4",
+        "src": "/reports/media/thumbs/wk1225-i4-canvas-navigation.webp"
+      },
+      {
+        "code": "WK1225-W1",
+        "src": "/reports/media/thumbs/wk1225-w1-moveset-ui.webp"
+      },
+      {
+        "code": "WK1225-W2",
+        "src": "/reports/media/thumbs/wk1225-w2-atf-specimen.webp"
+      },
+      {
+        "code": "WK1225-M1",
+        "src": "/reports/media/thumbs/wk1225-m1-matinee-wall.webp"
+      },
+      {
+        "code": "WK1225-G1",
+        "src": "/reports/media/thumbs/wk1225-g1-wateryjs.webp"
+      },
+      {
+        "code": "WK1225-B1",
+        "src": "/reports/media/thumbs/wk1225-b1-micrographics-tool.webp"
+      },
+      {
+        "code": "WK1225-B2",
+        "src": "/reports/media/thumbs/wk1225-b2-rueca-cards.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-25",
@@ -171,7 +567,41 @@
     ],
     "file": "2026-12-25.html",
     "count": 8,
-    "note": "Eight pieces: two lessons on a sheet that opens a gap and icons that go from rounded to sharp, a SUMMON switch buried by sand, a wallet card unwrapped by peeling its film, a flip calendar that peeks at holidays, Spotify rebuilt as an iPod classic, a creature learning to swing, and Yax's LULL power-diagram identity."
+    "note": "Eight pieces: two lessons on a sheet that opens a gap and icons that go from rounded to sharp, a SUMMON switch buried by sand, a wallet card unwrapped by peeling its film, a flip calendar that peeks at holidays, Spotify rebuilt as an iPod classic, a creature learning to swing, and Yax's LULL power-diagram identity.",
+    "thumbs": [
+      {
+        "code": "D1225-I1",
+        "src": "/reports/media/thumbs/d1225-i1-sheet-gap.webp"
+      },
+      {
+        "code": "D1225-I2",
+        "src": "/reports/media/thumbs/d1225-i2-icon-style-engine.webp"
+      },
+      {
+        "code": "D1225-W1",
+        "src": "/reports/media/thumbs/d1225-w1-summon-sand.webp"
+      },
+      {
+        "code": "D1225-W2",
+        "src": "/reports/media/thumbs/d1225-w2-peel-wallet-film.webp"
+      },
+      {
+        "code": "D1225-M1",
+        "src": "/reports/media/thumbs/d1225-m1-flip-calendar.webp"
+      },
+      {
+        "code": "D1225-M2",
+        "src": "/reports/media/thumbs/d1225-m2-ipod-classic.webp"
+      },
+      {
+        "code": "D1225-G1",
+        "src": "/reports/media/thumbs/d1225-g1-creature-swing.webp"
+      },
+      {
+        "code": "D1225-B1",
+        "src": "/reports/media/thumbs/d1225-b1-lull-identity.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-24",
@@ -187,7 +617,41 @@
     ],
     "file": "2026-12-24.html",
     "count": 8,
-    "note": "Eight new pieces: two design lessons on sidebar styles and changing numbers, holiday lights you plug in from a second browser window, a concert pass checked in by tearing its stub, a swipe to confirm a rent payment, a pixel inbox that ends with a lounging shiba, a snowed-in Christmas pyramid, and jshguo's Micrographics XI."
+    "note": "Eight new pieces: two design lessons on sidebar styles and changing numbers, holiday lights you plug in from a second browser window, a concert pass checked in by tearing its stub, a swipe to confirm a rent payment, a pixel inbox that ends with a lounging shiba, a snowed-in Christmas pyramid, and jshguo's Micrographics XI.",
+    "thumbs": [
+      {
+        "code": "D1224-I1",
+        "src": "/reports/media/thumbs/d1224-i1-sidebar-styles.webp"
+      },
+      {
+        "code": "D1224-I2",
+        "src": "/reports/media/thumbs/d1224-i2-changing-numbers.webp"
+      },
+      {
+        "code": "D1224-W1",
+        "src": "/reports/media/thumbs/d1224-w1-holiday-lights-cord.webp"
+      },
+      {
+        "code": "D1224-W2",
+        "src": "/reports/media/thumbs/d1224-w2-tear-concert-stub.webp"
+      },
+      {
+        "code": "D1224-W3",
+        "src": "/reports/media/thumbs/d1224-w3-swipe-before-rent.webp"
+      },
+      {
+        "code": "D1224-M1",
+        "src": "/reports/media/thumbs/d1224-m1-inbox-zero-shiba.webp"
+      },
+      {
+        "code": "D1224-G1",
+        "src": "/reports/media/thumbs/d1224-g1-christmas-pyramid.webp"
+      },
+      {
+        "code": "D1224-B1",
+        "src": "/reports/media/thumbs/d1224-b1-jshguo-micrographics-xi.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-23",
@@ -203,7 +667,41 @@
     ],
     "file": "2026-12-23.html",
     "count": 8,
-    "note": "Eight new pieces: two short CSS lessons on fields that size to their content and fallback fonts that match, a ceramic focus timer you spin, a pass scratched open with a brass coin, a cozy health-app welcome, an illustrated travel journal, a cake you can cut anywhere, and jshguo's Micrographics X."
+    "note": "Eight new pieces: two short CSS lessons on fields that size to their content and fallback fonts that match, a ceramic focus timer you spin, a pass scratched open with a brass coin, a cozy health-app welcome, an illustrated travel journal, a cake you can cut anywhere, and jshguo's Micrographics X.",
+    "thumbs": [
+      {
+        "code": "D1223-I1",
+        "src": "/reports/media/thumbs/d1223-i1-field-sizing-content.webp"
+      },
+      {
+        "code": "D1223-I2",
+        "src": "/reports/media/thumbs/d1223-i2-font-size-adjust.webp"
+      },
+      {
+        "code": "D1223-W1",
+        "src": "/reports/media/thumbs/d1223-w1-ceramic-focus-timer.webp"
+      },
+      {
+        "code": "D1223-W2",
+        "src": "/reports/media/thumbs/d1223-w2-foil-scratch-coin.webp"
+      },
+      {
+        "code": "D1223-M1",
+        "src": "/reports/media/thumbs/d1223-m1-cozy-welcome-health.webp"
+      },
+      {
+        "code": "D1223-M2",
+        "src": "/reports/media/thumbs/d1223-m2-travel-journal.webp"
+      },
+      {
+        "code": "D1223-G1",
+        "src": "/reports/media/thumbs/d1223-g1-cake-cross-section.webp"
+      },
+      {
+        "code": "D1223-B1",
+        "src": "/reports/media/thumbs/d1223-b1-jshguo-micrographics-x.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-22",
@@ -219,7 +717,37 @@
     ],
     "file": "2026-12-22.html",
     "count": 7,
-    "note": "Seven new pieces: two short lessons on SVG transform origins and validation timing, an effort slider that heats up, a profile picture that melts into the Dynamic Island, illustrated leaderboards and badges, a weather app that rains, and jshguo's triangle studies."
+    "note": "Seven new pieces: two short lessons on SVG transform origins and validation timing, an effort slider that heats up, a profile picture that melts into the Dynamic Island, illustrated leaderboards and badges, a weather app that rains, and jshguo's triangle studies.",
+    "thumbs": [
+      {
+        "code": "D1222-I1",
+        "src": "/reports/media/thumbs/d1222-i1-svg-transform-box-fill.webp"
+      },
+      {
+        "code": "D1222-I2",
+        "src": "/reports/media/thumbs/d1222-i2-user-invalid-timing.webp"
+      },
+      {
+        "code": "D1222-W1",
+        "src": "/reports/media/thumbs/d1222-w1-effort-slider-heat.webp"
+      },
+      {
+        "code": "D1222-W2",
+        "src": "/reports/media/thumbs/d1222-w2-profile-melt-dynamic-island.webp"
+      },
+      {
+        "code": "D1222-M1",
+        "src": "/reports/media/thumbs/d1222-m1-leaderboards-badges.webp"
+      },
+      {
+        "code": "D1222-G1",
+        "src": "/reports/media/thumbs/d1222-g1-weather-app-rains.webp"
+      },
+      {
+        "code": "D1222-B1",
+        "src": "/reports/media/thumbs/d1222-b1-jshguo-micrographics-ix.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-21",
@@ -235,7 +763,37 @@
     ],
     "file": "2026-12-21.html",
     "count": 7,
-    "note": "Seven new pieces: a SwiftUI rule for turning scroll position into an index, calmer flight-status banners, a Paper app remake, a keyboard turned into a koi pond, a first-person cat making a mess, a claw machine for souls, and Yax's Seccora identity."
+    "note": "Seven new pieces: a SwiftUI rule for turning scroll position into an index, calmer flight-status banners, a Paper app remake, a keyboard turned into a koi pond, a first-person cat making a mess, a claw machine for souls, and Yax's Seccora identity.",
+    "thumbs": [
+      {
+        "code": "D1221-I1",
+        "src": "/reports/media/thumbs/d1221-i1-scroll-geometry-index.webp"
+      },
+      {
+        "code": "D1221-W1",
+        "src": "/reports/media/thumbs/d1221-w1-cleaner-ui-banners.webp"
+      },
+      {
+        "code": "D1221-M1",
+        "src": "/reports/media/thumbs/d1221-m1-paper-remake.webp"
+      },
+      {
+        "code": "D1221-G1",
+        "src": "/reports/media/thumbs/d1221-g1-old-world-keyboard-koi.webp"
+      },
+      {
+        "code": "D1221-G2",
+        "src": "/reports/media/thumbs/d1221-g2-first-person-cat.webp"
+      },
+      {
+        "code": "D1221-G3",
+        "src": "/reports/media/thumbs/d1221-g3-soul-claw.webp"
+      },
+      {
+        "code": "D1221-B1",
+        "src": "/reports/media/thumbs/d1221-b1-seccora-identity.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-20",
@@ -251,7 +809,41 @@
     ],
     "file": "2026-12-20.html",
     "count": 8,
-    "note": "Eight new pieces: a dialog list that stops scrolling at its end instead of moving the page, marquees that scroll at the same speed instead of the same duration, a dialog that slides down a funnel, a fantasy password strength meter, a username picker with pixel pets, a mouse stealing crumbs under an Esc key, PLANT's over-decorated letters and jshguo's micrographics posters."
+    "note": "Eight new pieces: a dialog list that stops scrolling at its end instead of moving the page, marquees that scroll at the same speed instead of the same duration, a dialog that slides down a funnel, a fantasy password strength meter, a username picker with pixel pets, a mouse stealing crumbs under an Esc key, PLANT's over-decorated letters and jshguo's micrographics posters.",
+    "thumbs": [
+      {
+        "code": "D1220-I1",
+        "src": "/reports/media/thumbs/d1220-i1-dialog-overscroll-contain.webp"
+      },
+      {
+        "code": "D1220-I2",
+        "src": "/reports/media/thumbs/d1220-i2-same-speed-marquee.webp"
+      },
+      {
+        "code": "D1220-W1",
+        "src": "/reports/media/thumbs/d1220-w1-dialog-funnel-mesh.webp"
+      },
+      {
+        "code": "D1220-W2",
+        "src": "/reports/media/thumbs/d1220-w2-fellowship-password-strength.webp"
+      },
+      {
+        "code": "D1220-M1",
+        "src": "/reports/media/thumbs/d1220-m1-pixel-pet-username.webp"
+      },
+      {
+        "code": "D1220-G1",
+        "src": "/reports/media/thumbs/d1220-g1-crumb-thief-mouse.webp"
+      },
+      {
+        "code": "D1220-B1",
+        "src": "/reports/media/thumbs/d1220-b1-plant-decorative-letters.webp"
+      },
+      {
+        "code": "D1220-B2",
+        "src": "/reports/media/thumbs/d1220-b2-jshguo-micrographics-vii.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-19",
@@ -267,7 +859,45 @@
     ],
     "file": "2026-12-19.html",
     "count": 9,
-    "note": "Nine new pieces: a menu whose opening animation follows the flip, an animation that shortens on every visit, a bank card frozen in ice, a gallery you smash to browse, holographic trading cards, pixel art delivery tracking, two peekaboo frogs, PLANT's sliced type and a micrographics study."
+    "note": "Nine new pieces: a menu whose opening animation follows the flip, an animation that shortens on every visit, a bank card frozen in ice, a gallery you smash to browse, holographic trading cards, pixel art delivery tracking, two peekaboo frogs, PLANT's sliced type and a micrographics study.",
+    "thumbs": [
+      {
+        "code": "D1219-I1",
+        "src": "/reports/media/thumbs/d1219-i1-popover-flip-origin.webp"
+      },
+      {
+        "code": "D1219-I2",
+        "src": "/reports/media/thumbs/d1219-i2-animation-fades-with-visits.webp"
+      },
+      {
+        "code": "D1219-W1",
+        "src": "/reports/media/thumbs/d1219-w1-frozen-bank-card.webp"
+      },
+      {
+        "code": "D1219-W2",
+        "src": "/reports/media/thumbs/d1219-w2-breaking-glass-gallery.webp"
+      },
+      {
+        "code": "D1219-W3",
+        "src": "/reports/media/thumbs/d1219-w3-parallax-holo-cards.webp"
+      },
+      {
+        "code": "D1219-M1",
+        "src": "/reports/media/thumbs/d1219-m1-pixel-delivery-tracking.webp"
+      },
+      {
+        "code": "D1219-G1",
+        "src": "/reports/media/thumbs/d1219-g1-peekaboo-frogs.webp"
+      },
+      {
+        "code": "D1219-B1",
+        "src": "/reports/media/thumbs/d1219-b1-plant-vertical-motion.webp"
+      },
+      {
+        "code": "D1219-B2",
+        "src": "/reports/media/thumbs/d1219-b2-berriel-micrographics.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-18",
@@ -283,7 +913,45 @@
     ],
     "file": "2026-12-18-weekly.html",
     "count": 9,
-    "note": "Missed this week: nine popular pieces no daily carried, led by a layout that stays put when the phone keyboard opens, hover cards you can reach, photos that zoom into their own page and a footer seen through a train window."
+    "note": "Missed this week: nine popular pieces no daily carried, led by a layout that stays put when the phone keyboard opens, hover cards you can reach, photos that zoom into their own page and a footer seen through a train window.",
+    "thumbs": [
+      {
+        "code": "WK1218-I1",
+        "src": "/reports/media/thumbs/wk1218-i1-keyboard-viewport.webp"
+      },
+      {
+        "code": "WK1218-I2",
+        "src": "/reports/media/thumbs/wk1218-i2-hover-card-bridge.webp"
+      },
+      {
+        "code": "WK1218-I3",
+        "src": "/reports/media/thumbs/wk1218-i3-view-transitions-pages.webp"
+      },
+      {
+        "code": "WK1218-I4",
+        "src": "/reports/media/thumbs/wk1218-i4-accordion-grid-rows.webp"
+      },
+      {
+        "code": "WK1218-W1",
+        "src": "/reports/media/thumbs/wk1218-w1-train-station-footer.webp"
+      },
+      {
+        "code": "WK1218-W2",
+        "src": "/reports/media/thumbs/wk1218-w2-sprite-stack-driving.webp"
+      },
+      {
+        "code": "WK1218-M1",
+        "src": "/reports/media/thumbs/wk1218-m1-honeycomb-scrollview.webp"
+      },
+      {
+        "code": "WK1218-G1",
+        "src": "/reports/media/thumbs/wk1218-g1-rainforest-weather.webp"
+      },
+      {
+        "code": "WK1218-B1",
+        "src": "/reports/media/thumbs/wk1218-b1-greenfingers-identity.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-18",
@@ -299,7 +967,45 @@
     ],
     "file": "2026-12-18.html",
     "count": 9,
-    "note": "Nine new pieces: a command menu whose highlight moves instead of the list, a button label that changes without shifting its neighbours, a hands-on intro to haptics, Jhey's genie dialog v2, an Oversight footer wordmark, tall grass that spells words, a tank of schooling sardines, PLANT's spiralling type and Yax's identity for Weft."
+    "note": "Nine new pieces: a command menu whose highlight moves instead of the list, a button label that changes without shifting its neighbours, a hands-on intro to haptics, Jhey's genie dialog v2, an Oversight footer wordmark, tall grass that spells words, a tank of schooling sardines, PLANT's spiralling type and Yax's identity for Weft.",
+    "thumbs": [
+      {
+        "code": "D1218-I1",
+        "src": "/reports/media/thumbs/d1218-i1-cmdk-highlight.webp"
+      },
+      {
+        "code": "D1218-I2",
+        "src": "/reports/media/thumbs/d1218-i2-label-swap-no-jump.webp"
+      },
+      {
+        "code": "D1218-I3",
+        "src": "/reports/media/thumbs/d1218-i3-haptics-intro.webp"
+      },
+      {
+        "code": "D1218-W1",
+        "src": "/reports/media/thumbs/d1218-w1-genie-dialog-v2.webp"
+      },
+      {
+        "code": "D1218-W2",
+        "src": "/reports/media/thumbs/d1218-w2-oversight-footer.webp"
+      },
+      {
+        "code": "D1218-M1",
+        "src": "/reports/media/thumbs/d1218-m1-tallgrass-words.webp"
+      },
+      {
+        "code": "D1218-G1",
+        "src": "/reports/media/thumbs/d1218-g1-kuroshio-tank.webp"
+      },
+      {
+        "code": "D1218-B1",
+        "src": "/reports/media/thumbs/d1218-b1-plant-arashi-spiral.webp"
+      },
+      {
+        "code": "D1218-B2",
+        "src": "/reports/media/thumbs/d1218-b2-wift-identity.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-17",
@@ -315,7 +1021,45 @@
     ],
     "file": "2026-12-17.html",
     "count": 9,
-    "note": "Nine new pieces: exit animations that leave faster than they arrive, a send button whose ripple feels like something left, a deployment that fills with gradients and dots, a passport stamp press, a monster-movie UI kit, a cloud you drag over a meadow, plop toys, PLANT's colour walls and Handsel's hand-drawn identity."
+    "note": "Nine new pieces: exit animations that leave faster than they arrive, a send button whose ripple feels like something left, a deployment that fills with gradients and dots, a passport stamp press, a monster-movie UI kit, a cloud you drag over a meadow, plop toys, PLANT's colour walls and Handsel's hand-drawn identity.",
+    "thumbs": [
+      {
+        "code": "D1217-I1",
+        "src": "/reports/media/thumbs/d1217-i1-exit-faster-than-enter.webp"
+      },
+      {
+        "code": "D1217-I2",
+        "src": "/reports/media/thumbs/d1217-i2-send-button-departure.webp"
+      },
+      {
+        "code": "D1217-W1",
+        "src": "/reports/media/thumbs/d1217-w1-gradient-progress.webp"
+      },
+      {
+        "code": "D1217-W2",
+        "src": "/reports/media/thumbs/d1217-w2-passport-stamp.webp"
+      },
+      {
+        "code": "D1217-W3",
+        "src": "/reports/media/thumbs/d1217-w3-kaiju-ui.webp"
+      },
+      {
+        "code": "D1217-M1",
+        "src": "/reports/media/thumbs/d1217-m1-rainmarker.webp"
+      },
+      {
+        "code": "D1217-G1",
+        "src": "/reports/media/thumbs/d1217-g1-plop-toys.webp"
+      },
+      {
+        "code": "D1217-B1",
+        "src": "/reports/media/thumbs/d1217-b1-plant-color-walls.webp"
+      },
+      {
+        "code": "D1217-B2",
+        "src": "/reports/media/thumbs/d1217-b2-handsel-handdrawn.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-16",
@@ -331,7 +1075,41 @@
     ],
     "file": "2026-12-16.html",
     "count": 8,
-    "note": "Eight new pieces: a toast that waits while you read it, a liquid glass breakdown, a footer wordmark that softens under the cursor, a cinema ticket dispenser, cloth garments you drag, a phone meadow of sheep, a rainy forest and PLANT's yellow letters."
+    "note": "Eight new pieces: a toast that waits while you read it, a liquid glass breakdown, a footer wordmark that softens under the cursor, a cinema ticket dispenser, cloth garments you drag, a phone meadow of sheep, a rainy forest and PLANT's yellow letters.",
+    "thumbs": [
+      {
+        "code": "D1216-I1",
+        "src": "/reports/media/thumbs/d1216-i1-toast-pause-on-hover.webp"
+      },
+      {
+        "code": "D1216-I2",
+        "src": "/reports/media/thumbs/d1216-i2-liquid-glass-breakdown.webp"
+      },
+      {
+        "code": "D1216-W1",
+        "src": "/reports/media/thumbs/d1216-w1-grain-footer-wordmark.webp"
+      },
+      {
+        "code": "D1216-W2",
+        "src": "/reports/media/thumbs/d1216-w2-cinema-ticket-dispenser.webp"
+      },
+      {
+        "code": "D1216-M1",
+        "src": "/reports/media/thumbs/d1216-m1-colthrail-cloth.webp"
+      },
+      {
+        "code": "D1216-G1",
+        "src": "/reports/media/thumbs/d1216-g1-woolgathering-sheep.webp"
+      },
+      {
+        "code": "D1216-G2",
+        "src": "/reports/media/thumbs/d1216-g2-rainy-forest.webp"
+      },
+      {
+        "code": "D1216-B1",
+        "src": "/reports/media/thumbs/d1216-b1-plant-yellow-letters.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-15",
@@ -346,7 +1124,49 @@
     ],
     "file": "2026-12-15-weekly.html",
     "count": 10,
-    "note": "Missed this week: ten popular pieces no daily carried, led by interruptible animations, light-like text, tooltips that keep up and a drag that doesn’t select the page."
+    "note": "Missed this week: ten popular pieces no daily carried, led by interruptible animations, light-like text, tooltips that keep up and a drag that doesn’t select the page.",
+    "thumbs": [
+      {
+        "code": "WK1215-W1",
+        "src": "/reports/media/thumbs/wk1215-w1-interruptible-animations.webp"
+      },
+      {
+        "code": "WK1215-W2",
+        "src": "/reports/media/thumbs/wk1215-w2-plus-lighter-text.webp"
+      },
+      {
+        "code": "WK1215-W3",
+        "src": "/reports/media/thumbs/wk1215-w3-tooltips-keep-up.webp"
+      },
+      {
+        "code": "WK1215-W4",
+        "src": "/reports/media/thumbs/wk1215-w4-drag-without-selecting.webp"
+      },
+      {
+        "code": "WK1215-M1",
+        "src": "/reports/media/thumbs/wk1215-m1-pull-to-search.webp"
+      },
+      {
+        "code": "WK1215-M2",
+        "src": "/reports/media/thumbs/wk1215-m2-progress-bar-shaders.webp"
+      },
+      {
+        "code": "WK1215-G1",
+        "src": "/reports/media/thumbs/wk1215-g1-sheep-pasture.webp"
+      },
+      {
+        "code": "WK1215-G2",
+        "src": "/reports/media/thumbs/wk1215-g2-akella-hive.webp"
+      },
+      {
+        "code": "WK1215-B1",
+        "src": "/reports/media/thumbs/wk1215-b1-hiragana-strokes.webp"
+      },
+      {
+        "code": "WK1215-B2",
+        "src": "/reports/media/thumbs/wk1215-b2-morula-artifacts.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-15",
@@ -361,7 +1181,41 @@
     ],
     "file": "2026-12-15.html",
     "count": 8,
-    "note": "Eight new pieces: a portfolio with a hidden game, a logofolio that dithers under the cursor, a sudoku whose cracks turn gold, generative creatures in WebGPU, a Kōenji station walk, warped type, a slow bitcoin brand and 58 free icons."
+    "note": "Eight new pieces: a portfolio with a hidden game, a logofolio that dithers under the cursor, a sudoku whose cracks turn gold, generative creatures in WebGPU, a Kōenji station walk, warped type, a slow bitcoin brand and 58 free icons.",
+    "thumbs": [
+      {
+        "code": "D1215-W1",
+        "src": "/reports/media/thumbs/d1215-w1-carelsen-portfolio-game.webp"
+      },
+      {
+        "code": "D1215-W2",
+        "src": "/reports/media/thumbs/d1215-w2-dither-ripple-logofolio.webp"
+      },
+      {
+        "code": "D1215-M1",
+        "src": "/reports/media/thumbs/d1215-m1-sudoku405-gold-cracks.webp"
+      },
+      {
+        "code": "D1215-G1",
+        "src": "/reports/media/thumbs/d1215-g1-shoal-creatures.webp"
+      },
+      {
+        "code": "D1215-G2",
+        "src": "/reports/media/thumbs/d1215-g2-koenji-platform.webp"
+      },
+      {
+        "code": "D1215-G3",
+        "src": "/reports/media/thumbs/d1215-g3-type-sensitive.webp"
+      },
+      {
+        "code": "D1215-B1",
+        "src": "/reports/media/thumbs/d1215-b1-lumora-nature-journal.webp"
+      },
+      {
+        "code": "D1215-B2",
+        "src": "/reports/media/thumbs/d1215-b2-keyline-free-icons.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-14",
@@ -376,7 +1230,41 @@
     ],
     "file": "2026-12-14.html",
     "count": 8,
-    "note": "Eight new pieces: a halftone sunrise footer, an exploded speaker teardown, elastic neon strings, a music app's note wheel, a cyclone of words, akella's Portal, dither and ASCII cards, and a flock-themed brand concept."
+    "note": "Eight new pieces: a halftone sunrise footer, an exploded speaker teardown, elastic neon strings, a music app's note wheel, a cyclone of words, akella's Portal, dither and ASCII cards, and a flock-themed brand concept.",
+    "thumbs": [
+      {
+        "code": "D1214-W1",
+        "src": "/reports/media/thumbs/d1214-w1-zora-sunrise-footer.webp"
+      },
+      {
+        "code": "D1214-W2",
+        "src": "/reports/media/thumbs/d1214-w2-exploded-speaker.webp"
+      },
+      {
+        "code": "D1214-M1",
+        "src": "/reports/media/thumbs/d1214-m1-elastic-strings.webp"
+      },
+      {
+        "code": "D1214-M2",
+        "src": "/reports/media/thumbs/d1214-m2-daw-note-wheel.webp"
+      },
+      {
+        "code": "D1214-G1",
+        "src": "/reports/media/thumbs/d1214-g1-type-cyclone.webp"
+      },
+      {
+        "code": "D1214-G2",
+        "src": "/reports/media/thumbs/d1214-g2-akella-portal.webp"
+      },
+      {
+        "code": "D1214-B1",
+        "src": "/reports/media/thumbs/d1214-b1-dither-ascii-cards.webp"
+      },
+      {
+        "code": "D1214-B2",
+        "src": "/reports/media/thumbs/d1214-b2-murmur-brand.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-13",
@@ -391,7 +1279,41 @@
     ],
     "file": "2026-12-13.html",
     "count": 8,
-    "note": "Eight new pieces: Persona 5 web components with sound, a snow-globe toggle, a riso poster card, a spiral stairwell of photos, a tilt-to-play labyrinth, a narwhal card, a dance painted in oil strokes, and glitching type grids."
+    "note": "Eight new pieces: Persona 5 web components with sound, a snow-globe toggle, a riso poster card, a spiral stairwell of photos, a tilt-to-play labyrinth, a narwhal card, a dance painted in oil strokes, and glitching type grids.",
+    "thumbs": [
+      {
+        "code": "D1213-W1",
+        "src": "/reports/media/thumbs/d1213-w1-persona-components.webp"
+      },
+      {
+        "code": "D1213-W2",
+        "src": "/reports/media/thumbs/d1213-w2-winter-glass-toggle.webp"
+      },
+      {
+        "code": "D1213-W3",
+        "src": "/reports/media/thumbs/d1213-w3-riso-duotone-card.webp"
+      },
+      {
+        "code": "D1213-M1",
+        "src": "/reports/media/thumbs/d1213-m1-stairwell.webp"
+      },
+      {
+        "code": "D1213-M2",
+        "src": "/reports/media/thumbs/d1213-m2-labyrinth.webp"
+      },
+      {
+        "code": "D1213-G1",
+        "src": "/reports/media/thumbs/d1213-g1-narwhal-card.webp"
+      },
+      {
+        "code": "D1213-G2",
+        "src": "/reports/media/thumbs/d1213-g2-impasto-dance.webp"
+      },
+      {
+        "code": "D1213-B1",
+        "src": "/reports/media/thumbs/d1213-b1-plant-type.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-12",
@@ -406,7 +1328,41 @@
     ],
     "file": "2026-12-12.html",
     "count": 8,
-    "note": "Eight new pieces: a WebGL curtain gallery, a halftone image reveal, a live moon in React Native, a BMX on a tiny planet, a Christmas crossroad, flowing type, a studio site of prints and stars, and a footer of bars that rise to meet you."
+    "note": "Eight new pieces: a WebGL curtain gallery, a halftone image reveal, a live moon in React Native, a BMX on a tiny planet, a Christmas crossroad, flowing type, a studio site of prints and stars, and a footer of bars that rise to meet you.",
+    "thumbs": [
+      {
+        "code": "D1212-W1",
+        "src": "/reports/media/thumbs/d1212-w1-scrolling-curtain.webp"
+      },
+      {
+        "code": "D1212-W2",
+        "src": "/reports/media/thumbs/d1212-w2-halftone-reveal.webp"
+      },
+      {
+        "code": "D1212-M1",
+        "src": "/reports/media/thumbs/d1212-m1-moonskia.webp"
+      },
+      {
+        "code": "D1212-G1",
+        "src": "/reports/media/thumbs/d1212-g1-bmx-tiny-planet.webp"
+      },
+      {
+        "code": "D1212-G2",
+        "src": "/reports/media/thumbs/d1212-g2-crossroad.webp"
+      },
+      {
+        "code": "D1212-G3",
+        "src": "/reports/media/thumbs/d1212-g3-type-flow.webp"
+      },
+      {
+        "code": "D1212-B1",
+        "src": "/reports/media/thumbs/d1212-b1-stay-for-a-while.webp"
+      },
+      {
+        "code": "D1212-B2",
+        "src": "/reports/media/thumbs/d1212-b2-bar-footer.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-11",
@@ -421,7 +1377,41 @@
     ],
     "file": "2026-12-11.html",
     "count": 8,
-    "note": "Eight new pieces: stickers peeled out of a sketchbook, mist you wipe off flowers, a sakura footer, a parcel trip on replay, akella’s sunflower ride, a misty three.js meadow, a brand made of data points and Sesame Sans."
+    "note": "Eight new pieces: stickers peeled out of a sketchbook, mist you wipe off flowers, a sakura footer, a parcel trip on replay, akella’s sunflower ride, a misty three.js meadow, a brand made of data points and Sesame Sans.",
+    "thumbs": [
+      {
+        "code": "D1211-W1",
+        "src": "/reports/media/thumbs/d1211-w1-sticker-sketchbook.webp"
+      },
+      {
+        "code": "D1211-W2",
+        "src": "/reports/media/thumbs/d1211-w2-floral-haze.webp"
+      },
+      {
+        "code": "D1211-W3",
+        "src": "/reports/media/thumbs/d1211-w3-sakura-footer.webp"
+      },
+      {
+        "code": "D1211-M1",
+        "src": "/reports/media/thumbs/d1211-m1-trip-replay.webp"
+      },
+      {
+        "code": "D1211-G1",
+        "src": "/reports/media/thumbs/d1211-g1-burrow.webp"
+      },
+      {
+        "code": "D1211-G2",
+        "src": "/reports/media/thumbs/d1211-g2-grassworks.webp"
+      },
+      {
+        "code": "D1211-B1",
+        "src": "/reports/media/thumbs/d1211-b1-data-points-brand.webp"
+      },
+      {
+        "code": "D1211-B2",
+        "src": "/reports/media/thumbs/d1211-b2-sesame-sans.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-10",
@@ -436,7 +1426,41 @@
     ],
     "file": "2026-12-10.html",
     "count": 8,
-    "note": "Eight new pieces: a curtain dropdown, a footer of Moroccan memories, a portfolio you play as a dream, a Metal shader for lists, mrdoob’s ringing bolt, coral that pulls in when you touch it, Molt brand artefacts and a wordmark footer in a hillside."
+    "note": "Eight new pieces: a curtain dropdown, a footer of Moroccan memories, a portfolio you play as a dream, a Metal shader for lists, mrdoob’s ringing bolt, coral that pulls in when you touch it, Molt brand artefacts and a wordmark footer in a hillside.",
+    "thumbs": [
+      {
+        "code": "D1210-W1",
+        "src": "/reports/media/thumbs/d1210-w1-curtain-dropdown.webp"
+      },
+      {
+        "code": "D1210-W2",
+        "src": "/reports/media/thumbs/d1210-w2-memory-footer.webp"
+      },
+      {
+        "code": "D1210-W3",
+        "src": "/reports/media/thumbs/d1210-w3-dream-portfolio.webp"
+      },
+      {
+        "code": "D1210-M1",
+        "src": "/reports/media/thumbs/d1210-m1-edge-list.webp"
+      },
+      {
+        "code": "D1210-G1",
+        "src": "/reports/media/thumbs/d1210-g1-bolt.webp"
+      },
+      {
+        "code": "D1210-G2",
+        "src": "/reports/media/thumbs/d1210-g2-touch-coral.webp"
+      },
+      {
+        "code": "D1210-B1",
+        "src": "/reports/media/thumbs/d1210-b1-molt-artifacts.webp"
+      },
+      {
+        "code": "D1210-B2",
+        "src": "/reports/media/thumbs/d1210-b2-alpenglow-footer.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-09",
@@ -451,7 +1475,45 @@
     ],
     "file": "2026-12-09.html",
     "count": 9,
-    "note": "Nine new pieces: a black fabric folder, a MiniDisc that ejects, a date picker of drum wheels, a dandelion you blow apart on a phone, mrdoob’s glowing cocoons, a heap of wooden toys you push, a song in five lines of code, a brand mapped onto mountain routes, and a type specimen in print."
+    "note": "Nine new pieces: a black fabric folder, a MiniDisc that ejects, a date picker of drum wheels, a dandelion you blow apart on a phone, mrdoob’s glowing cocoons, a heap of wooden toys you push, a song in five lines of code, a brand mapped onto mountain routes, and a type specimen in print.",
+    "thumbs": [
+      {
+        "code": "D1209-W1",
+        "src": "/reports/media/thumbs/d1209-w1-fabric-folder.webp"
+      },
+      {
+        "code": "D1209-W2",
+        "src": "/reports/media/thumbs/d1209-w2-minidisc-eject.webp"
+      },
+      {
+        "code": "D1209-W3",
+        "src": "/reports/media/thumbs/d1209-w3-date-reel.webp"
+      },
+      {
+        "code": "D1209-M1",
+        "src": "/reports/media/thumbs/d1209-m1-dandelion.webp"
+      },
+      {
+        "code": "D1209-G1",
+        "src": "/reports/media/thumbs/d1209-g1-cocoon.webp"
+      },
+      {
+        "code": "D1209-G2",
+        "src": "/reports/media/thumbs/d1209-g2-wooden-toys.webp"
+      },
+      {
+        "code": "D1209-G3",
+        "src": "/reports/media/thumbs/d1209-g3-tune-golf.webp"
+      },
+      {
+        "code": "D1209-B1",
+        "src": "/reports/media/thumbs/d1209-b1-switchback.webp"
+      },
+      {
+        "code": "D1209-B2",
+        "src": "/reports/media/thumbs/d1209-b2-paper-mono.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-08",
@@ -465,7 +1527,41 @@
     ],
     "file": "2026-12-08.html",
     "count": 8,
-    "note": "Eight new pieces: a zipper whose cloth parts, a knitted background, a slide projector tray, a splash screen that washes away, a fog mood logger, akella’s fallen star, type under water, and a papercraft portfolio ride."
+    "note": "Eight new pieces: a zipper whose cloth parts, a knitted background, a slide projector tray, a splash screen that washes away, a fog mood logger, akella’s fallen star, type under water, and a papercraft portfolio ride.",
+    "thumbs": [
+      {
+        "code": "D1208-W1",
+        "src": "/reports/media/thumbs/d1208-w1-fabric-zipper.webp"
+      },
+      {
+        "code": "D1208-W2",
+        "src": "/reports/media/thumbs/d1208-w2-knit-background.webp"
+      },
+      {
+        "code": "D1208-W3",
+        "src": "/reports/media/thumbs/d1208-w3-slide-projector-tray.webp"
+      },
+      {
+        "code": "D1208-M1",
+        "src": "/reports/media/thumbs/d1208-m1-foam-splash.webp"
+      },
+      {
+        "code": "D1208-M2",
+        "src": "/reports/media/thumbs/d1208-m2-fog-blob-mood.webp"
+      },
+      {
+        "code": "D1208-G1",
+        "src": "/reports/media/thumbs/d1208-g1-akella-xmas-fluffies.webp"
+      },
+      {
+        "code": "D1208-G2",
+        "src": "/reports/media/thumbs/d1208-g2-stayeth-not.webp"
+      },
+      {
+        "code": "D1208-G3",
+        "src": "/reports/media/thumbs/d1208-g3-papercraft-portfolio.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-08",
@@ -480,7 +1576,37 @@
     ],
     "file": "2026-12-08-foil-and-ink.html",
     "count": 7,
-    "note": "Seven new pieces: foil booster packs you rip open, Christmas checkboxes in three materials, elastic type, raymarched glass slabs, Leonardo’s inventions in ink, Obys’s Grids site and an archival poster series."
+    "note": "Seven new pieces: foil booster packs you rip open, Christmas checkboxes in three materials, elastic type, raymarched glass slabs, Leonardo’s inventions in ink, Obys’s Grids site and an archival poster series.",
+    "thumbs": [
+      {
+        "code": "A1208-W1",
+        "src": "/reports/media/thumbs/a1208-w1-foil-booster-packs.webp"
+      },
+      {
+        "code": "A1208-M1",
+        "src": "/reports/media/thumbs/a1208-m1-christmas-checkboxes.webp"
+      },
+      {
+        "code": "A1208-G1",
+        "src": "/reports/media/thumbs/a1208-g1-elastic-type.webp"
+      },
+      {
+        "code": "A1208-G2",
+        "src": "/reports/media/thumbs/a1208-g2-raymarched-glass-slabs.webp"
+      },
+      {
+        "code": "A1208-G3",
+        "src": "/reports/media/thumbs/a1208-g3-da-vinci-ink-inventions.webp"
+      },
+      {
+        "code": "A1208-B1",
+        "src": "/reports/media/thumbs/a1208-b1-grids-obys.webp"
+      },
+      {
+        "code": "A1208-B2",
+        "src": "/reports/media/thumbs/a1208-b2-archival-posters.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-07",
@@ -494,7 +1620,37 @@
     ],
     "file": "2026-12-07.html",
     "count": 7,
-    "note": "Seven new pieces: a gacha kit for everyday controls, orbital type, open-source Liquid Glass for React, a velvet swatch you brush, a paywall that cuts a gem, toys that open with the fold, and akella’s Monument Valley clouds."
+    "note": "Seven new pieces: a gacha kit for everyday controls, orbital type, open-source Liquid Glass for React, a velvet swatch you brush, a paywall that cuts a gem, toys that open with the fold, and akella’s Monument Valley clouds.",
+    "thumbs": [
+      {
+        "code": "D1207-W3",
+        "src": "/reports/media/thumbs/d1207-w3-capsule-club-ui.webp"
+      },
+      {
+        "code": "D1207-W1",
+        "src": "/reports/media/thumbs/d1207-w1-liquid-glass-react.webp"
+      },
+      {
+        "code": "D1207-W2",
+        "src": "/reports/media/thumbs/d1207-w2-velvet-nap-swatch.webp"
+      },
+      {
+        "code": "D1207-M1",
+        "src": "/reports/media/thumbs/d1207-m1-gem-paywall.webp"
+      },
+      {
+        "code": "D1207-M2",
+        "src": "/reports/media/thumbs/d1207-m2-fold-toys.webp"
+      },
+      {
+        "code": "D1207-G1",
+        "src": "/reports/media/thumbs/d1207-g1-orbital-type.webp"
+      },
+      {
+        "code": "D1207-G2",
+        "src": "/reports/media/thumbs/d1207-g2-anamorph.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-06",
@@ -508,7 +1664,33 @@
     ],
     "file": "2026-12-06.html",
     "count": 6,
-    "note": "Six new pieces: a WebGPU orb weaver whose web you can pull, a Liquid Glass tab bar with bubble physics, a glass music player, two CSS-only rings, a video player on the Lock Screen and torus type."
+    "note": "Six new pieces: a WebGPU orb weaver whose web you can pull, a Liquid Glass tab bar with bubble physics, a glass music player, two CSS-only rings, a video player on the Lock Screen and torus type.",
+    "thumbs": [
+      {
+        "code": "D1206-W1",
+        "src": "/reports/media/thumbs/d1206-w1-glass-tab-bar.webp"
+      },
+      {
+        "code": "D1206-W2",
+        "src": "/reports/media/thumbs/d1206-w2-refract-player.webp"
+      },
+      {
+        "code": "D1206-W3",
+        "src": "/reports/media/thumbs/d1206-w3-two-rings-css.webp"
+      },
+      {
+        "code": "D1206-M1",
+        "src": "/reports/media/thumbs/d1206-m1-lock-screen-video.webp"
+      },
+      {
+        "code": "D1206-G1",
+        "src": "/reports/media/thumbs/d1206-g1-orb-weaver.webp"
+      },
+      {
+        "code": "D1206-G2",
+        "src": "/reports/media/thumbs/d1206-g2-torus-type.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-05",
@@ -522,7 +1704,41 @@
     ],
     "file": "2026-12-05.html",
     "count": 8,
-    "note": "Eight new pieces: clear plastic UI controls in WebGL, a hold-to-delete button, Liquid Glass 1.0 vs 2.0, SwiftUI against a Rust toolkit, a gaussian-splat scene, akella’s Veil, cloud surfing and helix type."
+    "note": "Eight new pieces: clear plastic UI controls in WebGL, a hold-to-delete button, Liquid Glass 1.0 vs 2.0, SwiftUI against a Rust toolkit, a gaussian-splat scene, akella’s Veil, cloud surfing and helix type.",
+    "thumbs": [
+      {
+        "code": "D1205-W1",
+        "src": "/reports/media/thumbs/d1205-w1-all-clear-ui.webp"
+      },
+      {
+        "code": "D1205-W2",
+        "src": "/reports/media/thumbs/d1205-w2-hold-to-delete.webp"
+      },
+      {
+        "code": "D1205-M1",
+        "src": "/reports/media/thumbs/d1205-m1-ybee-liquid-glass.webp"
+      },
+      {
+        "code": "D1205-M2",
+        "src": "/reports/media/thumbs/d1205-m2-rune-liquid-glass.webp"
+      },
+      {
+        "code": "D1205-G1",
+        "src": "/reports/media/thumbs/d1205-g1-eddietree-splat-scene.webp"
+      },
+      {
+        "code": "D1205-G2",
+        "src": "/reports/media/thumbs/d1205-g2-akella-veil.webp"
+      },
+      {
+        "code": "D1205-G3",
+        "src": "/reports/media/thumbs/d1205-g3-cloud-surfing.webp"
+      },
+      {
+        "code": "D1205-G4",
+        "src": "/reports/media/thumbs/d1205-g4-helix-type.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-04",
@@ -536,7 +1752,37 @@
     ],
     "file": "2026-12-04.html",
     "count": 7,
-    "note": "Seven new pieces: a Little Prince pop-up book in the browser, torph text transitions, water through a halftone screen, a journal's window light, a three.js street racer on a phone, a raymarched ice cube, and FORCE cloth."
+    "note": "Seven new pieces: a Little Prince pop-up book in the browser, torph text transitions, water through a halftone screen, a journal's window light, a three.js street racer on a phone, a raymarched ice cube, and FORCE cloth.",
+    "thumbs": [
+      {
+        "code": "D1204-W1",
+        "src": "/reports/media/thumbs/d1204-w1-pop-up-prince.webp"
+      },
+      {
+        "code": "D1204-W2",
+        "src": "/reports/media/thumbs/d1204-w2-torph-plugins.webp"
+      },
+      {
+        "code": "D1204-W3",
+        "src": "/reports/media/thumbs/d1204-w3-water-halftone.webp"
+      },
+      {
+        "code": "D1204-M1",
+        "src": "/reports/media/thumbs/d1204-m1-light-window.webp"
+      },
+      {
+        "code": "D1204-M2",
+        "src": "/reports/media/thumbs/d1204-m2-street-engine.webp"
+      },
+      {
+        "code": "D1204-G1",
+        "src": "/reports/media/thumbs/d1204-g1-ice-truchet.webp"
+      },
+      {
+        "code": "D1204-G2",
+        "src": "/reports/media/thumbs/d1204-g2-force-cloth.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-03",
@@ -550,7 +1796,21 @@
     ],
     "file": "2026-12-03-ink-and-nests.html",
     "count": 3,
-    "note": "Three new pieces from 3 Dec, after this morning's daily: a procedural ink shader you can step through, a 362 KB seasonal forest, and a journal app that lets you remix a handwriting."
+    "note": "Three new pieces from 3 Dec, after this morning's daily: a procedural ink shader you can step through, a 362 KB seasonal forest, and a journal app that lets you remix a handwriting.",
+    "thumbs": [
+      {
+        "code": "A1203-W1",
+        "src": "/reports/media/thumbs/a1203-w1-ink-shader.webp"
+      },
+      {
+        "code": "A1203-M1",
+        "src": "/reports/media/thumbs/a1203-m1-tornleaf.webp"
+      },
+      {
+        "code": "A1203-G1",
+        "src": "/reports/media/thumbs/a1203-g1-nest.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-03",
@@ -563,7 +1823,29 @@
     ],
     "file": "2026-12-03.html",
     "count": 5,
-    "note": "Five new pieces from the last 24 hours: a scroll-through painted city, squishy WebGPU type, a compact flood-carved canyon, a glass Codevember study, and an ASCII medusa."
+    "note": "Five new pieces from the last 24 hours: a scroll-through painted city, squishy WebGPU type, a compact flood-carved canyon, a glass Codevember study, and an ASCII medusa.",
+    "thumbs": [
+      {
+        "code": "D1203-W1",
+        "src": "/reports/media/thumbs/d1203-w1-rain-saw.webp"
+      },
+      {
+        "code": "D1203-W2",
+        "src": "/reports/media/thumbs/d1203-w2-squishy-letters.webp"
+      },
+      {
+        "code": "D1203-G1",
+        "src": "/reports/media/thumbs/d1203-g1-erosion.webp"
+      },
+      {
+        "code": "D1203-G2",
+        "src": "/reports/media/thumbs/d1203-g2-glass.webp"
+      },
+      {
+        "code": "D1203-G3",
+        "src": "/reports/media/thumbs/d1203-g3-ascii-medusa.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-02",
@@ -577,7 +1859,41 @@
     ],
     "file": "2026-12-02-tactile-web.html",
     "count": 8,
-    "note": "Eight new playable pieces: a sticky goo menu, inline hover reveals, a site you can mix, scroll-through rooms, and two New direction probes."
+    "note": "Eight new playable pieces: a sticky goo menu, inline hover reveals, a site you can mix, scroll-through rooms, and two New direction probes.",
+    "thumbs": [
+      {
+        "code": "A1202-W1",
+        "src": "/reports/media/thumbs/a1202-w1-gooey-sticky.webp"
+      },
+      {
+        "code": "A1202-W2",
+        "src": "/reports/media/thumbs/a1202-w2-inline-hover.webp"
+      },
+      {
+        "code": "A1202-W3",
+        "src": "/reports/media/thumbs/a1202-w3-dkton.webp"
+      },
+      {
+        "code": "A1202-W4",
+        "src": "/reports/media/thumbs/a1202-w4-liminal.webp"
+      },
+      {
+        "code": "A1202-W5",
+        "src": "/reports/media/thumbs/a1202-w5-aviator.webp"
+      },
+      {
+        "code": "A1202-W6",
+        "src": "/reports/media/thumbs/a1202-w6-shopify-skate.webp"
+      },
+      {
+        "code": "A1202-M1",
+        "src": "/reports/media/thumbs/a1202-m1-resizing-sheets.webp"
+      },
+      {
+        "code": "A1202-G1",
+        "src": "/reports/media/thumbs/a1202-g1-feather.webp"
+      }
+    ]
   },
   {
     "date": "2026-12-01",
@@ -591,6 +1907,44 @@
     ],
     "file": "2026-12-01.html",
     "count": 9,
-    "note": "Nine new pieces from 24 Nov–1 Dec, weighted toward web and front-end."
+    "note": "Nine new pieces from 24 Nov–1 Dec, weighted toward web and front-end.",
+    "thumbs": [
+      {
+        "code": "D1201-W1",
+        "src": "/reports/media/thumbs/d1201-w1-loopsii.webp"
+      },
+      {
+        "code": "D1201-W2",
+        "src": "/reports/media/thumbs/d1201-w2-houma-portfolio.webp"
+      },
+      {
+        "code": "D1201-W3",
+        "src": "/reports/media/thumbs/d1201-w3-bandaid-peel.webp"
+      },
+      {
+        "code": "D1201-W4",
+        "src": "/reports/media/d1201-w4-ui-sdk-artifacts.jpg"
+      },
+      {
+        "code": "D1201-W5",
+        "src": "/reports/media/thumbs/d1201-w5-img-parallax.webp"
+      },
+      {
+        "code": "D1201-M1",
+        "src": "/reports/media/thumbs/d1201-m1-hold-confirm.webp"
+      },
+      {
+        "code": "D1201-M2",
+        "src": "/reports/media/thumbs/d1201-m2-slingshot-glass.webp"
+      },
+      {
+        "code": "D1201-G1",
+        "src": "/reports/media/thumbs/d1201-g1-penna.webp"
+      },
+      {
+        "code": "D1201-G2",
+        "src": "/reports/media/thumbs/d1201-g2-spray.webp"
+      }
+    ]
   }
 ]

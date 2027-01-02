@@ -34,25 +34,129 @@
   }
 
 
-  /* Darkroom Develop: once per session per image on report pages */
+  /* Darkroom Develop: scroll-into-view negative -> positive, once per session */
   (function () {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let seen = {};
-    try { seen = JSON.parse(sessionStorage.getItem("dd-dev-seen") || "{}") || {}; } catch (e) { seen = {}; }
-    function save() { try { sessionStorage.setItem("dd-dev-seen", JSON.stringify(seen)); } catch (e) {} }
-    document.querySelectorAll(".cs-sheet img, .piece figure img").forEach(function (img, idx) {
+    try { seen = JSON.parse(sessionStorage.getItem("dd-dev-seen") || "{}") || {}; } catch (err) { seen = {}; }
+    function save() { try { sessionStorage.setItem("dd-dev-seen", JSON.stringify(seen)); } catch (err) {} }
+    const imgs = Array.from(document.querySelectorAll(".cs-sheet img, .piece figure img"));
+    const pending = [];
+    imgs.forEach(function (img) {
       const src = img.getAttribute("src") || "";
       if (!src || seen[src]) return;
-      img.style.setProperty("--dev-d", Math.min(idx * 40, 240) + "ms");
       img.classList.add("dd-dev-neg");
-      function done() {
-        if (img.__ddDevDone) return;
-        img.__ddDevDone = true;
-        seen[src] = 1; save();
-        requestAnimationFrame(function () { requestAnimationFrame(function () { img.classList.add("dd-dev-pos"); }); });
+      pending.push(img);
+    });
+    if (!pending.length) return;
+
+    function developImg(img, delayMs) {
+      if (img.__ddDevDone) return;
+      img.__ddDevDone = true;
+      const src = img.getAttribute("src") || "";
+      if (src) { seen[src] = 1; save(); }
+      img.style.setProperty("--dev-d", Math.min(delayMs, 330) + "ms");
+      function go() {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { img.classList.add("dd-dev-pos"); });
+        });
       }
-      if (img.complete && img.naturalWidth > 0) done();
-      else { img.addEventListener("load", done, { once: true }); img.addEventListener("error", function () { img.classList.remove("dd-dev-neg"); }, { once: true }); }
+      if (img.complete && img.naturalWidth > 0) go();
+      else {
+        img.addEventListener("load", go, { once: true });
+        img.addEventListener("error", function () { img.classList.remove("dd-dev-neg"); }, { once: true });
+      }
+    }
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(function (entries) {
+        let batch = 0;
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          developImg(en.target, batch * 55);
+          batch++;
+        });
+      }, { rootMargin: "0px 0px -24px 0px", threshold: 0.06 });
+      pending.forEach(function (img) { io.observe(img); });
+    } else {
+      pending.forEach(function (img, idx) { developImg(img, idx * 55); });
+    }
+  })();
+
+  /* Contact Sheet Enlarger: tapping a contact-sheet frame opens its developed print */
+  (function () {
+    const sheet = document.querySelector(".cs-sheet");
+    if (!sheet) return;
+    let modal = null;
+    function ensureModal() {
+      if (modal) return modal;
+      modal = document.createElement("div");
+      modal.className = "cs-enlarger";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Developed print");
+      modal.innerHTML =
+        '<div class="cs-enlarger-easel">' +
+          '<div class="cs-enlarger-head">' +
+            '<span class="cs-enlarger-code"></span>' +
+            '<button type="button" class="cs-enlarger-close" aria-label="Close print">×</button>' +
+          '</div>' +
+          '<div class="cs-enlarger-mat"><img class="cs-enlarger-img" alt=""></div>' +
+          '<div class="cs-enlarger-meta">' +
+            '<h3 class="cs-enlarger-title"></h3>' +
+            '<p class="cs-enlarger-note"></p>' +
+            '<div class="cs-enlarger-actions">' +
+              '<a class="cs-enlarger-jump" href="#">Jump to notes ↓</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      modal.addEventListener("click", function (ev) {
+        if (ev.target === modal || (ev.target.closest && ev.target.closest(".cs-enlarger-close"))) closeModal();
+      });
+      modal.querySelector(".cs-enlarger-jump").addEventListener("click", function () { closeModal(); });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+      });
+      return modal;
+    }
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.remove("is-open");
+      document.body.style.overflow = "";
+    }
+    function openEnlarger(cell) {
+      const code = cell.getAttribute("data-cs-code") || "";
+      const numEl = cell.querySelector(".cs-num");
+      const titleEl = cell.querySelector(".cs-title");
+      const art = document.querySelector('article[data-code="' + code.replace(/"/g, '\"') + '"]');
+      const fullImg = art && art.querySelector("figure img");
+      const thumbImg = cell.querySelector("img");
+      const src = (fullImg && (fullImg.getAttribute("src") || fullImg.src)) || (thumbImg && thumbImg.getAttribute("src")) || "";
+      const para = art && art.querySelector("p:not(.kicker):not(.meta)");
+      const m = ensureModal();
+      m.querySelector(".cs-enlarger-code").textContent = "ENLARGER · " + (numEl ? numEl.textContent.trim() + " · " : "") + code;
+      const im = m.querySelector(".cs-enlarger-img");
+      im.src = src;
+      im.alt = titleEl ? titleEl.textContent.trim() : code;
+      m.querySelector(".cs-enlarger-title").textContent = titleEl ? titleEl.textContent.trim() : code;
+      const noteEl = m.querySelector(".cs-enlarger-note");
+      noteEl.textContent = para ? para.textContent.replace(/^What you learn\s*/i, "").trim() : "";
+      noteEl.hidden = !noteEl.textContent;
+      const jump = m.querySelector(".cs-enlarger-jump");
+      jump.setAttribute("href", cell.getAttribute("href") || ("#" + code.toLowerCase()));
+      requestAnimationFrame(function () {
+        m.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+      });
+    }
+    sheet.addEventListener("click", function (ev) {
+      const cell = ev.target && ev.target.closest ? ev.target.closest(".cs-cell[data-cs-code]") : null;
+      if (!cell) return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      openEnlarger(cell);
     });
   })();
 
