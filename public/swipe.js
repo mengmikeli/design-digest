@@ -28,8 +28,8 @@
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       try { sessionStorage.setItem("dd-via-report", "review"); } catch (e) {}
     });
-    link.innerHTML = ICON_CARDS + '<span>Swipe review</span><span class="swipe-launch-count">' + count + "</span>";
-    link.setAttribute("aria-label", "Swipe review: open this edition's " + count + " pieces in the review deck");
+    link.innerHTML = ICON_CARDS + '<span>Light table</span><span class="swipe-launch-count">' + count + "</span>";
+    link.setAttribute("aria-label", "Light table: inspect this roll's " + count + " frames under the loupe");
     row.appendChild(link);
     mast.appendChild(row);
   }

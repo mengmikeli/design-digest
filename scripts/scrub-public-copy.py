@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 71  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 72  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 CRIT_CSS_PATH = PUBLIC / "critical.css"
 THUMBS_DIR = PUBLIC / "reports" / "media" / "thumbs"
@@ -217,6 +217,8 @@ def scrub_html_file(path: Path) -> bool:
     if is_report:
         next_ = tidy_report_masthead(path, next_)
         next_ = tidy_report_footer(next_)
+    if path.parent.name in {"reports", "weekly"}:
+        next_ = upgrade_darkroom_report(next_, path.stem)
     if next_ != raw:
         path.write_text(next_, encoding="utf-8")
         return True
@@ -279,6 +281,76 @@ def scrub_json(path: Path) -> bool:
         return True
     return False
 
+
+
+DARKROOM_REPORT_TOPBAR = (
+    '  <header class="topbar">\n'
+    '    <div class="topbar-inner">\n'
+    '      <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">\n'
+    '        <a class="tab" href="/#wall" data-tab="wall">\n'
+    '          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2.5"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg>\n'
+    '          <span class="tab-label">Wall</span>\n'
+    '        </a>\n'
+    '        <a class="tab" href="/#reports" data-tab="reports" aria-current="page">\n'
+    '          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>\n'
+    '          <span class="tab-label">Sheets</span>\n'
+    '          <span class="tab-badge" data-tab-badge="reports" hidden>New</span>\n'
+    '        </a>\n'
+    '        <a class="tab" href="/#library" data-tab="library">\n'
+    '          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="5" rx="1.5"/><path d="M5.5 10v8.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V10"/><path d="M9.5 14h5"/></svg>\n'
+    '          <span class="tab-label">Archive</span>\n'
+    '        </a>\n'
+    '        <a class="tab tab-review" href="/#review" data-tab="review">\n'
+    '          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20 20"/><circle cx="11" cy="11" r="2.2"/></svg>\n'
+    '          <span class="tab-label">Light table</span>\n'
+    '        </a>\n'
+    '      </nav>\n'
+    '    </div>\n'
+    '  </header>'
+)
+
+
+def upgrade_darkroom_report(text: str, stem: str) -> str:
+    """Idempotently upgrade report HTML pages to the Darkroom Contact Sheet layout."""
+    import html as _h
+    text = re.sub(r'  <header class="topbar">.*?</header>', DARKROOM_REPORT_TOPBAR, text, count=1, flags=re.S)
+    text = text.replace("Implementation guide (.md)", "Development recipe (.md)")
+    text = text.replace('<div class="stat-label">Pieces</div>', '<div class="stat-label">Frames</div>')
+    text = text.replace('<div class="stat-label">Hearted here</div>', '<div class="stat-label">Circled here</div>')
+    if 'class="cs-sheet"' not in text:
+        arts = re.findall(r'<article[^>]+data-code="([^"]+)"[^>]*>(.*?)</article>', text, re.S)
+        if arts:
+            cells = []
+            for idx, (code, body) in enumerate(arts, 1):
+                tm = re.search(r'<h3[^>]*>(.*?)</h3>', body, re.S)
+                title = re.sub(r'<[^>]+>', '', tm.group(1)).strip() if tm else code
+                im = re.search(r'<img[^>]+src="([^"]+)"[^>]*>', body)
+                src = im.group(1) if im else ""
+                wm = re.search(r'width="(\d+)"', im.group(0)) if im else None
+                hm = re.search(r'height="(\d+)"', im.group(0)) if im else None
+                w = wm.group(1) if wm else "640"
+                h = hm.group(1) if hm else "360"
+                thumb = (
+                    f'<span class="cs-thumb"><img src="{src}" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"></span>'
+                    if src else '<span class="cs-thumb cs-thumb-empty" aria-hidden="true"></span>'
+                )
+                cells.append(
+                    f'        <a class="cs-cell" href="#{_h.escape(code.lower(), True)}" data-cs-code="{_h.escape(code, True)}">'
+                    f'{thumb}<span class="cs-cap"><span class="cs-meta"><span class="cs-num">{idx:02d}</span>'
+                    f'<span class="cs-code">{_h.escape(code, True)}</span><span class="cs-mark" aria-hidden="true"></span></span>'
+                    f'<span class="cs-title">{_h.escape(title, True)}</span></span></a>'
+                )
+            mdate = re.match(r'(\d{4}-\d{2}-\d{2})', stem)
+            roll = f"Roll {mdate.group(1)} · " if mdate else ""
+            sheet = (
+                '\n    <section class="cs-sheet" aria-label="Contact sheet">\n'
+                f'      <div class="cs-head"><span>Contact sheet</span><span>{roll}{len(arts)} frames</span></div>\n'
+                '      <div class="cs-grid">\n' + "\n".join(cells) + '\n'
+                '      </div>\n'
+                '    </section>'
+            )
+            text = re.sub(r'(<p class="deck">.*?</p>)', lambda m: m.group(1) + sheet, text, count=1, flags=re.S)
+    return text
 
 def main() -> int:
     changed = []

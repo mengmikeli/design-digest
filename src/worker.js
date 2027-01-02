@@ -5,10 +5,10 @@
  */
 
 const WEIGHT_DELTA = 0.25;
-const ASSET_VERSION = 71;
+const ASSET_VERSION = 72;
 
-const CACHE_KEY_PIECES = "https://cache.x.tasteful.work/api/pieces/v71";
-const CACHE_KEY_LIKES = "https://cache.x.tasteful.work/api/likes/v71";
+const CACHE_KEY_PIECES = "https://cache.x.tasteful.work/api/pieces/v72";
+const CACHE_KEY_LIKES = "https://cache.x.tasteful.work/api/likes/v72";
 
 async function bustPublicCache() {
   try {
@@ -183,7 +183,8 @@ async function handle(request, env) {
   }
 
   let assetReq = request;
-  if (path === "/review" || path === "/review/") {
+  const SPA_PATHS = new Set(["/review", "/review/", "/light-table", "/light-table/", "/wall", "/wall/", "/sheets", "/sheets/", "/archive", "/archive/"]);
+  if (SPA_PATHS.has(path)) {
     const rewritten = new URL(request.url);
     rewritten.pathname = "/";
     assetReq = new Request(rewritten, request);
@@ -201,13 +202,13 @@ async function handle(request, env) {
     headers.set("Cache-Control", "public, max-age=60, stale-while-revalidate=600");
     return new Response(assetRes.body, { status: assetRes.status, headers });
   }
-  if (path === "/" || path === "/index.html" || path === "/review" || path === "/review/") {
+  if (path === "/" || path === "/index.html" || SPA_PATHS.has(path)) {
     const headers = new Headers(assetRes.headers);
     headers.set("Cache-Control", "no-cache");
     return new Response(assetRes.body, { status: assetRes.status, headers });
   }
   if (assetRes.status === 404 && (request.headers.get("accept") || "").includes("text/html")) {
-    return new Response("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Not found · Design Craft</title><style>@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2')}*{box-sizing:border-box}html,body{margin:0;min-height:100vh;background:#0a0a0a;color:#fff;font-family:\"Geist\",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:24px}.card{max-width:420px;width:100%;padding:28px 24px;border-radius:20px;background:rgba(18,18,20,.82);border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.65),0 12px 28px -4px rgba(0,0,0,.55),0 24px 48px -12px rgba(0,0,0,.45)}.code{font:500 12px/1 ui-monospace,SFMono-Regular,monospace;color:#8b8b94;letter-spacing:.04em;margin-bottom:10px}h1{margin:0 0 8px;font-size:22px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#a1a1aa;text-wrap:pretty}a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#fff;color:#0a0a0a;font:500 13px/1 inherit;text-decoration:none}a:hover{background:#e4e4e7}</style></head><body><main class=\"card\"><div class=\"code\">404</div><h1>Page not found</h1><p>This page does not exist or has moved.</p><a href=\"/\">Back to Reports</a></main></body></html>", {
+    return new Response("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Not found · Design Craft</title><style>@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2')}*{box-sizing:border-box}html,body{margin:0;min-height:100vh;background:#0a0a0a;color:#fff;font-family:\"Geist\",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:24px}.card{max-width:420px;width:100%;padding:28px 24px;border-radius:20px;background:rgba(18,18,20,.82);border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.65),0 12px 28px -4px rgba(0,0,0,.55),0 24px 48px -12px rgba(0,0,0,.45)}.code{font:500 12px/1 ui-monospace,SFMono-Regular,monospace;color:#8b8b94;letter-spacing:.04em;margin-bottom:10px}h1{margin:0 0 8px;font-size:22px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#a1a1aa;text-wrap:pretty}a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#fff;color:#0a0a0a;font:500 13px/1 inherit;text-decoration:none}a:hover{background:#e4e4e7}</style></head><body><main class=\"card\"><div class=\"code\">404</div><h1>Page not found</h1><p>This page does not exist or has moved.</p><a href=\"/\">Back to Wall</a></main></body></html>", {
       status: 404,
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" },
     });

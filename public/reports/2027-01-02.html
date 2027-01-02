@@ -7,12 +7,12 @@
   <link rel="alternate" type="text/markdown" href="/reports/2027-01-02.md">
   <script>try{var d=document.documentElement,n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")d.classList.add("dd-bf")}catch(e){}</script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
-  <link rel="preload" as="style" href="/theme.min.css?v=71" onload='this.onload=null;this.rel="stylesheet"'>
-  <script src="/liquid.min.js?v=71" defer></script>
-  <script src="/glass.min.js?v=71" defer></script>
+  <link rel="preload" as="style" href="/theme.min.css?v=72" onload='this.onload=null;this.rel="stylesheet"'>
+  <script src="/liquid.min.js?v=72" defer></script>
+  <script src="/glass.min.js?v=72" defer></script>
   <script>try{var k=localStorage.getItem("design-digest-owner-key")||"",c=sessionStorage.getItem("dd-owner-known")==="1";document.documentElement.classList.toggle("dd-no-owner",!(k||c))}catch(e){document.documentElement.classList.add("dd-no-owner")}</script>
-  <script src="/owner-key.min.js?v=71" defer></script>
-  <script src="/report.min.js?v=71" defer></script>
+  <script src="/owner-key.min.js?v=72" defer></script>
+  <script src="/report.min.js?v=72" defer></script>
   <script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"eager"}],"prefetch":[{"urls":["/"],"eagerness":"eager"}]}</script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
   <style id="dd-crit">@font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -28,22 +28,22 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
   <header class="topbar">
     <div class="topbar-inner">
       <nav class="tabs" aria-label="Sections" data-liquid-group="aria-current">
+        <a class="tab" href="/#wall" data-tab="wall">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2.5"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg>
+          <span class="tab-label">Wall</span>
+        </a>
         <a class="tab" href="/#reports" data-tab="reports" aria-current="page">
-          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 3.5h7.6L19 7.9V20.5H7z"/><path d="M14.4 3.5v4.6H19"/><path d="M10 12.5h6M10 16h6"/></svg>
-          <span class="tab-label">Reports</span>
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
+          <span class="tab-label">Sheets</span>
           <span class="tab-badge" data-tab-badge="reports" hidden>New</span>
         </a>
         <a class="tab" href="/#library" data-tab="library">
-          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></svg>
-          <span class="tab-label">Library</span>
-        </a>
-        <a class="tab" href="/#liked" data-tab="liked">
-          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.7-4.35-9.33-8.22C1.04 10.4 1.2 7.1 3.4 5.4 5.3 3.9 8 4.15 9.7 6.1L12 8.6l2.3-2.5C16 4.15 18.7 3.9 20.6 5.4c2.2 1.7 2.36 5 0.73 7.38C18.7 16.65 12 21 12 21z"/></svg>
-          <span class="tab-label">Liked</span>
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="5" rx="1.5"/><path d="M5.5 10v8.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V10"/><path d="M9.5 14h5"/></svg>
+          <span class="tab-label">Archive</span>
         </a>
         <a class="tab tab-review" href="/#review" data-tab="review">
-          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="7.5" y="3.5" width="12" height="15" rx="3" transform="rotate(8 13.5 11)"/><rect x="4" y="5.5" width="12" height="15" rx="3"/></svg>
-          <span class="tab-label">Review</span>
+          <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20 20"/><circle cx="11" cy="11" r="2.2"/></svg>
+          <span class="tab-label">Light table</span>
         </a>
       </nav>
     </div>
@@ -57,14 +57,29 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
       </div>
       <div class="mast-stats">
         <div class="stat"><div class="stat-label">Window</div><div class="stat-value">1 Jan 2027</div></div>
-        <div class="stat"><div class="stat-label">Pieces</div><div class="stat-value">10</div></div>
+        <div class="stat"><div class="stat-label">Frames</div><div class="stat-value">10</div></div>
         <div class="stat stat-split"><div class="split-cols"><span class="split-col"><span class="stat-label">Insight</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Web</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Mobile</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Graphics</span><span class="stat-value">2</span></span><span class="split-col"><span class="stat-label">Design</span><span class="stat-value">2</span></span></div></div>
-        <div class="stat"><div class="stat-label">Hearted here</div><div class="stat-value" id="liked-count">0 / 10</div></div>
+        <div class="stat"><div class="stat-label">Circled here</div><div class="stat-value" id="liked-count">0 / 10</div></div>
       </div>
     </header>
 
     <h1>Keep the letters two button labels share</h1>
     <p class="deck">Ten pieces from 1 Jan. Two lessons open the edition: button labels that keep their shared letters, and a press that scales only the background. Then a metro card that marks the right door, agent progress that folds away, a world clock of miniature cities, a message scheduled by raising the sun, shoreline foam, an interactive New Year&#x27;s building, a coffee shop identity and a staggered portfolio.</p>
+    <section class="cs-sheet" aria-label="Contact sheet">
+      <div class="cs-head"><span>Contact sheet</span><span>Roll 2027-01-02 · 10 frames</span></div>
+      <div class="cs-grid">
+        <a class="cs-cell" href="#d0102-i1" data-cs-code="D0102-I1"><span class="cs-thumb"><img src="/reports/media/d0102-i1-shared-letter-button.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">01</span><span class="cs-code">D0102-I1</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Keep the letters two button labels share</span></span></a>
+        <a class="cs-cell" href="#d0102-i2" data-cs-code="D0102-I2"><span class="cs-thumb"><img src="/reports/media/d0102-i2-button-background-press.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">02</span><span class="cs-code">D0102-I2</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Press the button background, not its label</span></span></a>
+        <a class="cs-cell" href="#d0102-w1" data-cs-code="D0102-W1"><span class="cs-thumb"><img src="/reports/media/d0102-w1-metro-exit-door.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">03</span><span class="cs-code">D0102-W1</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">A metro train that shows which door to take</span></span></a>
+        <a class="cs-cell" href="#d0102-w2" data-cs-code="D0102-W2"><span class="cs-thumb"><img src="/reports/media/d0102-w2-agent-run-controls.webp" width="640" height="480" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">04</span><span class="cs-code">D0102-W2</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Agent progress that folds away when the work is done</span></span></a>
+        <a class="cs-cell" href="#d0102-m1" data-cs-code="D0102-M1"><span class="cs-thumb"><img src="/reports/media/d0102-m1-architectural-world-clock.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">05</span><span class="cs-code">D0102-M1</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">A world clock made of miniature cities</span></span></a>
+        <a class="cs-cell" href="#d0102-m2" data-cs-code="D0102-M2"><span class="cs-thumb"><img src="/reports/media/d0102-m2-schedule-by-sunrise.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">06</span><span class="cs-code">D0102-M2</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Schedule a message by raising the sun</span></span></a>
+        <a class="cs-cell" href="#d0102-g1" data-cs-code="D0102-G1"><span class="cs-thumb"><img src="/reports/media/d0102-g1-shoreline-depth-foam.webp" width="540" height="720" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">07</span><span class="cs-code">D0102-G1</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Shoreline foam from the depth beneath the water</span></span></a>
+        <a class="cs-cell" href="#d0102-g2" data-cs-code="D0102-G2"><span class="cs-thumb"><img src="/reports/media/d0102-g2-promise-new-year.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">08</span><span class="cs-code">D0102-G2</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Promise!: wake a whole building for the new year New direction</span></span></a>
+        <a class="cs-cell" href="#d0102-b1" data-cs-code="D0102-B1"><span class="cs-thumb"><img src="/reports/media/d0102-b1-seven-grounds.webp" width="640" height="480" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">09</span><span class="cs-code">D0102-B1</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Seven Grounds: a coffee cup built from an arch</span></span></a>
+        <a class="cs-cell" href="#d0102-b2" data-cs-code="D0102-B2"><span class="cs-thumb"><img src="/reports/media/d0102-b2-arian-atmar-portfolio.webp" width="640" height="464" alt="" loading="lazy" decoding="async"></span><span class="cs-cap"><span class="cs-meta"><span class="cs-num">10</span><span class="cs-code">D0102-B2</span><span class="cs-mark" aria-hidden="true"></span></span><span class="cs-title">Arian Atmar’s portfolio staggers its work across the page</span></span></a>
+      </div>
+    </section>
 
     <section class="taught" id="taught">
       <h2>From the hearts</h2>
@@ -106,7 +121,7 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
           <p>Instead of replacing the whole word, the button keeps the shared letters, making the part that changed easier to notice.</p>
         </div>
         <footer class="lib-foot">
-        <p class="piece-actions"><a class="pill-link" href="/effects/shared-letter-label.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
+        <p class="piece-actions"><a class="pill-link" href="/effects/shared-letter-label.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Development recipe (.md)</a></p>
           <ul class="link-list">
             <li class="has-thumb"><a class="lp" href="https://x.com/aaapinen/status/2138983584144724436" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-i1-shared-letter-button.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Keep the letters two button labels share</span><span class="link-meta">x.com · @aaapinen · 1 Jan</span></span></a></li>
           </ul>
@@ -142,7 +157,7 @@ html.dd-no-owner .tab-review{display:none!important}html.dd-no-owner button.hear
           <p>The comparison plays slowly and then at normal speed, showing how the press can still feel tactile while the text stays sharp.</p>
         </div>
         <footer class="lib-foot">
-        <p class="piece-actions"><a class="pill-link" href="/effects/button-background-press.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Implementation guide (.md)</a></p>
+        <p class="piece-actions"><a class="pill-link" href="/effects/button-background-press.md"><svg class="dd-ico pill-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.2 7.9 4.6 4 4.6v13.9c3.9 0 6.2.6 8 2 1.8-1.4 4.1-2 8-2V4.6c-3.9 0-6.2.6-8 2z"/><path d="M12 6.6v13.9"/></svg>Development recipe (.md)</a></p>
           <ul class="link-list">
             <li class="has-thumb"><a class="lp" href="https://x.com/karansuthardev/status/2138994903904403743" target="_blank" rel="noopener noreferrer"><img class="lp-thumb" src="/reports/media/thumbs/d0102-i2-button-background-press.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span class="lp-text"><span class="lp-title"><svg class="dd-ico lnk-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7.5 16.5l9-9"/><path d="M9 7.5h7.5V15"/></svg>Press the button background, not its label</span><span class="link-meta">x.com · @karansuthardev · 1 Jan</span></span></a></li>
           </ul>

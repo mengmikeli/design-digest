@@ -344,10 +344,10 @@ to{opacity: 1; transform: none}
 @keyframes dd-rise-soft{from{opacity: 0;transform: translate3d(0, 11px, 0) scale(0.986)}
 to{opacity: 1; transform: none}
 }
-@keyframes dd-panel-in{from{opacity: 0.01;transform: translate3d(calc(var(--dd-dir, 1) * 18px), 5px, 0) scale(0.988)}
+@keyframes dd-panel-in{from{opacity: 0.01;transform: translate3d(calc(var(--dd-dir, 1) * 16px), 0, 0)}
 to{opacity: 1; transform: none}
 }
-@keyframes dd-panel-move{from{transform: translate3d(calc(var(--dd-dir, 1) * 18px), 5px, 0) scale(0.988)}
+@keyframes dd-panel-move{from{transform: translate3d(calc(var(--dd-dir, 1) * 16px), 0, 0)}
 to{transform: none}
 }
 @keyframes dd-tab-item-move{from{transform: translate3d(var(--dd-jx, 0px), var(--dd-jy, 11px), 0) scale(var(--dd-js, 0.986)) rotate(var(--dd-jr, 0deg))}
@@ -364,7 +364,7 @@ to{opacity: 1}
 to{opacity: 1}
 }
 @keyframes dd-panel-out-move{from{transform: var(--dd-exit-from, none)}
-to{transform: translate3d(calc(var(--dd-dir, 1) * -12px), 0, 0) scale(0.99)}
+to{transform: translate3d(calc(var(--dd-dir, 1) * -14px), 0, 0)}
 }
 @keyframes dd-panel-out-fade{from{opacity: var(--dd-exit-opacity, 1)}
 to{opacity: 0}
@@ -1364,4 +1364,55 @@ transform var(--dur-spring) var(--ease-spring)}
 #panel-review .rv-progress-bar > .rv-toast.is-visible{transform: translateX(-50%);transition: opacity var(--dur-exit) linear}
 }
 @media (hover: none){#panel-review .rv-toast.is-visible:hover #rv-toast-timer{animation-play-state: running}
+}
+a.stat-link{text-decoration: none;color: inherit;cursor: pointer;transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease)}
+@media (hover: hover){a.stat-link:hover{border-color: rgba(255, 255, 255, 0.22);background: rgba(255, 255, 255, 0.04)}
+}
+.wall-head{display: flex;align-items: flex-end;justify-content: space-between;gap: 12px;flex-wrap: wrap;margin: 4px 0 14px}
+.wall-kicker{margin: 0 0 4px;font-family: var(--mono);font-size: 11px;font-weight: 500;letter-spacing: 0.08em;text-transform: uppercase;color: var(--adopt-text)}
+.wall-sub{margin: 0;font-size: 14px;line-height: 1.45;color: var(--muted)}
+.wall-filters{margin-bottom: 18px}
+.wall-grid{display: grid;grid-template-columns: repeat(2, minmax(0, 1fr));gap: 18px}
+.wall-print{display: flex;flex-direction: column;padding: 10px;border-radius: var(--radius-card);border: 1px solid rgba(255, 255, 255, 0.09);background: #0f0f11;transition: border-color var(--dur-fast) var(--ease)}
+@media (hover: hover){.wall-print:hover{border-color: rgba(255, 255, 255, 0.18)}
+}
+.wall-mat{position: relative;width: 100%;aspect-ratio: 16 / 10;border-radius: 11px;overflow: hidden;background: #141416;border: 1px solid rgba(255, 255, 255, 0.06)}
+.wall-mat img{display: block;width: 100%;height: 100%;object-fit: cover}
+.wall-cap{display: flex;flex-direction: column;flex: 1 1 auto;padding: 12px 4px 4px}
+.wall-meta{display: flex;align-items: center;gap: 8px;flex-wrap: wrap;margin-bottom: 6px;font-family: var(--mono);font-size: 11px;line-height: 1.2;color: var(--dim);letter-spacing: 0.03em}
+.wall-dot{width: 6px;height: 6px;border-radius: 50%;background: var(--adopt);flex: none}
+.wall-code{color: var(--ink);font-weight: 500}
+.wall-sec{color: var(--dim)}
+.wall-author{margin-left: auto;color: var(--dim)}
+.wall-title{margin: 0 0 6px;font-size: 16px;line-height: 1.3;font-weight: 600;letter-spacing: -0.015em;color: var(--ink)}
+.wall-note{margin: 0 0 12px;font-size: 13.5px;line-height: 1.5;color: var(--muted);display: -webkit-box;-webkit-line-clamp: 2;-webkit-box-orient: vertical;overflow: hidden}
+.wall-actions{margin-top: auto;display: flex;align-items: center;gap: 8px;flex-wrap: wrap}
+.wall-sheet-link{color: var(--muted)}
+.archive-subbar{display: flex;align-items: center;margin: 0 0 14px}
+.cs-sheet{margin: 20px 0 28px;padding: 12px;border-radius: var(--radius-card);border: 1px solid rgba(255, 255, 255, 0.09);background: #0e0e10}
+.cs-head{display: flex;align-items: center;justify-content: space-between;gap: 10px;padding: 2px 4px 10px;margin-bottom: 10px;border-bottom: 1px solid rgba(255, 255, 255, 0.07);font-family: var(--mono);font-size: 11px;font-weight: 500;letter-spacing: 0.06em;text-transform: uppercase;color: var(--dim)}
+.cs-grid{display: grid;grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));gap: 8px}
+.cs-cell{display: flex;flex-direction: column;text-decoration: none;color: inherit;border-radius: 10px;overflow: hidden;background: #141416;border: 1px solid rgba(255, 255, 255, 0.07);transition: border-color var(--dur-fast) var(--ease)}
+@media (hover: hover){.cs-cell:hover{border-color: rgba(255, 255, 255, 0.22)}
+}
+.cs-thumb{display: block;width: 100%;aspect-ratio: 4 / 3;overflow: hidden;background: #0a0a0a}
+.cs-thumb img{display: block;width: 100%;height: 100%;object-fit: cover}
+.cs-cap{display: flex;flex-direction: column;gap: 3px;padding: 7px 8px 8px}
+.cs-meta{display: flex;align-items: center;gap: 6px;font-family: var(--mono);font-size: 10.5px;line-height: 1;letter-spacing: 0.03em}
+.cs-num{color: var(--dim)}
+.cs-code{color: var(--ink);font-weight: 500}
+.cs-mark{margin-left: auto;width: 7px;height: 7px;border-radius: 50%;flex: none;opacity: 0}
+.cs-cell.is-liked .cs-mark{opacity: 1;border: 1.5px solid var(--heart);background: transparent}
+.cs-cell.is-adopted .cs-mark{opacity: 1;border: 0;background: var(--adopt)}
+.cs-title{font-size: 11.5px;line-height: 1.3;color: var(--muted);white-space: nowrap;overflow: hidden;text-overflow: ellipsis}
+.sw-frame-code{font-family: var(--mono);font-size: 11.5px;font-weight: 500;letter-spacing: 0.04em;color: rgba(255, 255, 255, 0.78)}
+.sw-stamp.sw-grease-mark{padding: 8px 18px;border: 0;background: rgba(10, 10, 12, 0.86);color: var(--heart);letter-spacing: 0.09em;font-family: var(--mono);font-size: 12.5px;font-weight: 600}
+.sw-stamp.sw-grease-mark .sw-grease-ring{position: absolute;inset: -6px -10px;width: calc(100% + 20px);height: calc(100% + 12px);pointer-events: none;color: var(--heart);fill: none;stroke: currentColor;stroke-width: 1.75}
+.sw-stamp.sw-stamp-site{font-family: var(--mono);font-size: 12.5px;letter-spacing: 0.07em}
+.sw-stamp.sw-stamp-next{font-family: var(--mono);font-size: 12.5px;letter-spacing: 0.07em}
+@media (max-width: 680px){.wall-grid{grid-template-columns: 1fr;gap: 14px}
+.cs-grid{grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+@media (max-width: 440px){.topbar .tab{padding: 0 9px;gap: 5px;font-size: 12.5px}
+.topbar .tab-icon{width: 14px;height: 14px;flex: none}
 }
