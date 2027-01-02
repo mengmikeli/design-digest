@@ -976,9 +976,15 @@
     }
     anim.onfinish = done;
     /* Safety net only. Scale by playbackRate so a slowed flyer is not cut off before it lands. */
-    var flyerRate = Math.abs(anim.playbackRate || 1) || 1;
-    setTimeout(done, Math.ceil(700 / Math.max(0.05, flyerRate)) + 400);
+    /* Never remove the flyer on a wall-clock guess: a slowed playback rate stretches the
+       540ms flight, and an early removal made the bump fire before the print reached the tab. */
     if (anim.finished && anim.finished.then) anim.finished.then(done, function () {});
+    (function safety() {
+      if (!flyer.parentNode) return;
+      if (anim.playState === "finished" || anim.playState === "idle") { done(); return; }
+      setTimeout(safety, 250);
+    })();
+    setTimeout(function () { if (flyer.parentNode && anim.playState !== "running") done(); }, 8000);
   }
 
     /* Optical circular loupe: real magnified <img> computed against painted object-fit box */
