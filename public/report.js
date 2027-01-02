@@ -84,11 +84,15 @@
     }
   })();
 
-  /* Contact Sheet Enlarger: tapping a contact-sheet frame opens its developed print */
+  /* Contact Sheet Enlarger: FLIP hero transition from tapped frame to developed print & reverse on close */
   (function () {
     const sheet = document.querySelector(".cs-sheet");
     if (!sheet) return;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
     let modal = null;
+    let activeCell = null;
+    let closing = false;
+
     function ensureModal() {
       if (modal) return modal;
       modal = document.createElement("div");
@@ -98,16 +102,18 @@
       modal.setAttribute("aria-label", "Developed print");
       modal.innerHTML =
         '<div class="cs-enlarger-easel">' +
-          '<div class="cs-enlarger-head">' +
-            '<span class="cs-enlarger-code"></span>' +
-            '<button type="button" class="cs-enlarger-close" aria-label="Close print">×</button>' +
-          '</div>' +
-          '<div class="cs-enlarger-mat"><img class="cs-enlarger-img" alt=""></div>' +
-          '<div class="cs-enlarger-meta">' +
-            '<h3 class="cs-enlarger-title"></h3>' +
-            '<p class="cs-enlarger-note"></p>' +
-            '<div class="cs-enlarger-actions">' +
-              '<a class="cs-enlarger-jump" href="#">Jump to notes ↓</a>' +
+          '<div class="cs-enlarger-card">' +
+            '<div class="cs-enlarger-head">' +
+              '<span class="cs-enlarger-code"></span>' +
+              '<button type="button" class="cs-enlarger-close" aria-label="Close print">×</button>' +
+            '</div>' +
+            '<div class="cs-enlarger-mat"><img class="cs-enlarger-img" alt=""></div>' +
+            '<div class="cs-enlarger-meta">' +
+              '<h3 class="cs-enlarger-title"></h3>' +
+              '<p class="cs-enlarger-note"></p>' +
+              '<div class="cs-enlarger-actions">' +
+                '<a class="cs-enlarger-jump" href="#">Jump to notes ↓</a>' +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -115,27 +121,64 @@
       modal.addEventListener("click", function (ev) {
         if (ev.target === modal || (ev.target.closest && ev.target.closest(".cs-enlarger-close"))) closeModal();
       });
-      modal.querySelector(".cs-enlarger-jump").addEventListener("click", function () { closeModal(); });
+      modal.querySelector(".cs-enlarger-jump").addEventListener("click", function () { closeModal(true); });
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape" && modal.classList.contains("is-open")) closeModal();
       });
       return modal;
     }
-    function closeModal() {
-      if (!modal) return;
-      modal.classList.remove("is-open");
-      document.body.style.overflow = "";
+
+    function computeFlip(fromRect, toRect) {
+      if (!fromRect || !toRect || !toRect.width || !toRect.height) return null;
+      const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
+      const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
+      const sx = Math.max(0.12, fromRect.width / toRect.width);
+      const sy = Math.max(0.12, fromRect.height / toRect.height);
+      return "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
     }
+
+    function closeModal(immediate) {
+      if (!modal || !modal.classList.contains("is-open") || closing) return;
+      closing = true;
+      modal.classList.remove("is-meta-in");
+      const mat = modal.querySelector(".cs-enlarger-mat");
+      const thumbImg = activeCell && activeCell.querySelector(".cs-thumb-wrap img");
+      if (immediate || (reduce && reduce.matches) || !mat || !thumbImg) {
+        modal.classList.remove("is-open");
+        document.body.style.overflow = "";
+        closing = false;
+        return;
+      }
+      const fromRect = thumbImg.getBoundingClientRect();
+      const curRect = mat.getBoundingClientRect();
+      const inv = computeFlip(fromRect, curRect);
+      if (inv) {
+        mat.style.transition = "transform 260ms cubic-bezier(0.4, 0, 0.2, 1)";
+        mat.style.transform = inv;
+      }
+      setTimeout(function () { modal.classList.remove("is-open"); }, 80);
+      setTimeout(function () {
+        if (mat) { mat.style.transition = ""; mat.style.transform = ""; }
+        document.body.style.overflow = "";
+        closing = false;
+      }, 280);
+    }
+
     function openEnlarger(cell) {
+      if (closing) return;
+      activeCell = cell;
       const code = cell.getAttribute("data-cs-code") || "";
       const numEl = cell.querySelector(".cs-num");
       const titleEl = cell.querySelector(".cs-title");
       const art = document.querySelector('article[data-code="' + code.replace(/"/g, '\"') + '"]');
       const fullImg = art && art.querySelector("figure img");
-      const thumbImg = cell.querySelector("img");
+      const thumbImg = cell.querySelector(".cs-thumb-wrap img");
+      const firstRect = thumbImg ? thumbImg.getBoundingClientRect() : cell.getBoundingClientRect();
       const src = (fullImg && (fullImg.getAttribute("src") || fullImg.src)) || (thumbImg && thumbImg.getAttribute("src")) || "";
       const para = art && art.querySelector("p:not(.kicker):not(.meta)");
+
       const m = ensureModal();
+      const mat = m.querySelector(".cs-enlarger-mat");
       m.querySelector(".cs-enlarger-code").textContent = "ENLARGER · " + (numEl ? numEl.textContent.trim() + " · " : "") + code;
       const im = m.querySelector(".cs-enlarger-img");
       im.src = src;
@@ -146,11 +189,31 @@
       noteEl.hidden = !noteEl.textContent;
       const jump = m.querySelector(".cs-enlarger-jump");
       jump.setAttribute("href", cell.getAttribute("href") || ("#" + code.toLowerCase()));
-      requestAnimationFrame(function () {
-        m.classList.add("is-open");
-        document.body.style.overflow = "hidden";
-      });
+
+      m.classList.remove("is-meta-in");
+      mat.style.transition = "none";
+      mat.style.transform = "none";
+      m.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+
+      if (reduce && reduce.matches) {
+        m.classList.add("is-meta-in");
+        return;
+      }
+
+      const lastRect = mat.getBoundingClientRect();
+      const inv = computeFlip(firstRect, lastRect);
+      if (inv) {
+        mat.style.transform = inv;
+        void mat.offsetWidth;
+        mat.style.transition = "transform 360ms cubic-bezier(0.22, 1.08, 0.36, 1)";
+        mat.style.transform = "translate3d(0,0,0) scale(1,1)";
+      }
+      setTimeout(function () {
+        if (m.classList.contains("is-open") && !closing) m.classList.add("is-meta-in");
+      }, 170);
     }
+
     sheet.addEventListener("click", function (ev) {
       const cell = ev.target && ev.target.closest ? ev.target.closest(".cs-cell[data-cs-code]") : null;
       if (!cell) return;

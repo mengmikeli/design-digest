@@ -5,10 +5,10 @@
  */
 
 const WEIGHT_DELTA = 0.25;
-const ASSET_VERSION = 74;
+const ASSET_VERSION = 75;
 
-const CACHE_KEY_PIECES = "https://cache.x.tasteful.work/api/pieces/v74";
-const CACHE_KEY_LIKES = "https://cache.x.tasteful.work/api/likes/v74";
+const CACHE_KEY_PIECES = "https://cache.x.tasteful.work/api/pieces/v75";
+const CACHE_KEY_LIKES = "https://cache.x.tasteful.work/api/likes/v75";
 
 async function bustPublicCache() {
   try {

@@ -489,7 +489,7 @@
         /* Jump to the first card of this day in the current queue, or switch to By day */
         var idx = S.queue.findIndex(function (p) { return slugOf(p) === slug; });
         if (idx !== -1) jumpTo(idx);
-        else { S.mode = "day"; S.daySlug = slug; rebuildQueue(true); }
+        else { S.mode = "day"; S.daySlug = slug; rebuildQueue(true, "enter"); }
       });
     });
     highlightActiveDayChip();
@@ -543,7 +543,7 @@
     paintFiltersLabel();
   }
 
-  function rebuildQueue(resetIndex) {
+  function rebuildQueue(resetIndex, enterDir) {
     if (S.exit && !S.exit.done) S.exit.finish();
     S.queue = computeQueue();
     if (resetIndex) S.index = 0;
@@ -733,8 +733,8 @@
             '<path pathLength="100" d="M56,36 C122,12 228,18 256,96 C276,162 252,334 166,380 C82,422 22,354 18,218 C14,96 48,30 124,34 C156,36 180,46 196,58" />' +
           '</svg>' +
           '<svg class="lt-mark-cull" viewBox="0 0 280 420" preserveAspectRatio="none">' +
-            '<path class="cull-a" pathLength="100" d="M44,86 C106,164 174,252 236,334" />' +
-            '<path class="cull-b" pathLength="100" d="M234,82 C172,162 104,254 42,338" />' +
+            '<path class="cull-a" pathLength="100" d="M44,82 C78,128 134,202 182,268 C206,300 222,322 238,340" />' +
+            '<path class="cull-b" pathLength="100" d="M236,78 C196,134 142,208 92,276 C68,308 52,328 38,344" />' +
           '</svg>' +
         '</div>' +
       '</div>';
@@ -765,7 +765,7 @@
     card.classList.toggle("is-skipped", st === "skipped");
 
     var badge = card.querySelector(".sw-state");
-    if (badge) {
+    if (badge && !card.classList.contains("is-committing") && !card.classList.contains("is-dragging")) {
       badge.textContent = st === "none" ? "" : STATUS_LABEL[st];
       badge.hidden = st === "none";
     }
@@ -910,6 +910,8 @@
     var wallTab = document.getElementById("tab-wall") || document.querySelector('.topbar .tab[data-tab="wall"]');
     var mediaEl = card.querySelector(".sw-media img") || card.querySelector(".sw-media");
     if (!wallTab || !mediaEl) return;
+    card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+    void card.offsetWidth;
     var mr = mediaEl.getBoundingClientRect();
     var wr = wallTab.getBoundingClientRect();
     if (!mr.width || !mr.height || !wr.width) return;
@@ -919,7 +921,8 @@
     flyer.setAttribute("aria-hidden", "true");
     flyer.style.width = mr.width.toFixed(1) + "px";
     flyer.style.height = mr.height.toFixed(1) + "px";
-    flyer.style.transform = "translate3d(" + mr.left.toFixed(1) + "px," + mr.top.toFixed(1) + "px,0) scale(1)";
+    flyer.style.left = "0px";
+    flyer.style.top = "0px";
     if (piece.thumb) {
       var im = document.createElement("img");
       im.src = piece.thumb;
@@ -934,26 +937,37 @@
     var endCy = wr.top + wr.height / 2;
     var dx = endCx - startCx;
     var dy = endCy - startCy;
-    var targetScale = clamp(26 / Math.max(mr.width, mr.height), 0.08, 0.22);
+    var endLeft = mr.left + dx;
+    var endTop = mr.top + dy;
+    var targetScale = clamp(30 / Math.max(mr.width, mr.height), 0.11, 0.24);
 
     var anim = flyer.animate([
       { transform: "translate3d(" + mr.left.toFixed(1) + "px," + mr.top.toFixed(1) + "px,0) scale(1)", opacity: 1, offset: 0 },
-      { transform: "translate3d(" + (mr.left + dx * 0.45).toFixed(1) + "px," + (mr.top + dy * 0.55 - 18).toFixed(1) + "px,0) scale(0.56)", opacity: 0.96, offset: 0.52 },
-      { transform: "translate3d(" + (mr.left + dx).toFixed(1) + "px," + (mr.top + dy).toFixed(1) + "px,0) scale(" + targetScale.toFixed(3) + ")", opacity: 0.15, offset: 1 }
-    ], { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+      { transform: "translate3d(" + (mr.left + dx * 0.35).toFixed(1) + "px," + (mr.top + dy * 0.45 - 24).toFixed(1) + "px,0) scale(0.62)", opacity: 1, offset: 0.38 },
+      { transform: "translate3d(" + (mr.left + dx * 0.78).toFixed(1) + "px," + (mr.top + dy * 0.84 - 10).toFixed(1) + "px,0) scale(0.30)", opacity: 1, offset: 0.74 },
+      { transform: "translate3d(" + endLeft.toFixed(1) + "px," + endTop.toFixed(1) + "px,0) scale(" + targetScale.toFixed(3) + ")", opacity: 0.92, offset: 0.94 },
+      { transform: "translate3d(" + endLeft.toFixed(1) + "px," + endTop.toFixed(1) + "px,0) scale(" + (targetScale * 0.75).toFixed(3) + ")", opacity: 0, offset: 1 }
+    ], { duration: 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
 
-    function done() {
-      if (flyer.parentNode) flyer.remove();
+    var bumped = false;
+    function bumpWall() {
+      if (bumped) return;
+      bumped = true;
       wallTab.classList.remove("is-wall-bump");
       void wallTab.offsetWidth;
       wallTab.classList.add("is-wall-bump");
-      setTimeout(function () { wallTab.classList.remove("is-wall-bump"); }, 420);
+      setTimeout(function () { wallTab.classList.remove("is-wall-bump"); }, 480);
+    }
+    setTimeout(bumpWall, 470);
+    function done() {
+      bumpWall();
+      if (flyer.parentNode) flyer.remove();
     }
     anim.onfinish = done;
-    setTimeout(done, 560);
+    setTimeout(done, 620);
   }
 
-  /* Optical circular loupe: real magnified <img> computed against painted object-fit box */
+    /* Optical circular loupe: real magnified <img> computed against painted object-fit box */
   var LOUPE_SIZE = 132;
   var LOUPE_HALF = LOUPE_SIZE / 2;
   var LOUPE_ZOOM = 2.2;
@@ -1029,9 +1043,43 @@
     LT.loupeEl.style.transform = "translate3d(-999px,-999px,0) scale(0.84)";
   }
 
+  function makePerfRail() {
+    var rail = el("div", "lt-cell-rail");
+    rail.setAttribute("aria-hidden", "true");
+    var html = "";
+    for (var i = 0; i < 8; i++) {
+      html += '<span class="lt-perf' + (i === 0 || i === 4 ? " is-index" : "") + '"></span>';
+    }
+    rail.innerHTML = html;
+    return rail;
+  }
+
+  function developLightTableFrames(container) {
+    if (!container || reduce.matches) return;
+    var seen = {};
+    try { seen = JSON.parse(sessionStorage.getItem("dd-dev-seen") || "{}") || {}; } catch (e) { seen = {}; }
+    function save() { try { sessionStorage.setItem("dd-dev-seen", JSON.stringify(seen)); } catch (e) {} }
+    var imgs = Array.prototype.slice.call(container.querySelectorAll(".sw-media img"));
+    imgs.forEach(function (img, idx) {
+      var src = img.getAttribute("src") || "";
+      if (!src || seen[src]) return;
+      img.style.setProperty("--dev-d", Math.min(idx * 50, 180) + "ms");
+      img.classList.add("dd-dev-neg");
+      function go() {
+        if (img.__ddDevDone) return;
+        img.__ddDevDone = true;
+        seen[src] = 1; save();
+        requestAnimationFrame(function () { requestAnimationFrame(function () { img.classList.add("dd-dev-pos"); }); });
+      }
+      if (img.complete && img.naturalWidth > 0) go();
+      else { img.addEventListener("load", go, { once: true }); img.addEventListener("error", function () { img.classList.remove("dd-dev-neg"); }, { once: true }); }
+    });
+  }
+
   function buildStripCell(piece, slotIndex, role) {
     var cell = el("div", "lt-strip-cell " + (role === "current" ? "is-current" : "is-neighbor"));
     cell.style.width = LT.cellW + "px";
+    cell.appendChild(makePerfRail());
     var num = slotIndex >= 0 ? String(slotIndex + 1).padStart(2, "0") + " ▸" : "··";
     var edge = el("div", "lt-strip-cell-edge");
     if (piece) {
@@ -1055,6 +1103,7 @@
       stub.textContent = slotIndex < 0 ? "DD 400 · LEADER" : "END OF ROLL";
       cell.appendChild(stub);
     }
+    cell.appendChild(makePerfRail());
     return cell;
   }
 
@@ -1088,10 +1137,6 @@
     var track = el("div", "lt-strip-track");
     track.style.width = (cellW * 5 + gap * 4) + "px";
 
-    var topRail = el("div", "film-rail");
-    topRail.setAttribute("aria-hidden", "true");
-    topRail.innerHTML = '<div class="film-rail-track"></div>';
-
     var cells = el("div", "lt-strip-cells");
     cells.appendChild(buildStripCell(S.queue[S.index - 2] || null, S.index - 2, "prev2"));
     cells.appendChild(buildStripCell(S.queue[S.index - 1] || null, S.index - 1, "prev"));
@@ -1099,18 +1144,25 @@
     cells.appendChild(buildStripCell(S.queue[S.index + 1] || null, S.index + 1, "next"));
     cells.appendChild(buildStripCell(S.queue[S.index + 2] || null, S.index + 2, "next2"));
 
-    var botRail = el("div", "film-rail");
-    botRail.setAttribute("aria-hidden", "true");
-    botRail.innerHTML = '<div class="film-rail-track"></div>';
-
-    track.appendChild(topRail);
     track.appendChild(cells);
-    track.appendChild(botRail);
     vp.appendChild(track);
     stage.appendChild(vp);
     LT.stripTrack = track;
 
-    if (enterDir && !reduce.matches) {
+    if (enterDir === "enter" && !reduce.matches) {
+      if (LT.lightBox) {
+        LT.lightBox.classList.remove("is-entering-gate");
+        void LT.lightBox.offsetWidth;
+        LT.lightBox.classList.add("is-entering-gate");
+        setTimeout(function () { if (LT.lightBox) LT.lightBox.classList.remove("is-entering-gate"); }, 500);
+      }
+      setStripX(centerX + pitch * 0.55, false);
+      void track.offsetWidth;
+      track.classList.add("is-entering-gate");
+      setStripX(centerX, true);
+      setTimeout(function () { track.classList.remove("is-entering-gate"); }, 500);
+      developLightTableFrames(cells);
+    } else if (enterDir && !reduce.matches) {
       setStripX(centerX + (enterDir === "prev" ? -pitch * 0.35 : pitch * 0.35), false);
       void track.offsetWidth;
       setStripX(centerX, true);
@@ -1550,6 +1602,8 @@
       if (prev !== "site") target = "site";
     }
 
+    var top = S.cards[0];
+    if (top) top.classList.add("is-committing");
     if (target !== prev) {
       S.undoStack.push({ code: piece.code, prev: prev, next: target });
       S.sessionChanges++;
@@ -1561,7 +1615,6 @@
     }
     vibrate(action === "up" ? [10, 22, 10] : action === "right" ? 10 : 6);
 
-    var top = S.cards[0];
     if (top) {
       top.style.transform = "translate3d(0,0,0) rotate(0deg)";
       if (action === "right") {
@@ -1679,22 +1732,30 @@
   }
 
   function bindDrag(card) {
-    var pid = null, sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, samples = [], startT = 0, loupeTimer = 0, usedLoupe = false;
+    var pid = null, sx = 0, sy = 0, dx = 0, dy = 0, maxMove = 0, dragging = false, swipeLocked = false, samples = [], startT = 0, loupeTimer = 0, usedLoupe = false;
+    function armLoupeAt(x, y) {
+      if (swipeLocked || dragging || maxMove >= SLOP || S.flipped) return false;
+      clearDragPaint(card);
+      card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+      card.classList.remove("is-dragging");
+      dragging = false;
+      return openLoupe(card, x, y);
+    }
     card.addEventListener("pointerdown", function (ev) {
       if (S.busy || S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-      pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; dx = 0; dy = 0; dragging = false;
+      pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; dx = 0; dy = 0; maxMove = 0;
+      dragging = false; swipeLocked = false; usedLoupe = false;
       startT = performance.now();
       samples = [{ t: startT, x: sx, y: sy }];
       try { card.setPointerCapture(pid); } catch (e) {}
-      usedLoupe = false;
       clearTimeout(loupeTimer);
       var onMedia = !!(ev.target && ev.target.closest && ev.target.closest(".sw-media"));
       if (LT.loupeMode && onMedia) {
-        usedLoupe = openLoupe(card, sx, sy);
+        usedLoupe = armLoupeAt(sx, sy);
       } else if (onMedia) {
         loupeTimer = setTimeout(function () {
-          if (pid !== null && !dragging && !S.flipped) {
-            usedLoupe = openLoupe(card, sx, sy);
+          if (pid !== null && !swipeLocked && !dragging && maxMove < SLOP && !S.flipped) {
+            usedLoupe = armLoupeAt(sx + dx, sy + dy);
             if (usedLoupe) vibrate(8);
           }
         }, 240);
@@ -1708,11 +1769,15 @@
         moveLoupe(ev.clientX, ev.clientY);
         return;
       }
-      if (!dragging && dx * dx + dy * dy > SLOP * SLOP) {
+      var dist = Math.hypot(dx, dy);
+      if (dist > maxMove) maxMove = dist;
+      if (maxMove >= SLOP) {
+        swipeLocked = true;
         clearTimeout(loupeTimer);
+      }
+      if (!dragging && swipeLocked) {
         dragging = true;
         card.classList.add("is-dragging");
-        for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.add("is-following");
       }
       if (!dragging) return;
       ev.preventDefault();
@@ -1726,16 +1791,16 @@
       pid = null;
       var wasDrag = dragging;
       dragging = false;
+      swipeLocked = false;
       card.classList.remove("is-dragging");
-      for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.remove("is-following");
       clearTimeout(loupeTimer);
       if (usedLoupe) {
         usedLoupe = false;
         closeLoupe();
+        card.style.transform = "translate3d(0,0,0) rotate(0deg)";
         return;
       }
       if (!wasDrag) {
-        /* A press that never crossed the drag slop is a tap, even if the finger lingered. */
         if (!cancelled) flipToBack();
         return;
       }
@@ -1748,7 +1813,6 @@
       if (action === "undo") { undoLast(); return; }
       if (action) { commitSwipe(action, { dx: dx, dy: dy, vx: vx, vy: vy }); return; }
 
-      for (var k = 1; k < S.cards.length; k++) if (S.cards[k]) depthStyle(S.cards[k], k, 0);
       if (reduce.matches) card.style.transform = "translate3d(0,0,0)";
       else {
         card.classList.add("is-snapping");
@@ -1766,7 +1830,13 @@
       var t = ev.touches[0];
       if (usedLoupe) { ev.preventDefault(); moveLoupe(t.clientX, t.clientY); return; }
       dx = t.clientX - sx; dy = t.clientY - sy;
-      if (!dragging && dx * dx + dy * dy > SLOP * SLOP) { dragging = true; card.classList.add("is-dragging"); }
+      var dist = Math.hypot(dx, dy);
+      if (dist > maxMove) maxMove = dist;
+      if (maxMove >= SLOP) {
+        swipeLocked = true;
+        clearTimeout(loupeTimer);
+      }
+      if (!dragging && swipeLocked) { dragging = true; card.classList.add("is-dragging"); }
       if (!dragging) return;
       ev.preventDefault();
       var now = performance.now();
@@ -1792,7 +1862,7 @@
     card.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
   }
 
-  /* ---- keyboard --------------------------------------------------------------------------- */
+    /* ---- keyboard --------------------------------------------------------------------------- */
   document.addEventListener("keydown", function (ev) {
     if (!S.active || !S.owner) return;
     var tag = document.activeElement && document.activeElement.tagName;

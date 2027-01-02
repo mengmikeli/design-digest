@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 74  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 75  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 CRIT_CSS_PATH = PUBLIC / "critical.css"
 THUMBS_DIR = PUBLIC / "reports" / "media" / "thumbs"
