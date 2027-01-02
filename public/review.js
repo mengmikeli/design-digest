@@ -658,7 +658,11 @@
     var parts = [];
     if (piece.thumb) {
       var alt = (piece.media && piece.media.alt) || piece.title || "";
-      parts.push('<figure class="rv-back-fig"><img src="' + escapeHtml(piece.thumb) + '" alt="' + escapeHtml(alt) + '" loading="eager" decoding="async"></figure>');
+      var iw = piece.media && Number(piece.media.width);
+      var ih = piece.media && Number(piece.media.height);
+      var dims = iw > 0 && ih > 0 && isFinite(iw) && isFinite(ih)
+        ? ' width="' + iw + '" height="' + ih + '"' : "";
+      parts.push('<figure class="rv-back-fig"><img src="' + escapeHtml(piece.thumb) + '" alt="' + escapeHtml(alt) + '"' + dims + ' loading="eager" decoding="async"></figure>');
     }
     parts.push('<h3 class="rv-back-title">' + escapeHtml(piece.title) + '</h3>');
 
