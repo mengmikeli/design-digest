@@ -4607,8 +4607,8 @@ a.stat-link {
 
 /* 2. Darkroom Develop Transition (negative -> positive on scroll-into-view, once per session) */
 img.dd-dev-neg {
-  filter: invert(0.86) contrast(0.72) brightness(0.46) saturate(0.22);
-  opacity: 0.28;
+  filter: invert(0.7) contrast(0.8) brightness(0.8) saturate(0.3);
+  opacity: 0.72;
   transition:
     filter 760ms cubic-bezier(0.22, 1, 0.36, 1) var(--dev-d, 0ms),
     opacity 660ms cubic-bezier(0.22, 1, 0.36, 1) var(--dev-d, 0ms);
@@ -5513,9 +5513,9 @@ html:not(.dd-no-owner) #panel-review:has(#rv-loading:not([hidden])) #rv-app {
 .panel.is-tab-fade.dd-trans-lighttable .lt-light-box {
   animation: lt-backlight-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.panel.is-tab-fade.dd-trans-lighttable .lt-strip-track {
-  animation: lt-strip-glide 440ms var(--ease-spring-page, cubic-bezier(0.22, 1.08, 0.36, 1)) both;
-}
+/* v76: the strip's transform belongs to --strip-x; a CSS animation here overrode it and
+   parked the strip off-gate until the class was removed (empty gate, then pop).
+   The entry slide is driven by renderStack("enter") / playGateEntry(). */
 @keyframes dd-trans-strip-in {
   from {
     opacity: 0;
