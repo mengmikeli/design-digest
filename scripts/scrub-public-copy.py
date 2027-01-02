@@ -64,7 +64,7 @@ def scrub_text(text: str) -> str:
 
 
 
-ASSET_VERSION = 72  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
+ASSET_VERSION = 73  # keep in step with dd_partials.ASSET_VERSION and src/worker.js
 
 CRIT_CSS_PATH = PUBLIC / "critical.css"
 THUMBS_DIR = PUBLIC / "reports" / "media" / "thumbs"
@@ -310,45 +310,73 @@ DARKROOM_REPORT_TOPBAR = (
 )
 
 
-def upgrade_darkroom_report(text: str, stem: str) -> str:
-    """Idempotently upgrade report HTML pages to the Darkroom Contact Sheet layout."""
+def _build_cut_film_sheet(arts, roll_label):
     import html as _h
+    NL = chr(10)
+    grease_svg = (
+        '<svg class="cs-grease-svg" viewBox="0 0 120 74" preserveAspectRatio="none" aria-hidden="true">'
+        '<path pathLength="100" d="M22,12 C52,2 102,5 113,26 C121,44 103,67 66,70 C31,72 8,59 6,38 C4,19 20,8 48,8"/>'
+        '</svg>'
+    )
+    strips = []
+    for start in range(0, len(arts), 5):
+        grp = arts[start:start + 5]
+        s_idx, e_idx = start + 1, start + len(grp)
+        cells = []
+        for offset, (code, title, src, w, h) in enumerate(grp):
+            idx = start + offset + 1
+            thumb = (
+                f'<span class="cs-thumb-wrap"><img src="{src}" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">{grease_svg}<span class="cs-adopt-pin" aria-hidden="true"></span></span>'
+                if src else f'<span class="cs-thumb-wrap">{grease_svg}<span class="cs-adopt-pin" aria-hidden="true"></span></span>'
+            )
+            cells.append(
+                f'            <a class="cs-cell" href="#{_h.escape(code.lower(), True)}" data-cs-code="{_h.escape(code, True)}">'
+                f'{thumb}<span class="cs-cap"><span class="cs-cap-top"><span class="cs-num">{idx:02d} ▸</span>'
+                f'<span class="cs-code">{_h.escape(code, True)}</span></span>'
+                f'<span class="cs-title">{_h.escape(title, True)}</span></span></a>'
+            )
+        strips.append(NL.join([
+            '        <div class="cs-strip-row">',
+            '          <div class="film-rail" aria-hidden="true"><div class="film-rail-track"></div></div>',
+            f'          <div class="film-edge-print"><span><span class="film-stock">DD 400</span> · {roll_label}</span><span>{s_idx:02d} ▸ {e_idx:02d}</span></div>',
+            '          <div class="cs-strip-frames">',
+            NL.join(cells),
+            '          </div>',
+            '          <div class="film-rail" aria-hidden="true"><div class="film-rail-track"></div></div>',
+            '        </div>',
+        ]))
+    return NL + NL.join([
+        '    <section class="cs-sheet" aria-label="Contact sheet">',
+        f'      <div class="cs-head"><span>Contact sheet · 35mm strips</span><span>{roll_label} · {len(arts)} frames</span></div>',
+        '      <div class="cs-strips">',
+        NL.join(strips),
+        '      </div>',
+        '    </section>',
+    ])
+
+def upgrade_darkroom_report(text: str, stem: str) -> str:
+    """Idempotently upgrade report HTML pages to the Darkroom v73 35mm Film Strip Contact Sheet layout."""
     text = re.sub(r'  <header class="topbar">.*?</header>', DARKROOM_REPORT_TOPBAR, text, count=1, flags=re.S)
     text = text.replace("Implementation guide (.md)", "Development recipe (.md)")
     text = text.replace('<div class="stat-label">Pieces</div>', '<div class="stat-label">Frames</div>')
     text = text.replace('<div class="stat-label">Hearted here</div>', '<div class="stat-label">Circled here</div>')
-    if 'class="cs-sheet"' not in text:
-        arts = re.findall(r'<article[^>]+data-code="([^"]+)"[^>]*>(.*?)</article>', text, re.S)
-        if arts:
-            cells = []
-            for idx, (code, body) in enumerate(arts, 1):
-                tm = re.search(r'<h3[^>]*>(.*?)</h3>', body, re.S)
-                title = re.sub(r'<[^>]+>', '', tm.group(1)).strip() if tm else code
-                im = re.search(r'<img[^>]+src="([^"]+)"[^>]*>', body)
-                src = im.group(1) if im else ""
-                wm = re.search(r'width="(\d+)"', im.group(0)) if im else None
-                hm = re.search(r'height="(\d+)"', im.group(0)) if im else None
-                w = wm.group(1) if wm else "640"
-                h = hm.group(1) if hm else "360"
-                thumb = (
-                    f'<span class="cs-thumb"><img src="{src}" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"></span>'
-                    if src else '<span class="cs-thumb cs-thumb-empty" aria-hidden="true"></span>'
-                )
-                cells.append(
-                    f'        <a class="cs-cell" href="#{_h.escape(code.lower(), True)}" data-cs-code="{_h.escape(code, True)}">'
-                    f'{thumb}<span class="cs-cap"><span class="cs-meta"><span class="cs-num">{idx:02d}</span>'
-                    f'<span class="cs-code">{_h.escape(code, True)}</span><span class="cs-mark" aria-hidden="true"></span></span>'
-                    f'<span class="cs-title">{_h.escape(title, True)}</span></span></a>'
-                )
-            mdate = re.match(r'(\d{4}-\d{2}-\d{2})', stem)
-            roll = f"Roll {mdate.group(1)} · " if mdate else ""
-            sheet = (
-                '\n    <section class="cs-sheet" aria-label="Contact sheet">\n'
-                f'      <div class="cs-head"><span>Contact sheet</span><span>{roll}{len(arts)} frames</span></div>\n'
-                '      <div class="cs-grid">\n' + "\n".join(cells) + '\n'
-                '      </div>\n'
-                '    </section>'
-            )
+    raw_arts = re.findall(r'<article[^>]+data-code="([^"]+)"[^>]*>(.*?)</article>', text, re.S)
+    if raw_arts:
+        arts = []
+        for code, body in raw_arts:
+            tm = re.search(r'<h3[^>]*>(.*?)</h3>', body, re.S)
+            title = re.sub(r'<[^>]+>', '', tm.group(1)).strip() if tm else code
+            im = re.search(r'<img[^>]+src="([^"]+)"[^>]*>', body)
+            src = im.group(1) if im else ""
+            wm = re.search(r'width="(d+)"', im.group(0)) if im else None
+            hm = re.search(r'height="(d+)"', im.group(0)) if im else None
+            arts.append((code, title, src, wm.group(1) if wm else "640", hm.group(1) if hm else "360"))
+        mdate = re.match(r'(\d{4}-\d{2}-\d{2})', stem)
+        roll_label = f"ROLL {mdate.group(1)}" if mdate else "ROLL"
+        sheet = _build_cut_film_sheet(arts, roll_label)
+        if 'class="cs-sheet"' in text:
+            text = re.sub(r'\n?\s*<section class="cs-sheet"[^>]*>.*?</section>', sheet, text, count=1, flags=re.S)
+        else:
             text = re.sub(r'(<p class="deck">.*?</p>)', lambda m: m.group(1) + sheet, text, count=1, flags=re.S)
     return text
 

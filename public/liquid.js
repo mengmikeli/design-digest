@@ -315,7 +315,8 @@
       /* v55: the click that follows a press must not restart a glide that already began on pointerdown. */
       if (btn === wasSelected && placed && !arrived && !reduce.matches &&
           Math.abs(wasGoal.l - goal.l) < 0.5 && Math.abs(wasGoal.r - goal.r) < 0.5 && Math.abs(wasGoal.top - goal.top) < 0.5) return;
-      if (!placed || reduce.matches || document.visibilityState === "hidden" || goal.w === 0) { snap(); return; }
+      if (goal.w === 0) { pill.classList.remove("is-placed"); placed = false; return; }
+      if (!placed || reduce.matches || document.visibilityState === "hidden") { snap(); return; }
       var toC = (goal.l + goal.r) / 2, fromC = (L.x + R.x) / 2;
       if (Math.abs(toC - fromC) < 0.5 && Math.abs(goal.w - (R.x - L.x)) < 0.5 && Math.abs(goal.top - Y.x) < 0.5) return;
       dir = toC >= fromC ? 1 : -1;

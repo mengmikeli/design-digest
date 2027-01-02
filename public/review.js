@@ -189,6 +189,7 @@
     paintCounts();
     paintCardStates(code);
     syncFromIndex();
+    syncFilmGate(0);
 
     return enqueue(code, function () {
       var p = Promise.resolve();
@@ -734,7 +735,7 @@
         '</div>' +
         '<div class="sw-stamps" aria-hidden="true">' +
           '<span class="sw-stamp sw-stamp-next">Cull</span>' +
-          '<span class="sw-stamp sw-stamp-heart sw-grease-mark"><svg class="sw-grease-ring" viewBox="0 0 116 44" aria-hidden="true"><path d="M24,6 C52,2 96,4 108,16 C117,25 104,38 72,40 C38,42 10,36 7,24 C4,13 17,7 36,6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span>Circled</span></span>' +
+          '<span class="sw-stamp sw-stamp-heart sw-grease-mark"><svg class="sw-grease-ring" viewBox="0 0 118 46" aria-hidden="true"><path pathLength="100" d="M22,9 C51,1 99,3 111,16 C119,26 103,40 68,42 C34,43 8,36 6,24 C4,12 19,5 46,6" /></svg><span>Circled</span></span>' +
           '<span class="sw-stamp sw-stamp-site">' + ICON.site + 'Print to wall</span>' +
           '<span class="sw-stamp rv-stamp-prev">' + ICON.prev + 'Previous</span>' +
           '<span class="sw-stamp rv-stamp-undo">' + ICON.undo + 'Undo</span>' +
@@ -795,6 +796,140 @@
     card.style.opacity = op.toFixed(3);
     card.style.zIndex = String(10 - depth);
     card.style.setProperty("--depth", d.toFixed(3));
+  }
+
+
+  /* === Darkroom v73: 35mm Film Gate, Mechanical Drum Counter, Exposure Flash & Optical Loupe === */
+  var LT = { railX: 0, lastIndex: -1, loupeMode: false, loupeOpen: false, loupeEl: null, flashEl: null, gateTop: null, gateBot: null, gateCode: null, counterVal: null, counterTot: null, loupeBtn: null, imgRect: null, imgSrc: "" };
+
+  function ensureFilmGate() {
+    var stage = $("rv-stage");
+    if (!stage || !stage.parentNode) return;
+    if (!LT.gateTop) {
+      var bar = document.createElement("div");
+      bar.className = "lt-gate-bar";
+      bar.innerHTML =
+        '<span><span class="film-stock">DD 400</span> · <span id="lt-gate-code">—</span></span>' +
+        '<span class="lt-counter-wrap"><span class="lt-counter-drum"><span class="lt-counter-val" id="lt-counter-val">01</span></span><span id="lt-counter-tot">/ 00</span></span>' +
+        '<button type="button" class="lt-loupe-btn" id="lt-loupe-btn" aria-pressed="false">Loupe</button>';
+      var topRail = document.createElement("div");
+      topRail.className = "film-rail lt-gate-rail";
+      topRail.setAttribute("aria-hidden", "true");
+      topRail.innerHTML = '<div class="film-rail-track"></div>';
+      var botRail = document.createElement("div");
+      botRail.className = "film-rail lt-gate-rail";
+      botRail.setAttribute("aria-hidden", "true");
+      botRail.innerHTML = '<div class="film-rail-track"></div>';
+      stage.parentNode.insertBefore(bar, stage);
+      stage.parentNode.insertBefore(topRail, stage);
+      stage.parentNode.insertBefore(botRail, stage.nextSibling);
+      LT.gateTop = topRail;
+      LT.gateBot = botRail;
+      LT.gateCode = $("lt-gate-code");
+      LT.counterVal = $("lt-counter-val");
+      LT.counterTot = $("lt-counter-tot");
+      LT.loupeBtn = $("lt-loupe-btn");
+      if (LT.loupeBtn) {
+        LT.loupeBtn.addEventListener("click", function () {
+          LT.loupeMode = !LT.loupeMode;
+          LT.loupeBtn.setAttribute("aria-pressed", LT.loupeMode ? "true" : "false");
+          if (!LT.loupeMode) closeLoupe();
+        });
+      }
+    }
+    if (!LT.flashEl) {
+      var fl = document.createElement("div");
+      fl.className = "lt-expose-flash";
+      fl.setAttribute("aria-hidden", "true");
+      document.body.appendChild(fl);
+      LT.flashEl = fl;
+    }
+    if (!LT.loupeEl) {
+      var lp = document.createElement("div");
+      lp.className = "lt-loupe";
+      lp.setAttribute("aria-hidden", "true");
+      document.body.appendChild(lp);
+      LT.loupeEl = lp;
+    }
+  }
+
+  function setRailShift(px, instant) {
+    if (!LT.gateTop || !LT.gateBot) return;
+    [LT.gateTop, LT.gateBot].forEach(function (r) {
+      var tr = r.querySelector(".film-rail-track");
+      if (!tr) return;
+      tr.style.transition = instant ? "none" : "";
+      tr.style.setProperty("--rail-x", px.toFixed(1) + "px");
+    });
+  }
+
+  function syncFilmGate(dir) {
+    ensureFilmGate();
+    var total = S.queue.length;
+    var idx = Math.min(S.index + 1, Math.max(1, total));
+    var piece = S.queue[S.index];
+    if (LT.gateCode) LT.gateCode.textContent = piece ? (piece.code + " ▸") : "END";
+    if (LT.counterTot) LT.counterTot.textContent = "/ " + String(total).padStart(2, "0");
+    if (LT.counterVal) {
+      var txt = String(total ? idx : 0).padStart(2, "0");
+      if (LT.counterVal.textContent !== txt) {
+        LT.counterVal.textContent = txt;
+        if (dir && !reduce.matches) {
+          LT.counterVal.classList.remove("is-tick-fwd", "is-tick-back");
+          void LT.counterVal.offsetWidth;
+          LT.counterVal.classList.add(dir > 0 ? "is-tick-fwd" : "is-tick-back");
+        }
+      }
+    }
+    if (dir && !reduce.matches) {
+      LT.railX = (LT.railX - dir * 60) % 60;
+      setRailShift(LT.railX, false);
+    }
+  }
+
+  function flashExposure() {
+    ensureFilmGate();
+    if (!LT.flashEl || reduce.matches) return;
+    LT.flashEl.classList.remove("is-flashing");
+    void LT.flashEl.offsetWidth;
+    LT.flashEl.classList.add("is-flashing");
+  }
+
+  function openLoupe(card, clientX, clientY) {
+    ensureFilmGate();
+    var img = card && card.querySelector(".sw-media img");
+    if (!img || !LT.loupeEl) return false;
+    var r = img.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    LT.imgRect = r;
+    LT.imgSrc = img.currentSrc || img.src;
+    if (!LT.imgSrc) return false;
+    LT.loupeOpen = true;
+    LT.loupeEl.style.backgroundImage = 'url("' + LT.imgSrc.replace(/"/g, '\"') + '")';
+    LT.loupeEl.style.backgroundSize = (r.width * 2.2).toFixed(1) + "px " + (r.height * 2.2).toFixed(1) + "px";
+    LT.loupeEl.classList.add("is-active");
+    moveLoupe(clientX, clientY);
+    return true;
+  }
+
+  function moveLoupe(clientX, clientY) {
+    if (!LT.loupeOpen || !LT.loupeEl || !LT.imgRect) return;
+    var r = LT.imgRect;
+    var rx = clamp(clientX - r.left, 0, r.width);
+    var ry = clamp(clientY - r.top, 0, r.height);
+    var bx = -(rx * 2.2 - 62);
+    var by = -(ry * 2.2 - 62);
+    LT.loupeEl.style.backgroundPosition = bx.toFixed(1) + "px " + by.toFixed(1) + "px";
+    var ly = Math.max(12, clientY - 96);
+    var lx = clamp(clientX - 62, 8, window.innerWidth - 132);
+    LT.loupeEl.style.transform = "translate3d(" + lx.toFixed(1) + "px," + ly.toFixed(1) + "px,0) scale(1)";
+  }
+
+  function closeLoupe() {
+    if (!LT.loupeOpen || !LT.loupeEl) return;
+    LT.loupeOpen = false;
+    LT.loupeEl.classList.remove("is-active");
+    LT.loupeEl.style.transform = "translate3d(-999px,-999px,0) scale(0.74)";
   }
 
   function renderStack(enterFrom) {
@@ -1196,6 +1331,7 @@
     }
     S.index--;
     vibrate(6);
+    syncFilmGate(-1);
     renderStack("translate3d(0, -48%, 0)");
     focusTop();
     var p = current();
@@ -1211,6 +1347,7 @@
     }
     var entry = S.undoStack.pop();
     vibrate([8, 22, 10]);
+    syncFilmGate(-1);
     persistStatus(entry.code, entry.next, entry.prev);
     var idx = S.queue.findIndex(function (p) { return p.code === entry.code; });
     if (idx !== -1 && !S.flipped) {
@@ -1258,6 +1395,9 @@
       announce("Next: " + piece.title);
     }
     vibrate(action === "up" ? [10, 28, 14] : action === "right" ? 12 : 6);
+    if (action === "up") { flashExposure(); if (S.cards[0]) S.cards[0].classList.add("is-printing"); }
+    if (action === "right" && S.cards[0]) { S.cards[0].classList.add("is-grease-drawing"); S.cards[0].style.setProperty("--gp-off", "0"); }
+    syncFilmGate(1);
 
     var top = S.cards[0];
     var v = flyVector(action, release);
@@ -1326,6 +1466,15 @@
   }
 
   function paintDrag(card, dx, dy) {
+    /* v73: live grease-pencil stroke draw-on + sprocket rail tracking + print-to-wall mat */
+    if (dx > 8) {
+      var gp = Math.max(0, 108 * (1 - Math.min(1, dx / 92)));
+      card.style.setProperty("--gp-off", gp.toFixed(1));
+    } else {
+      card.style.setProperty("--gp-off", "108");
+    }
+    card.classList.toggle("is-printing", dy < -48 && Math.abs(dy) > Math.abs(dx));
+    if (!reduce.matches) setRailShift((LT.railX + dx * 0.28) % 60, true);
     var rot = clamp(dx * 0.04, -12, 12);
     var fx = dx * FOLLOW, fy = dy * FOLLOW;
     /* Add gentle rubber resistance beyond DIST_UNDO on downward pull */
@@ -1381,6 +1530,9 @@
   }
 
   function clearDragPaint(card) {
+    card.classList.remove("is-printing", "is-grease-drawing");
+    card.style.setProperty("--gp-off", "108");
+    setRailShift(LT.railX, false);
     card.style.setProperty("--p-heart", "0");
     card.style.setProperty("--p-next", "0");
     card.style.setProperty("--p-site", "0");
@@ -1390,18 +1542,37 @@
   }
 
   function bindDrag(card) {
-    var pid = null, sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, samples = [], startT = 0;
+    var pid = null, sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, samples = [], startT = 0, loupeTimer = 0, usedLoupe = false;
     card.addEventListener("pointerdown", function (ev) {
       if (S.busy || S.flipped || pid !== null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
       pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; dx = 0; dy = 0; dragging = false;
       startT = performance.now();
       samples = [{ t: startT, x: sx, y: sy }];
       try { card.setPointerCapture(pid); } catch (e) {}
+      usedLoupe = false;
+      clearTimeout(loupeTimer);
+      var onMedia = !!(ev.target && ev.target.closest && ev.target.closest(".sw-media"));
+      if (LT.loupeMode && onMedia) {
+        usedLoupe = openLoupe(card, sx, sy);
+      } else if (onMedia) {
+        loupeTimer = setTimeout(function () {
+          if (pid !== null && !dragging && !S.flipped) {
+            usedLoupe = openLoupe(card, sx, sy);
+            if (usedLoupe) vibrate(8);
+          }
+        }, 240);
+      }
     });
     card.addEventListener("pointermove", function (ev) {
       if (pid === null || ev.pointerId !== pid) return;
       dx = ev.clientX - sx; dy = ev.clientY - sy;
+      if (usedLoupe) {
+        ev.preventDefault();
+        moveLoupe(ev.clientX, ev.clientY);
+        return;
+      }
       if (!dragging && dx * dx + dy * dy > SLOP * SLOP) {
+        clearTimeout(loupeTimer);
         dragging = true;
         card.classList.add("is-dragging");
         for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.add("is-following");
@@ -1420,6 +1591,12 @@
       dragging = false;
       card.classList.remove("is-dragging");
       for (var d = 1; d < S.cards.length; d++) if (S.cards[d]) S.cards[d].classList.remove("is-following");
+      clearTimeout(loupeTimer);
+      if (usedLoupe) {
+        usedLoupe = false;
+        closeLoupe();
+        return;
+      }
       if (!wasDrag) {
         /* A press that never crossed the drag slop is a tap, even if the finger lingered. */
         if (!cancelled) flipToBack();
